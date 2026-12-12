@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
 
 export function CustomCursor() {
+  const [isEnabled, setIsEnabled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
@@ -21,6 +22,20 @@ export function CustomCursor() {
   const innerY = useSpring(cursorY, innerSpringConfig);
 
   useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateEnabled = () => setIsEnabled(finePointer.matches && !reducedMotion.matches);
+    updateEnabled();
+    finePointer.addEventListener("change", updateEnabled);
+    reducedMotion.addEventListener("change", updateEnabled);
+    return () => {
+      finePointer.removeEventListener("change", updateEnabled);
+      reducedMotion.removeEventListener("change", updateEnabled);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isEnabled) return;
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -60,7 +75,9 @@ export function CustomCursor() {
       document.body.removeEventListener("mouseleave", handleMouseLeave);
       document.body.removeEventListener("mouseenter", handleMouseEnter);
     };
-  }, [cursorX, cursorY, isVisible]);
+  }, [isEnabled, cursorX, cursorY, isVisible]);
+
+  if (!isEnabled) return null;
 
   return (
     <>

@@ -211,3 +211,25 @@ body.force-system-cursor, body.force-system-cursor * {
 body.force-system-cursor {
   overflow: hidden !important;
 }
+
+/* Only hide native cursor on fine-pointer devices without reduced-motion preference */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .custom-cursor-active,
+  .custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-new(root),
+  .dark::view-transition-old(root) {
+    animation-duration: 0.01ms !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

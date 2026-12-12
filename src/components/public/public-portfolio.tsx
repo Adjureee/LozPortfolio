@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import type { PortfolioData } from "@/lib/types";
@@ -18,6 +18,25 @@ import { Preloader } from "@/components/public/preloader";
 export function PublicPortfolio({ data }: { data: PortfolioData }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("loz_booted") === "1") {
+        setIsLoading(false);
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  }, []);
+
+  const handleBootComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem("loz_booted", "1");
+    } catch {
+      // Ignore storage access errors
+    }
+    setIsLoading(false);
+  }, []);
 
   useEffect(() => {
     let sequence = "";
@@ -50,10 +69,10 @@ export function PublicPortfolio({ data }: { data: PortfolioData }) {
   return (
     <>
       <AnimatePresence>
-        {isLoading && <Preloader onComplete={() => setIsLoading(false)} />}
+        {isLoading && <Preloader onComplete={handleBootComplete} />}
       </AnimatePresence>
 
-      <main className="relative min-h-screen overflow-hidden bg-paper text-ink cursor-none [&_*]:cursor-none">
+      <main className="relative min-h-screen overflow-hidden bg-paper text-ink custom-cursor-active">
         <CustomCursor />
         <div 
           className="pointer-events-none fixed inset-0 z-[999] opacity-[0.035] dark:opacity-[0.05] mix-blend-overlay"

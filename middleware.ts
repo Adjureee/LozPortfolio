@@ -9,6 +9,12 @@ type CookieToSet = {
 };
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // Skip Supabase Auth round-trip on public portfolio routes
+  if (!pathname.startsWith("/dashboard") && !pathname.startsWith("/admin-login")) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({
     request
   });

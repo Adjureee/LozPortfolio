@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,30 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { CustomCursor } from "@/components/public/custom-cursor";
 import { LightboxImage } from "@/components/public/lightbox-image";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("title, description, image_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!project) {
+    return { title: "Project Not Found" };
+  }
+
+  return {
+    title: project.title,
+    description: project.description || "Project case study",
+    openGraph: {
+      title: project.title,
+      description: project.description || "Project case study",
+      images: project.image_url ? [{ url: project.image_url }] : undefined
+    }
+  };
+}
+
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
@@ -15,7 +40,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project) notFound();
 
   return (
-    <main className="relative min-h-screen bg-paper text-ink cursor-none [&_*]:cursor-none selection:bg-accent selection:text-paper">
+    <main className="relative min-h-screen bg-paper text-ink custom-cursor-active selection:bg-accent selection:text-paper">
       <CustomCursor />
       
       {/* Editorial Film Grain */}

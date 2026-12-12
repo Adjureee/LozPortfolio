@@ -40,16 +40,22 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const onCompleteRef = onComplete;
     document.body.style.overflow = "hidden";
-    
-    // Responsive progress bar sizing
+
     if (typeof window !== "undefined") {
       if (window.innerWidth < 400) setTotalBars(15);
       else if (window.innerWidth < 640) setTotalBars(20);
       else if (window.innerWidth < 768) setTotalBars(30);
     }
-    
-    const timeouts: NodeJS.Timeout[] = [];
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCompleteRef();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    const timeouts: ReturnType<typeof setTimeout>[] = [];
+    let scrollInterval: ReturnType<typeof setInterval> | null = null;
 
     // 1. Initial Core Sequence
     CORE_SEQUENCE.forEach((item) => {
@@ -63,39 +69,49 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
     const fastScrollDelay = 2600;
     const fastScrollDuration = 1000;
     const tFast = setTimeout(() => {
-      const scrollInterval = setInterval(() => {
+      scrollInterval = setInterval(() => {
         setLines((prev) => [...prev.slice(-40), { text: generateHexLog(), color: "text-muted opacity-50" }]);
       }, 30);
-      
-      setTimeout(() => {
-        clearInterval(scrollInterval);
+
+      const tDoneScroll = setTimeout(() => {
+        if (scrollInterval) clearInterval(scrollInterval);
         setLines((prev) => [
-          ...prev, 
+          ...prev,
           { text: "", color: "" },
           { text: "[ OK ] Memory payload decrypted.", color: "text-accent" },
           { text: "Extracting core assets into VRAM:", color: "text-paper" }
         ]);
         setShowProgress(true);
       }, fastScrollDuration);
-      
-      timeouts.push(scrollInterval as unknown as NodeJS.Timeout);
+      timeouts.push(tDoneScroll);
     }, fastScrollDelay);
     timeouts.push(tFast);
 
-    // 3. Progress Simulation
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      timeouts.forEach(clearTimeout);
+      if (scrollInterval) clearInterval(scrollInterval);
+      document.body.style.overflow = "";
+    };
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (!showProgress) return;
+    let doneTimer: ReturnType<typeof setTimeout> | null = null;
+    let completeTimer: ReturnType<typeof setTimeout> | null = null;
+
     const progressInterval = setInterval(() => {
       setProgress((prev) => {
-        if (!showProgress) return 0;
         if (prev >= 100) {
           clearInterval(progressInterval);
-          setTimeout(() => {
+          doneTimer = setTimeout(() => {
             setLines((l) => [
-              ...l, 
+              ...l,
               { text: "", color: "" },
               { text: ">>> SYSTEM ACCESS GRANTED <<<", color: "text-accent font-bold text-sm bg-accent/20 px-2 inline-block" },
               { text: "Initiating visual hand-off...", color: "text-muted" }
             ]);
-            setTimeout(() => onComplete(), 900);
+            completeTimer = setTimeout(() => onComplete(), 900);
           }, 300);
           return 100;
         }
@@ -104,9 +120,9 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
     }, 40);
 
     return () => {
-      timeouts.forEach(clearTimeout);
       clearInterval(progressInterval);
-      document.body.style.overflow = "";
+      if (doneTimer) clearTimeout(doneTimer);
+      if (completeTimer) clearTimeout(completeTimer);
     };
   }, [showProgress, onComplete]);
 
@@ -139,6 +155,15 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
            style={{ background: 'radial-gradient(circle, transparent 50%, #000 120%)' }}
       />
       
+      {/* Skip button */}
+      <button
+        type="button"
+        onClick={onComplete}
+        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 border border-accent/40 bg-black/70 px-3 py-1.5 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-accent hover:bg-accent hover:text-black transition-colors"
+      >
+        Skip [ESC]
+      </button>
+
       {/* Terminal Output Area */}
       <div 
         ref={scrollRef}

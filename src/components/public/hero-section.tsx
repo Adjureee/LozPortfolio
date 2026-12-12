@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gamepad2 } from "lucide-react";
@@ -11,9 +12,10 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from
 import type { SiteConfig } from "@/lib/types";
 import { Typewriter } from "@/components/public/typewriter";
 import { TerminalProvider } from "@/components/providers/terminal-provider";
-import { HackerTerminal } from "./hacker-terminal";
-import { ZorkEngine } from "./zork-engine";
-import { IsoGame } from "./iso-game";
+const HackerTerminal = dynamic(() => import("./hacker-terminal").then((m) => m.HackerTerminal), { ssr: false });
+const ZorkEngine = dynamic(() => import("./zork-engine").then((m) => m.ZorkEngine), { ssr: false });
+const IsoGame = dynamic(() => import("./iso-game").then((m) => m.IsoGame), { ssr: false });
+const CRTOsScene = dynamic(() => import("./crt-os-scene").then((m) => m.CRTOsScene), { ssr: false });
 import { useSound } from "@/components/providers/sound-provider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -39,43 +41,54 @@ const techIcons = [
 
 function TechFireworks({ onComplete }: { onComplete: () => void }) {
   const [windowHeight, setWindowHeight] = useState(1000);
+  const [windowWidth, setWindowWidth] = useState(1000);
 
   useEffect(() => {
     setWindowHeight(window.innerHeight);
+    setWindowWidth(window.innerWidth);
     const timer = setTimeout(onComplete, 6000); // Extended to 6s for longer fall
     return () => clearTimeout(timer);
   }, [onComplete]);
 
+  const particles = useMemo(
+    () =>
+      techIcons.map((icon) => ({
+        icon,
+        xFactor: Math.random() - 0.5,
+        yOffset: -(Math.random() * 600 + 400),
+        rotation: (Math.random() - 0.5) * 1080,
+        delay: Math.random() * 0.3,
+        duration: 4.5 + Math.random() * 1.5,
+      })),
+    []
+  );
+
   return (
     <div className="fixed inset-0 pointer-events-none z-[100] overflow-hidden">
-      {techIcons.map((icon, i) => {
-        const xOffset = (Math.random() - 0.5) * (typeof window !== "undefined" ? window.innerWidth : 1000);
-        const yOffset = -(Math.random() * 600 + 400); // Peak height
-        const rotation = (Math.random() - 0.5) * 1080; // More rotation
-        const delay = Math.random() * 0.3;
-        
-        // Custom color shadow for the shiny effect based on the icon's color
+      {particles.map(({ icon, xFactor, yOffset, rotation, delay, duration }, i) => {
+        const xOffset = xFactor * windowWidth;
         const glowStyle = { filter: `drop-shadow(0 0 15px #${icon.color}80) brightness(1.3) saturate(1.5)` };
 
         return (
           <motion.img
             key={i}
             src={`https://cdn.simpleicons.org/${icon.slug}/${icon.color}`}
+            alt=""
             className="absolute bottom-0 left-1/2 w-12 h-12 md:w-16 md:h-16 -ml-6 md:-ml-8"
             style={glowStyle}
             initial={{ x: 0, y: 100, scale: 0, rotate: 0 }}
             animate={{
               x: [0, xOffset * 0.9, xOffset],
-              y: [100, yOffset, windowHeight + 200], 
+              y: [100, yOffset, windowHeight + 200],
               scale: [0, 1.4, 1.2],
               rotate: [0, rotation, rotation * 1.5],
               opacity: [0, 1, 1, 0]
             }}
             transition={{
-              duration: 4.5 + Math.random() * 1.5, // Much longer, smoother fall
+              duration,
               delay,
-              times: [0, 0.35, 0.8, 1], // Peaks at 35%, starts fading out at 80%
-              ease: ["easeOut", "easeInOut", "easeIn"] // Smooth gravity arc
+              times: [0, 0.35, 0.8, 1],
+              ease: ["easeOut", "easeInOut", "easeIn"]
             }}
           />
         );
@@ -83,8 +96,6 @@ function TechFireworks({ onComplete }: { onComplete: () => void }) {
     </div>
   );
 }
-
-import { CRTOsScene } from "./crt-os-scene";
 
 export function HeroSection({ config, isReady = true }: { config: SiteConfig | null, isReady?: boolean }) {
   const rootRef = useRef<HTMLElement>(null);

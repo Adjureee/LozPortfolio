@@ -6,12 +6,22 @@ import { isCurrentUserAdmin } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function submitContactForm(formData: FormData) {
+  // Honeypot field: silently ignore automated bot submissions
+  const honeypot = formData.get("website")?.toString().trim();
+  if (honeypot) return;
+
   const name = formData.get("name")?.toString().trim();
   const email = formData.get("email")?.toString().trim();
   const message = formData.get("message")?.toString().trim();
 
   if (!name || !email || !message) {
     throw new Error("All fields are required");
+  }
+  if (name.length > 100 || email.length > 254 || message.length > 1000) {
+    throw new Error("Input exceeds maximum allowed length");
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    throw new Error("Please enter a valid email address");
   }
 
   const supabase = createAdminClient();

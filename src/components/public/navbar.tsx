@@ -25,8 +25,15 @@ export function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -99,6 +106,7 @@ export function Navbar() {
               className="absolute top-6 right-5 p-2 text-ink"
               onClick={() => { playClick(); setMobileMenuOpen(false); }}
               onMouseEnter={playHover}
+              aria-label="Close Mobile Menu"
             >
               <X size={32} />
             </button>

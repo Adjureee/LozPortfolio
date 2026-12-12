@@ -31,6 +31,15 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 w-full">
+      {/* Honeypot anti-spam field */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       {/* Name & Email side by side on md+ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="group relative">

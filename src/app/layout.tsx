@@ -23,7 +23,11 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Loz | Developer Portfolio",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lozportfolio.vercel.app"),
+  title: {
+    default: "Loz | Developer Portfolio",
+    template: "%s | Loz"
+  },
   description: "Creative developer crafting dynamic, interactive web experiences and robust applications.",
   keywords: ["Loz", "Developer", "Portfolio", "Software Engineer", "Web Development"],
   authors: [{ name: "Loz" }],
@@ -31,6 +35,11 @@ export const metadata: Metadata = {
     title: "Loz | Developer Portfolio",
     description: "Creative developer crafting dynamic, interactive web experiences and robust applications.",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Loz | Developer Portfolio",
+    description: "Creative developer crafting dynamic, interactive web experiences and robust applications.",
   }
 };
 

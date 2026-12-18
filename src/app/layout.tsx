@@ -11,6 +11,7 @@ import { MatrixOverlay } from "@/components/public/matrix-overlay";
 import { AiTakeoverOverlay } from "@/components/public/ai-takeover-overlay";
 import { TerminalProvider } from "@/components/providers/terminal-provider";
 import { Toaster } from "sonner";
+import { getSiteUrl } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lozportfolio.vercel.app"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Loz | Developer Portfolio",
     template: "%s | Loz"

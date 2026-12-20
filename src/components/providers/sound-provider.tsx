@@ -37,26 +37,29 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("click", initAudio, { once: true });
     window.addEventListener("keydown", initAudio, { once: true });
 
-    // Set up placeholder background music
-    bgmRef.current = new Audio("/audio/bgm.mp3");
-    bgmRef.current.loop = true;
-    bgmRef.current.volume = 0.15;
-
     return () => {
       window.removeEventListener("click", initAudio);
       window.removeEventListener("keydown", initAudio);
+      if (bgmRef.current) {
+        bgmRef.current.pause();
+        bgmRef.current = null;
+      }
     };
   }, []);
 
   useEffect(() => {
-    if (bgmRef.current) {
-      if (!isMuted) {
-        bgmRef.current.play().catch(() => {
-          // Ignore autoplay blocks
-        });
-      } else {
-        bgmRef.current.pause();
+    if (!isMuted) {
+      if (!bgmRef.current) {
+        const audio = new Audio("/audio/bgm.mp3");
+        audio.loop = true;
+        audio.volume = 0.15;
+        bgmRef.current = audio;
       }
+      bgmRef.current.play().catch(() => {
+        // Ignore autoplay blocks
+      });
+    } else if (bgmRef.current) {
+      bgmRef.current.pause();
     }
   }, [isMuted]);
 

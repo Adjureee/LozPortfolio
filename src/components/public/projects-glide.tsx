@@ -2,112 +2,168 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
-import { ExternalLink, ArrowRight } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { AcademicYear, Project } from "@/lib/types";
-
-gsap.registerPlugin(ScrollTrigger);
-
-import { Typewriter } from "@/components/public/typewriter";
-
 import { useSound } from "@/components/providers/sound-provider";
 
-const years: AcademicYear[] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
+const yearOrder: AcademicYear[] = ["Fourth Year", "Third Year", "Second Year", "First Year"];
 
 export function ProjectsGlide({ projects }: { projects: Project[] }) {
-  const rootRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const grouped = useMemo(() => years.map((year) => ({ year, projects: projects.filter((project) => project.academic_year === year) })), [projects]);
-  const { playHover, playClick } = useSound();
+  const { playClick } = useSound();
+  const [selectedYear, setSelectedYear] = useState<"All" | AcademicYear>("All");
 
-  useEffect(() => {
-    const root = rootRef.current;
-    const track = trackRef.current;
-    if (!root || !track) return;
+  const availableYears = useMemo(
+    () => yearOrder.filter((year) => projects.some((p) => p.academic_year === year)),
+    [projects]
+  );
 
-    const context = gsap.context(() => {
-      // Use matchMedia to only apply horizontal scrolling on desktop (>768px)
-      const mm = gsap.matchMedia();
+  const filtered = useMemo(
+    () =>
+      selectedYear === "All"
+        ? projects
+        : projects.filter((project) => project.academic_year === selectedYear),
+    [projects, selectedYear]
+  );
 
-      mm.add("(min-width: 768px)", () => {
-        gsap.to(track, {
-          x: () => -(track.scrollWidth - window.innerWidth),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: () => `+=${track.scrollWidth}`,
-            scrub: 1,
-            pin: true,
-            invalidateOnRefresh: true
-          }
-        });
-      });
-      // On mobile (<768px), it does nothing, letting native vertical scrolling take over.
-
-    }, root);
-
-    return () => context.revert();
-  }, [projects]);
+  const featured = filtered.slice(0, 2);
+  const archive = filtered.slice(2);
 
   return (
-    <section ref={rootRef} id="projects" className="relative min-h-screen border-y border-line bg-paper overflow-hidden">
-      <div ref={trackRef} className="flex flex-col md:flex-row md:h-screen w-full md:w-max">
-        {grouped.map(({ year, projects: yearProjects }) => (
-          <article key={year} className="flex w-full md:w-screen shrink-0 flex-col justify-center px-5 py-20 md:px-12 border-b md:border-b-0 border-line">
-            <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6">
-              <div>
-                <p className="text-sm uppercase tracking-[0.24em] text-muted">Featured Projects</p>
-                <h2 className="font-display text-5xl md:text-8xl">
-                  <Typewriter text={year} animateOnScroll={true} />
-                </h2>
-              </div>
-              <span className="text-sm text-muted">{yearProjects.length} entries</span>
+    <section id="projects" className="w-full border-b border-line py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-6 md:px-10">
+        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <h2 className="font-display text-4xl md:text-6xl font-medium tracking-[-0.03em] text-ink">
+            Selected Work
+          </h2>
+
+          {availableYears.length > 1 && (
+            <div
+              role="tablist"
+              aria-label="Filter projects by year"
+              className="inline-flex w-fit flex-wrap items-center border border-line bg-surface p-1"
+            >
+              {(["All", ...availableYears] as const).map((tab) => {
+                const active = selectedYear === tab;
+                return (
+                  <button
+                    key={tab}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => {
+                      playClick();
+                      setSelectedYear(tab);
+                    }}
+                    className={`px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
+                      active
+                        ? "bg-ink text-paper"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
             </div>
-            {yearProjects.length === 0 ? (
-              <div className="grid min-h-72 place-items-center border border-dashed border-line text-muted">No entries found</div>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {yearProjects.map((project) => (
+          )}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="border border-line bg-surface px-6 py-16 text-center text-base text-muted">
+            No projects published yet.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {featured.map((project, idx) => (
+                <Link
+                  key={project.id}
+                  href={`/project/${project.id}`}
+                  onClick={playClick}
+                  className={`group flex flex-col border border-line bg-surface transition-colors duration-200 hover:border-accent ${
+                    featured.length === 1
+                      ? "lg:col-span-12"
+                      : idx === 0
+                      ? "lg:col-span-7"
+                      : "lg:col-span-5"
+                  }`}
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-paper">
+                    {project.image_url ? (
+                      <Image
+                        src={project.image_url}
+                        alt={project.title}
+                        fill
+                        sizes={
+                          idx === 0
+                            ? "(max-width: 1024px) 100vw, 58vw"
+                            : "(max-width: 1024px) 100vw, 42vw"
+                        }
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-[linear-gradient(135deg,rgb(var(--accent)/0.14),rgb(var(--surface)))]" />
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
+                    <div>
+                      <div className="flex items-start justify-between gap-4">
+                        <h3 className="font-display text-2xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent">
+                          {project.title}
+                        </h3>
+                        <ArrowUpRight
+                          size={20}
+                          className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                        />
+                      </div>
+                      {project.description && (
+                        <p className="mt-3 line-clamp-2 text-base leading-relaxed text-muted max-w-[60ch]">
+                          {project.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 text-sm text-muted tabular-nums">
+                      <span>{project.tech_stack.slice(0, 4).join(" · ")}</span>
+                      <span>{project.academic_year}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {archive.length > 0 && (
+              <div className="mt-12 border-t border-line">
+                {archive.map((project) => (
                   <Link
                     key={project.id}
                     href={`/project/${project.id}`}
-                    onMouseEnter={playHover}
                     onClick={playClick}
-                    className="project-card group relative aspect-[4/3] sm:aspect-video xl:aspect-[4/3] overflow-hidden border border-line bg-ink text-paper"
+                    className="group grid grid-cols-1 md:grid-cols-12 items-center gap-3 md:gap-6 border-b border-line py-6 transition-colors duration-200 hover:bg-surface/60 px-2 -mx-2"
                   >
-                    {project.image_url ? (
-                      <Image 
-                        src={project.image_url} 
-                        alt={project.title} 
-                        fill 
-                        sizes="(max-width: 768px) 90vw, 33vw" 
-                        className="object-cover opacity-80 transition-transform duration-700 group-hover:scale-105" 
+                    <div className="md:col-span-5 flex items-center gap-3">
+                      <h3 className="font-display text-xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent">
+                        {project.title}
+                      </h3>
+                    </div>
+                    <p className="md:col-span-4 text-sm text-muted truncate">
+                      {project.tech_stack.slice(0, 4).join(" · ")}
+                    </p>
+                    <div className="md:col-span-3 flex items-center md:justify-end gap-4 text-sm text-muted tabular-nums">
+                      <span>{project.academic_year}</span>
+                      <ArrowUpRight
+                        size={18}
+                        className="text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
                       />
-                    ) : (
-                      <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgb(var(--accent)/0.42),rgb(var(--accent-2)/0.35))]" />
-                    )}
-                    
-                    {/* Dark gradient to ensure white text is ALWAYS readable */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/10" />
-                    <div className="absolute inset-x-0 bottom-0 p-6">
-                      <div className="mb-3 flex flex-wrap gap-2">
-                        {project.tech_stack.map((tag) => <span key={tag} className="border border-white/25 bg-black/20 px-2 py-1 text-xs">{tag}</span>)}
-                      </div>
-                      <h3 className="font-display text-2xl md:text-3xl leading-tight line-clamp-2">{project.title}</h3>
-                      <p className="mt-2 line-clamp-2 text-sm text-white/80">{project.description}</p>
-                      <div className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-accent opacity-0 transition-opacity group-hover:opacity-100">
-                        View Project <ArrowRight size={16} />
-                      </div>
                     </div>
                   </Link>
                 ))}
               </div>
             )}
-          </article>
-        ))}
+          </>
+        )}
       </div>
     </section>
   );

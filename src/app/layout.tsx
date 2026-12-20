@@ -5,10 +5,6 @@ import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SoundProvider } from "@/components/providers/sound-provider";
 import { Providers } from "@/components/providers";
-import { BsodOverlay } from "@/components/public/bsod-overlay";
-import { ConsoleEasterEgg } from "@/components/public/console-easter-egg";
-import { MatrixOverlay } from "@/components/public/matrix-overlay";
-import { AiTakeoverOverlay } from "@/components/public/ai-takeover-overlay";
 import { TerminalProvider } from "@/components/providers/terminal-provider";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
@@ -52,10 +48,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="dark">
       <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`} suppressHydrationWarning>
-        <BsodOverlay />
-        <MatrixOverlay />
-        <ConsoleEasterEgg />
-        <AiTakeoverOverlay />
         <TerminalProvider>
           <Providers>
             <SoundProvider>

@@ -12,7 +12,6 @@ const config: Config = {
       colors: {
         ink: "rgb(var(--ink) / <alpha-value>)",
         paper: "rgb(var(--paper) / <alpha-value>)",
-        surface: "rgb(var(--surface) / <alpha-value>)",
         muted: "rgb(var(--muted) / <alpha-value>)",
         line: "rgb(var(--line) / <alpha-value>)",
         accent: "rgb(var(--accent) / <alpha-value>)",

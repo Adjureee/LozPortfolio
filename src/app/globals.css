@@ -3,24 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --paper: 247 247 245;
-  --surface: 255 255 255;
-  --ink: 17 18 20;
-  --muted: 90 94 102;
-  --line: 226 226 221;
-  --accent: 217 56 30;
-  --accent-2: 180 83 9;
+  --ink: 18 22 24;
+  --paper: 244 241 234;
+  --muted: 95 101 104;
+  --line: 200 195 184;
+  --accent: 16 125 136;
+  --accent-2: 178 59 83;
   color-scheme: light;
 }
 
 .dark {
-  --paper: 11 12 14;
-  --surface: 18 20 23;
-  --ink: 244 244 240;
-  --muted: 142 146 153;
-  --line: 35 38 44;
-  --accent: 255 77 45;
-  --accent-2: 245 158 11;
+  --ink: 239 238 231;
+  --paper: 15 18 20;
+  --muted: 155 160 157;
+  --line: 57 62 64;
+  --accent: 92 201 190;
+  --accent-2: 231 111 121;
   color-scheme: dark;
 }
 
@@ -75,6 +73,14 @@
   }
 }
 
+button {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:active {
+  transform: scale(0.94);
+}
+
 html {
   background: rgb(var(--paper));
   color: rgb(var(--ink));
@@ -84,7 +90,10 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background: rgb(var(--paper));
+  background:
+    linear-gradient(135deg, rgb(var(--accent) / 0.08), transparent 34%),
+    radial-gradient(circle at 85% 8%, rgb(var(--accent-2) / 0.14), transparent 24%),
+    rgb(var(--paper));
   color: rgb(var(--ink));
   font-feature-settings: "ss01", "cv01";
 }

@@ -14,14 +14,13 @@ export function ContactForm() {
     event.preventDefault();
     setIsSubmitting(true);
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
+    const formData = new FormData(event.currentTarget);
     try {
       await submitContactForm(formData);
-      toast.success("Message sent.", {
-        description: "Thanks for reaching out. I'll reply soon."
+      toast.success("Message sent! I'll get back to you soon.", {
+        description: "Thanks for reaching out.",
       });
-      form.reset();
+      (event.target as HTMLFormElement).reset();
       setCharCount(0);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to send message.");
@@ -32,6 +31,7 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 w-full">
+      {/* Honeypot anti-spam field */}
       <input
         type="text"
         name="website"
@@ -40,25 +40,31 @@ export function ContactForm() {
         aria-hidden="true"
         className="hidden"
       />
-
+      {/* Name & Email side by side on md+ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="cf-name" className="text-sm font-medium text-ink">
-            Name
+        <div className="group relative">
+          <label
+            htmlFor="cf-name"
+            className="absolute left-4 top-3 text-xs font-bold uppercase tracking-[0.18em] text-muted transition-all pointer-events-none"
+          >
+            Your Name
           </label>
           <input
             type="text"
             id="cf-name"
             name="name"
             required
-            placeholder="Your name"
-            className="w-full border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition-colors focus:border-accent placeholder:text-muted/60"
+            placeholder="John Lyold Lozada"
+            className="w-full bg-ink/[0.03] border border-line text-ink pt-8 pb-3 px-4 rounded-none outline-none focus:border-accent focus:bg-accent/5 transition-all placeholder:text-muted/40 text-sm"
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="cf-email" className="text-sm font-medium text-ink">
-            Email
+        <div className="group relative">
+          <label
+            htmlFor="cf-email"
+            className="absolute left-4 top-3 text-xs font-bold uppercase tracking-[0.18em] text-muted transition-all pointer-events-none"
+          >
+            Email Address
           </label>
           <input
             type="email"
@@ -66,49 +72,48 @@ export function ContactForm() {
             name="email"
             required
             placeholder="you@example.com"
-            className="w-full border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition-colors focus:border-accent placeholder:text-muted/60"
+            className="w-full bg-ink/[0.03] border border-line text-ink pt-8 pb-3 px-4 rounded-none outline-none focus:border-accent focus:bg-accent/5 transition-all placeholder:text-muted/40 text-sm"
           />
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="cf-message" className="text-sm font-medium text-ink">
-            Message
-          </label>
-          <span className="text-sm text-muted tabular-nums">
-            {charCount}/{MAX_CHARS}
-          </span>
-        </div>
+      {/* Message */}
+      <div className="group relative">
+        <label
+          htmlFor="cf-message"
+          className="absolute left-4 top-3 text-xs font-bold uppercase tracking-[0.18em] text-muted pointer-events-none"
+        >
+          Message
+        </label>
         <textarea
           id="cf-message"
           name="message"
           required
-          rows={5}
+          rows={6}
           maxLength={MAX_CHARS}
-          placeholder="Tell me about your project or opportunity."
+          placeholder="Tell me about your project, idea, or just say hi…"
           onChange={(e) => setCharCount(e.target.value.length)}
-          className="w-full resize-none border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition-colors focus:border-accent placeholder:text-muted/60"
+          className="w-full bg-ink/[0.03] border border-line text-ink pt-8 pb-3 px-4 rounded-none outline-none focus:border-accent focus:bg-accent/5 transition-all placeholder:text-muted/40 text-sm resize-none"
         />
+        <span className="absolute bottom-3 right-4 text-[11px] text-muted/60 tabular-nums font-mono">
+          {charCount}/{MAX_CHARS}
+        </span>
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="group self-start inline-flex items-center gap-2.5 bg-ink text-paper px-6 py-3.5 text-sm font-medium transition-colors duration-200 hover:bg-accent hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+        className="group self-start flex items-center gap-3 bg-accent text-ink font-bold uppercase tracking-[0.2em] text-xs px-8 py-4 hover:bg-ink hover:text-paper transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Sending
+            Sending…
           </>
         ) : (
           <>
-            <span>Send message</span>
-            <Send
-              size={15}
-              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
+            <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
+            Send Message
           </>
         )}
       </button>

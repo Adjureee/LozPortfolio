@@ -6,20 +6,15 @@ import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motio
 export function CustomCursor() {
   const [isEnabled, setIsEnabled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [cursorLabel, setCursorLabel] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
-  const outerSpringConfig = { damping: 20, stiffness: 100, mass: 0.8 };
-  const innerSpringConfig = { damping: 30, stiffness: 400, mass: 0.1 };
-  
-  const outerX = useSpring(cursorX, outerSpringConfig);
-  const outerY = useSpring(cursorY, outerSpringConfig);
-  
-  const innerX = useSpring(cursorX, innerSpringConfig);
-  const innerY = useSpring(cursorY, innerSpringConfig);
+  const outerX = useSpring(cursorX, { damping: 24, stiffness: 220, mass: 0.45 });
+  const outerY = useSpring(cursorY, { damping: 24, stiffness: 220, mass: 0.45 });
 
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -36,32 +31,45 @@ export function CustomCursor() {
 
   useEffect(() => {
     if (!isEnabled) return;
+
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      
+
       if (document.body.classList.contains("force-system-cursor")) {
-        if (isVisible) setIsVisible(false);
+        setIsVisible(false);
         return;
       }
-      
-      if (!isVisible) setIsVisible(true);
+
+      setIsVisible(true);
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const isInteractive = target.closest("a, button, input, textarea, [role='button'], .project-card");
-      setIsHovered(!!isInteractive);
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const labeledEl = target.closest("[data-cursor]") as HTMLElement | null;
+      if (labeledEl) {
+        const label = labeledEl.getAttribute("data-cursor");
+        setCursorLabel(label);
+        setIsHovered(true);
+        return;
+      }
+
+      setCursorLabel(null);
+      const isInteractive = target.closest(
+        "a, button, input, textarea, select, [role='button'], .project-card"
+      );
+      setIsHovered(Boolean(isInteractive));
     };
 
     const handleMouseLeave = () => setIsVisible(false);
     const handleMouseEnter = () => setIsVisible(true);
-
     const handleMouseDown = () => setIsClicking(true);
     const handleMouseUp = () => setIsClicking(false);
 
-    window.addEventListener("mousemove", moveCursor);
-    window.addEventListener("mouseover", handleMouseOver);
+    window.addEventListener("mousemove", moveCursor, { passive: true });
+    window.addEventListener("mouseover", handleMouseOver, { passive: true });
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     document.body.addEventListener("mouseleave", handleMouseLeave);
@@ -75,51 +83,59 @@ export function CustomCursor() {
       document.body.removeEventListener("mouseleave", handleMouseLeave);
       document.body.removeEventListener("mouseenter", handleMouseEnter);
     };
-  }, [isEnabled, cursorX, cursorY, isVisible]);
+  }, [isEnabled, cursorX, cursorY]);
 
   if (!isEnabled) return null;
+
+  const size = cursorLabel ? 76 : isHovered ? 44 : isClicking ? 8 : 12;
 
   return (
     <>
       <motion.div
-        className="pointer-events-none fixed top-0 left-0 z-[999999] rounded-full flex items-center justify-center overflow-hidden mix-blend-difference"
+        className="pointer-events-none fixed top-0 left-0 z-[999999] rounded-full flex items-center justify-center overflow-hidden bg-white mix-blend-difference"
         style={{
           x: outerX,
           y: outerY,
           translateX: "-50%",
           translateY: "-50%",
-          opacity: isVisible ? 1 : 0,
+          opacity: isVisible ? 1 : 0
         }}
         animate={{
-          width: isHovered ? 64 : (isClicking ? 8 : 12),
-          height: isHovered ? 64 : (isClicking ? 8 : 12),
-          backgroundColor: isHovered ? "rgba(255,255,255,1)" : "rgba(255,255,255,1)",
-          scale: isClicking ? 0.8 : 1,
+          width: size,
+          height: size,
+          scale: isClicking ? 0.85 : 1
         }}
-        transition={{ type: "spring", damping: 25, stiffness: 300, mass: 0.5 }}
+        transition={{ type: "spring", damping: 26, stiffness: 320, mass: 0.45 }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0, rotate: -45 }}
-          animate={{ 
-            opacity: isHovered ? 1 : 0, 
-            scale: isHovered ? 1 : 0,
-            rotate: isHovered ? 0 : -45 
-          }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="text-black"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 22V2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v-2h-2v-2h-2v2H8z" fill="white"/>
-            <path d="M9 3v18h2v-2h2v-2h2v-2h2v-2h2v-2h2V9h-2V7h-2V5h-2V3H9z" fill="black"/>
-          </svg>
-        </motion.div>
+        <AnimatePresence mode="wait">
+          {cursorLabel ? (
+            <motion.span
+              key={cursorLabel}
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.7 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="text-[11px] font-bold uppercase tracking-[0.18em] text-black select-none"
+            >
+              {cursorLabel}
+            </motion.span>
+          ) : isHovered ? (
+            <motion.span
+              key="dot"
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0 }}
+              transition={{ duration: 0.15 }}
+              className="size-1.5 rounded-full bg-black"
+            />
+          ) : null}
+        </AnimatePresence>
       </motion.div>
 
-      {/* Click Ring Flash */}
       <AnimatePresence>
         {isClicking && (
           <motion.div
-            initial={{ scale: 0.5, opacity: 1, borderWidth: "4px" }}
+            initial={{ scale: 0.5, opacity: 1, borderWidth: "3px" }}
             animate={{ scale: 2.5, opacity: 0, borderWidth: "0px" }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
@@ -130,7 +146,7 @@ export function CustomCursor() {
               width: 32,
               height: 32,
               translateX: "-50%",
-              translateY: "-50%",
+              translateY: "-50%"
             }}
           />
         )}

@@ -4,65 +4,50 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Achievement } from "@/lib/types";
 
+import { MaskedReveal } from "@/components/public/masked-reveal";
+
 export function AchievementsSection({ achievements }: { achievements: Achievement[] | null }) {
+
   if (!achievements || achievements.length === 0) return null;
 
   return (
-    <section id="achievements" className="w-full border-b border-line py-20 md:py-28">
-      <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <h2 className="font-display text-4xl md:text-6xl font-medium tracking-[-0.03em] text-ink mb-14">
-          Recognition
-        </h2>
+    <section id="achievements" className="relative min-h-screen border-t border-line px-5 py-28 md:px-12 bg-paper text-ink overflow-hidden">
+      <div className="mx-auto max-w-6xl relative z-10">
+        <header className="mb-16 md:mb-24 flex flex-col">
+          <p className="text-sm uppercase tracking-[0.24em] text-muted mb-3">Honors & Awards</p>
+          <h2 className="font-display text-5xl md:text-7xl text-ink">
+            <MaskedReveal text="Featured In" />
+          </h2>
+        </header>
 
-        <div className="border-t border-line">
-          {achievements.map((item) => {
-            const Wrapper = item.url ? "a" : "div";
-            const linkProps = item.url
-              ? { href: item.url, target: "_blank", rel: "noreferrer" }
-              : {};
-
-            return (
-              <Wrapper
-                key={item.id}
-                {...linkProps}
-                className="group grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-6 border-b border-line py-8 transition-colors duration-200 hover:bg-surface/60 px-2 -mx-2"
-              >
-                <div className="md:col-span-2 text-sm text-muted tabular-nums">
-                  {item.date}
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {achievements.map((item) => (
+            <a 
+              key={item.id} 
+              href={item.url || "#"} 
+              target={item.url ? "_blank" : "_self"}
+              rel="noreferrer"
+              data-cursor={item.url ? "OPEN" : undefined}
+              className="group flex flex-col border border-line bg-ink/5 dark:bg-line/10 transition-transform hover:-translate-y-2 hover:shadow-2xl"
+            >
+              {item.image_url ? (
+                <div className="relative aspect-video w-full overflow-hidden border-b border-line">
+                  <Image src={item.image_url} alt={item.title} fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
-
-                {item.image_url && (
-                  <div className="md:col-span-3 relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface">
-                    <Image
-                      src={item.image_url}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 240px"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                )}
-
-                <div className={item.image_url ? "md:col-span-6" : "md:col-span-9"}>
-                  <h3 className="font-display text-xl md:text-2xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-base leading-relaxed text-muted max-w-[60ch]">
-                    {item.description}
-                  </p>
+              ) : (
+                <div className="relative aspect-video w-full overflow-hidden border-b border-line bg-[linear-gradient(135deg,rgb(var(--accent)/0.2),rgb(var(--accent-2)/0.2))]" />
+              )}
+              
+              <div className="flex flex-1 flex-col p-6 md:p-8">
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent">{item.date}</p>
+                  {item.url && <ArrowUpRight size={18} className="text-muted transition-colors group-hover:text-ink" />}
                 </div>
-
-                <div className="hidden md:flex md:col-span-1 justify-end">
-                  {item.url && (
-                    <ArrowUpRight
-                      size={20}
-                      className="text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                    />
-                  )}
-                </div>
-              </Wrapper>
-            );
-          })}
+                <h3 className="mb-3 font-display text-2xl leading-tight text-ink">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted">{item.description}</p>
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </section>

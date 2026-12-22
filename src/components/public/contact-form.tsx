@@ -103,7 +103,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="group self-start flex items-center gap-3 bg-accent text-ink font-bold uppercase tracking-[0.2em] text-xs px-8 py-4 hover:bg-ink hover:text-paper transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="group self-start flex items-center gap-3 bg-accent text-white dark:text-zinc-950 font-bold uppercase tracking-[0.2em] text-xs px-8 py-4 hover:bg-ink hover:text-paper transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>

@@ -87,7 +87,7 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
                     onMouseEnter={playHover}
                     onClick={playClick}
                     data-cursor="VIEW"
-                    className="project-card group relative aspect-[16/10] overflow-hidden border border-line bg-ink text-paper"
+                    className="project-card group relative aspect-[16/10] overflow-hidden border border-line bg-zinc-950 text-white"
                   >
                     {project.image_url ? (
                       <Image 
@@ -102,13 +102,17 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
                     )}
                     
                     {/* Dark gradient to ensure white text is ALWAYS readable */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-black/25" />
                     <div className="absolute inset-x-0 bottom-0 p-6">
                       <div className="mb-3 flex flex-wrap gap-2">
-                        {project.tech_stack.map((tag) => <span key={tag} className="border border-white/25 bg-black/20 px-2 py-1 text-xs">{tag}</span>)}
+                        {project.tech_stack.map((tag) => (
+                          <span key={tag} className="border border-white/25 bg-black/60 backdrop-blur-sm px-2.5 py-1 text-xs text-white/95">
+                            {tag}
+                          </span>
+                        ))}
                       </div>
-                      <h3 className="font-display text-2xl md:text-3xl leading-tight line-clamp-2">{project.title}</h3>
-                      <p className="mt-2 line-clamp-2 text-sm text-white/80">{project.description}</p>
+                      <h3 className="font-display text-2xl md:text-3xl leading-tight line-clamp-2 text-white">{project.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-white/85">{project.description}</p>
                       <div className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-accent opacity-0 transition-opacity group-hover:opacity-100">
                         View Project <ArrowRight size={16} />
                       </div>

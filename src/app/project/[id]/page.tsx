@@ -79,12 +79,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <header className="mx-auto max-w-7xl px-5 md:px-12 mb-20 text-center flex flex-col items-center">
           <h1 className="font-display text-6xl md:text-8xl lg:text-[7rem] mb-8 leading-[0.95] tracking-tight">{project.title}</h1>
 
-          <div className="mb-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-y border-line py-4 text-xs font-semibold uppercase tracking-[0.2em] text-muted tabular-nums">
-            {project.academic_year && <span>Year: {project.academic_year}</span>}
-            {project.tech_stack && project.tech_stack.length > 0 && (
-              <span>Stack: {project.tech_stack.slice(0, 4).join(" · ")}</span>
-            )}
-          </div>
+          {project.academic_year && (
+            <div className="mb-10 border-y border-line px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted tabular-nums">
+              {project.academic_year}
+            </div>
+          )}
           
           <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
             {project.tech_stack?.map((tag: string) => (

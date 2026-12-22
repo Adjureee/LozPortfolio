@@ -273,7 +273,7 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
               )}
 
               <div className="flex flex-wrap gap-4 z-20 mt-4">
-                <MagneticButton href="#" onClick={handleConnectClick}>
+                <MagneticButton href="#contact" onClick={handleConnectClick}>
                   Connect With Me
                 </MagneticButton>
               </div>
@@ -282,7 +282,7 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
             <div className="hero-image relative min-h-[50vh] md:min-h-full flex flex-col items-center justify-center p-8 md:p-12 overflow-hidden">
               {config?.avatar_url ? (
                 <div data-cursor="PULL" className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-sm">
-                  <MagneticAvatar name={config.display_name || "Loz"} course="BSIT - 3A" onYank={handleYank} isTwinkling={showFireworks}>
+                  <MagneticAvatar name={config.display_name || "Loz"} course="BSIT - 4A" onYank={handleYank} isTwinkling={showFireworks}>
                     <Image 
                       src={config.avatar_url} 
                       alt="Profile Avatar" 

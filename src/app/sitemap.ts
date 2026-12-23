@@ -13,12 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1
-    },
-    {
-      url: `${baseUrl}/os-showcase`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7
     }
   ];
 

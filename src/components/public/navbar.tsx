@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useLenis } from "lenis/react";
 import { Menu, X, Volume2, VolumeX } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -122,15 +121,6 @@ export function Navbar() {
                 </a>
               );
             })}
-            <Link
-              href="/os-showcase"
-              onClick={playClick}
-              onMouseEnter={playHover}
-              data-cursor="OPEN"
-              className="text-xs md:text-sm font-medium uppercase tracking-[0.18em] text-muted transition hover:text-accent"
-            >
-              3D Desk
-            </Link>
           </div>
 
           <div className="absolute right-5 md:right-12 flex items-center gap-4">
@@ -191,17 +181,6 @@ export function Navbar() {
                   {link.label}
                 </a>
               ))}
-              <Link
-                href="/os-showcase"
-                onClick={() => {
-                  playClick();
-                  setMobileMenuOpen(false);
-                }}
-                onMouseEnter={playHover}
-                className="font-display text-4xl uppercase tracking-[0.1em] text-muted hover:text-accent transition-colors"
-              >
-                3D Desk
-              </Link>
             </div>
           </motion.div>
         )}

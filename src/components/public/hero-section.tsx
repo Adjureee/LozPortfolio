@@ -15,7 +15,6 @@ import { TerminalProvider } from "@/components/providers/terminal-provider";
 const HackerTerminal = dynamic(() => import("./hacker-terminal").then((m) => m.HackerTerminal), { ssr: false });
 const ZorkEngine = dynamic(() => import("./zork-engine").then((m) => m.ZorkEngine), { ssr: false });
 const IsoGame = dynamic(() => import("./iso-game").then((m) => m.IsoGame), { ssr: false });
-const CRTOsScene = dynamic(() => import("./crt-os-scene").then((m) => m.CRTOsScene), { ssr: false });
 import { useSound } from "@/components/providers/sound-provider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -103,74 +102,28 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
   const [showTerminal, setShowTerminal] = useState(false);
   const [showZork, setShowZork] = useState(false);
   const [showIso, setShowIso] = useState(false);
-  const [showDesktopOS, setShowDesktopOS] = useState(false);
-  const [bootPhase, setBootPhase] = useState<'off' | 'post' | 'video' | 'os'>('off');
-  const [showShutdownDialog, setShowShutdownDialog] = useState(false);
-  const [isShuttingDown, setIsShuttingDown] = useState(false);
-  const [yankCount, setYankCount] = useState(0);
   const lenis = useLenis();
-  const { playHover, playClick, playMouseDown, playMouseUp, isMuted, isOsMuted, toggleOsMute } = useSound();
-  const isMutedRef = useRef(isMuted);
-
-  useEffect(() => {
-    isMutedRef.current = isMuted;
-  }, [isMuted]);
-
-  useEffect(() => {
-    // Notify the iframe when the OS mute state changes so it can update its speaker icon visual
-    const iframe = document.querySelector('iframe[title="Desktop OS"]') as HTMLIFrameElement;
-    if (iframe && iframe.contentWindow) {
-      iframe.contentWindow.postMessage({ type: 'SET_MUTE_ICON', muted: isOsMuted }, '*');
-    }
-  }, [isOsMuted]);
-  
-
-
-  const confirmShutdown = useCallback(() => {
-    setShowShutdownDialog(false);
-    setIsShuttingDown(true);
-
-    const shutdownVideo = document.getElementById('shutdown-video') as HTMLVideoElement;
-    if (shutdownVideo && shutdownVideo.paused) {
-      shutdownVideo.play().catch(e => console.log("Sync video play blocked:", e));
-    }
-  }, []);
-
-
+  const { playMouseDown, playMouseUp } = useSound();
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (!event.data) return;
-      if (event.data.type === 'CLOSE_OS') {
-        setShowDesktopOS(false);
-      } else if (event.data.type === 'PLAY_SHUTDOWN') {
-        // Obsolete; handled directly by confirmShutdown now
-      } else if (event.data.type === 'TRIGGER_SHUTDOWN_DIALOG') {
-        setShowShutdownDialog(true);
-      } else if (event.data.type === 'TOGGLE_OS_MUTE') {
-        toggleOsMute();
-      } else if (event.data.type === 'mousedown') {
+      if (event.data.type === 'mousedown') {
         playMouseDown();
       } else if (event.data.type === 'mouseup') {
         playMouseUp();
       }
     };
 
-    const handleGlobalMouseUp = () => {
-      // blank
-    };
-
     window.addEventListener('message', handleMessage);
-    window.addEventListener('mouseup', handleGlobalMouseUp);
     return () => {
       window.removeEventListener('message', handleMessage);
-      window.removeEventListener('mouseup', handleGlobalMouseUp);
     };
-  }, [showDesktopOS, bootPhase, playMouseDown, playMouseUp, toggleOsMute]);
+  }, [playMouseDown, playMouseUp]);
 
   useEffect(() => {
     if (lenis) {
-      if (showDesktopOS || showZork || showIso) {
+      if (showZork || showIso) {
         lenis.stop();
         document.body.classList.add("force-system-cursor");
       } else {
@@ -178,7 +131,7 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
         document.body.classList.remove("force-system-cursor");
       }
     }
-  }, [showDesktopOS, showZork, showIso, lenis]);
+  }, [showZork, showIso, lenis]);
   
   const hasConfig = Boolean(config?.display_name || config?.title || config?.about_me);
 
@@ -192,16 +145,6 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
   };
 
   const handleYank = () => {
-    setYankCount(prev => {
-      const newCount = prev + 1;
-      if (newCount >= 5) {
-        setShowDesktopOS(true);
-        setBootPhase('off'); // Wait for click
-        return 0; // reset
-      }
-      return newCount;
-    });
-
     if (!showFireworks) {
       setShowFireworks(true);
     }
@@ -361,65 +304,6 @@ export function HeroSection({ config, isReady = true }: { config: SiteConfig | n
       />
 
       {/* Overlays */}
-      {showDesktopOS && (
-        <div className="fixed inset-0 z-[9999] bg-black" data-lenis-prevent="true">
-          <CRTOsScene 
-            bootPhase={bootPhase}
-            setBootPhase={setBootPhase}
-            isShuttingDown={isShuttingDown}
-            isMuted={isMuted}
-            isOsMuted={isOsMuted}
-            onShutdown={confirmShutdown}
-            onShutdownComplete={() => {
-              setIsShuttingDown(false);
-              setBootPhase('off');
-            }}
-            onExitDesktop={() => setShowDesktopOS(false)}
-            showShutdownDialog={showShutdownDialog}
-            onCancelShutdown={() => setShowShutdownDialog(false)}
-          />
-
-          <AnimatePresence>
-            {bootPhase === 'off' && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.5 } }}
-                className="absolute inset-0 z-10 flex items-center justify-center bg-black/80 backdrop-blur-sm"
-              >
-                <MagneticButton 
-                  href="#" 
-                  onClick={(e) => {
-                    e.preventDefault();
-
-                    // Audio Unlocker: Explicitly load and silent-play to bypass browser autoplay policies
-                    const unlockMedia = (media: HTMLMediaElement) => {
-                      if (!media) return;
-                      const originalVolume = media.volume;
-                      media.volume = 0;
-                      media.play().then(() => {
-                        media.pause();
-                        media.currentTime = 0;
-                        media.volume = originalVolume;
-                      }).catch((err) => console.log("Media unlock failed/muted:", err));
-                    };
-
-
-                    const startupVideo = document.getElementById('startup-video') as HTMLVideoElement;
-                    const shutdownVideo = document.getElementById('shutdown-video') as HTMLVideoElement;
-                    if (startupVideo) unlockMedia(startupVideo);
-                    if (shutdownVideo) unlockMedia(shutdownVideo);
-
-                    setBootPhase('post');
-                  }}
-                >
-                  Click to Boot System
-                </MagneticButton>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
       {showZork && <ZorkEngine onClose={() => setShowZork(false)} />}
       {showIso && <IsoGame onClose={() => setShowIso(false)} />}
     </section>

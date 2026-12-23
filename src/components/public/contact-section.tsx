@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Download, Facebook, Github, Linkedin, ArrowUpRight, ArrowUp, MapPin, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ContactSettings } from "@/lib/types";
@@ -93,9 +92,7 @@ function Footer() {
 
       <div className="mx-auto max-w-6xl mt-14 pt-6 border-t border-line/30 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-muted font-bold uppercase tracking-widest opacity-70">
         <p>© {new Date().getFullYear()} John Lyold Lozada. All Rights Reserved.</p>
-        <Link href="/os-showcase" data-cursor="OPEN" className="hover:text-accent transition-colors">
-          3D Retro Desk ↗
-        </Link>
+        <p>Crafted with Passion</p>
       </div>
     </footer>
   );

@@ -3,83 +3,85 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { Visitor } from "@/lib/types";
 
-type GoogleMapsApi = {
-  maps: {
-    Map: new (el: HTMLElement, opts: Record<string, unknown>) => {
-      setCenter: (pos: { lat: number; lng: number }) => void;
-    };
-    Marker: new (opts: Record<string, unknown>) => {
-      addListener: (event: string, cb: () => void) => void;
-      setMap: (map: unknown) => void;
-    };
-    InfoWindow: new (opts?: Record<string, unknown>) => {
-      setContent: (html: string) => void;
-      open: (opts: { map: unknown; anchor: unknown }) => void;
-      close: () => void;
-    };
-    SymbolPath: { CIRCLE: unknown };
-  };
+type MapboxPopup = {
+  setHTML: (html: string) => MapboxPopup;
+};
+
+type MapboxMarker = {
+  setLngLat: (lngLat: [number, number]) => MapboxMarker;
+  setPopup: (popup: MapboxPopup) => MapboxMarker;
+  addTo: (map: MapboxMap) => MapboxMarker;
+  remove: () => void;
+};
+
+type MapboxMap = {
+  addControl: (control: unknown, position?: string) => void;
+  on: (event: string, cb: (err?: { error?: { message?: string } }) => void) => void;
+  remove: () => void;
+};
+
+type MapboxGlApi = {
+  accessToken: string;
+  Map: new (opts: Record<string, unknown>) => MapboxMap;
+  NavigationControl: new (opts?: Record<string, unknown>) => unknown;
+  Marker: new (opts?: Record<string, unknown>) => MapboxMarker;
+  Popup: new (opts?: Record<string, unknown>) => MapboxPopup;
 };
 
 declare global {
   interface Window {
-    google?: GoogleMapsApi;
+    mapboxgl?: MapboxGlApi;
   }
 }
 
-const DARK_MAP_STYLE = [
-  { elementType: "geometry", stylers: [{ color: "#0f1214" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0f1214" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#6f777d" }] },
-  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#2b3136" }] },
-  { featureType: "administrative.country", elementType: "labels.text.fill", stylers: [{ color: "#9ba09d" }] },
-  { featureType: "poi", stylers: [{ visibility: "off" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#1c2126" }] },
-  { featureType: "road", elementType: "labels", stylers: [{ visibility: "off" }] },
-  { featureType: "transit", stylers: [{ visibility: "off" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#07090b" }] },
-  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#4d5459" }] }
-];
+const MAPBOX_VERSION = "v3.37.0";
+let mapboxPromise: Promise<MapboxGlApi> | null = null;
 
-let googleMapsPromise: Promise<GoogleMapsApi> | null = null;
-
-function loadGoogleMaps(apiKey: string): Promise<GoogleMapsApi> {
+function loadMapbox(): Promise<MapboxGlApi> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Window unavailable"));
   }
-  if (window.google?.maps) {
-    return Promise.resolve(window.google);
+  if (window.mapboxgl) {
+    return Promise.resolve(window.mapboxgl);
   }
-  if (googleMapsPromise) return googleMapsPromise;
+  if (mapboxPromise) return mapboxPromise;
 
-  googleMapsPromise = new Promise<GoogleMapsApi>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-google-maps="1"]');
+  mapboxPromise = new Promise<MapboxGlApi>((resolve, reject) => {
+    if (!document.querySelector('link[data-mapbox-css="1"]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_VERSION}/mapbox-gl.css`;
+      link.dataset.mapboxCss = "1";
+      document.head.appendChild(link);
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>('script[data-mapbox-js="1"]');
     if (existing) {
       existing.addEventListener("load", () => {
-        if (window.google?.maps) resolve(window.google);
-        else reject(new Error("Google Maps failed to initialize"));
+        if (window.mapboxgl) resolve(window.mapboxgl);
+        else reject(new Error("Mapbox GL failed to initialize"));
       });
-      existing.addEventListener("error", () => reject(new Error("Failed to load Google Maps script")));
+      existing.addEventListener("error", () => reject(new Error("Failed to load Mapbox GL script")));
       return;
     }
 
     const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
+    script.src = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_VERSION}/mapbox-gl.js`;
     script.async = true;
     script.defer = true;
-    script.dataset.googleMaps = "1";
+    script.dataset.mapboxJs = "1";
     script.onload = () => {
-      if (window.google?.maps) resolve(window.google);
-      else reject(new Error("Google Maps failed to initialize"));
+      if (window.mapboxgl) resolve(window.mapboxgl);
+      else reject(new Error("Mapbox GL failed to initialize"));
     };
     script.onerror = () => {
-      googleMapsPromise = null;
-      reject(new Error("Failed to load Google Maps script"));
+      mapboxPromise = null;
+      reject(new Error("Failed to load Mapbox GL script"));
     };
     document.head.appendChild(script);
   });
 
-  return googleMapsPromise;
+  return mapboxPromise;
 }
 
 function escapeHtml(value: string): string {
@@ -95,7 +97,7 @@ export default function MapComponent({ visitors }: { visitors: Visitor[] }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() || "";
+  const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN?.trim() || "";
 
   const markers = useMemo(
     () => visitors.filter((v) => v.latitude !== null && v.longitude !== null),
@@ -103,81 +105,90 @@ export default function MapComponent({ visitors }: { visitors: Visitor[] }) {
   );
 
   useEffect(() => {
-    if (!apiKey) {
-      setError("Missing NEXT_PUBLIC_GOOGLE_MAPS_API_KEY environment variable.");
+    if (!accessToken) {
+      setError("Missing NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN environment variable.");
       return;
     }
     if (!mapContainerRef.current) return;
 
     let cancelled = false;
-    const createdMarkers: Array<{ setMap: (m: unknown) => void }> = [];
+    let mapInstance: MapboxMap | null = null;
+    const createdMarkers: MapboxMarker[] = [];
 
-    loadGoogleMaps(apiKey)
-      .then((google) => {
+    loadMapbox()
+      .then((mapboxgl) => {
         if (cancelled || !mapContainerRef.current) return;
         setError(null);
 
-        const map = new google.maps.Map(mapContainerRef.current, {
-          center: { lat: 20, lng: 0 },
-          zoom: 2,
-          minZoom: 2,
-          disableDefaultUI: false,
-          streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: true,
-          styles: DARK_MAP_STYLE,
-          backgroundColor: "#0f1214"
+        mapboxgl.accessToken = accessToken;
+
+        const map = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: "mapbox://styles/mapbox/dark-v11",
+          center: [0, 20],
+          zoom: 1.5,
+          minZoom: 1.2,
+          projection: "mercator"
+        });
+        mapInstance = map;
+
+        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
+
+        map.on("error", (event) => {
+          const msg = event?.error?.message;
+          if (msg && !cancelled) {
+            setError(msg);
+          }
         });
 
-        const infoWindow = new google.maps.InfoWindow();
-
         for (const visitor of markers) {
-          const marker = new google.maps.Marker({
-            position: { lat: visitor.latitude!, lng: visitor.longitude! },
-            map,
-            title: `${visitor.city || "Unknown"}, ${visitor.country || "Unknown"}`,
-            icon: {
-              path: google.maps.SymbolPath.CIRCLE,
-              scale: 7,
-              fillColor: "#5cc9be",
-              fillOpacity: 0.75,
-              strokeColor: "#5cc9be",
-              strokeWeight: 2
-            }
-          });
+          const el = document.createElement("div");
+          el.style.width = "14px";
+          el.style.height = "14px";
+          el.style.borderRadius = "9999px";
+          el.style.backgroundColor = "rgba(92, 201, 190, 0.8)";
+          el.style.border = "2px solid #5cc9be";
+          el.style.boxShadow = "0 0 10px rgba(92, 201, 190, 0.7)";
+          el.style.cursor = "pointer";
 
-          marker.addListener("click", () => {
-            const city = escapeHtml(visitor.city || "Unknown");
-            const country = escapeHtml(visitor.country || "Unknown");
-            const ip = escapeHtml(visitor.ip_address || "");
-            infoWindow.setContent(
-              `<div style="padding:4px 6px;min-width:150px;color:#121618;font-family:sans-serif;">
-                <p style="margin:0 0 2px;font-weight:700;font-size:15px;">${city}</p>
-                <p style="margin:0 0 8px;color:#5f6568;font-size:12px;">${country}</p>
-                <div style="background:#f4f1ea;padding:4px 6px;border-radius:4px;font-family:monospace;font-size:11px;color:#107d88;">
-                  ID: ${ip}
-                </div>
-              </div>`
-            );
-            infoWindow.open({ map, anchor: marker });
-          });
+          const city = escapeHtml(visitor.city || "Unknown");
+          const country = escapeHtml(visitor.country || "Unknown");
+          const ip = escapeHtml(visitor.ip_address || "");
+
+          const popup = new mapboxgl.Popup({ offset: 14 }).setHTML(
+            `<div style="padding:4px 6px;min-width:150px;color:#121618;font-family:sans-serif;">
+              <p style="margin:0 0 2px;font-weight:700;font-size:15px;">${city}</p>
+              <p style="margin:0 0 8px;color:#5f6568;font-size:12px;">${country}</p>
+              <div style="background:#f4f1ea;padding:4px 6px;border-radius:4px;font-family:monospace;font-size:11px;color:#107d88;">
+                ID: ${ip}
+              </div>
+            </div>`
+          );
+
+          const marker = new mapboxgl.Marker({ element: el })
+            .setLngLat([visitor.longitude!, visitor.latitude!])
+            .setPopup(popup)
+            .addTo(map);
 
           createdMarkers.push(marker);
         }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unable to load Google Maps.");
+          setError(err instanceof Error ? err.message : "Unable to load Mapbox.");
         }
       });
 
     return () => {
       cancelled = true;
       for (const m of createdMarkers) {
-        m.setMap(null);
+        m.remove();
+      }
+      if (mapInstance) {
+        mapInstance.remove();
       }
     };
-  }, [apiKey, markers]);
+  }, [accessToken, markers]);
 
   return (
     <div className="w-full bg-ink/5 border border-line rounded-lg p-4 flex flex-col items-center justify-center mb-10 overflow-hidden relative">

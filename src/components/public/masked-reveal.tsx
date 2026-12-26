@@ -32,28 +32,22 @@ export function MaskedReveal({
               const currentIdx = wordIndex++;
               const isHighlighted = highlightWord === word;
               return (
-                <span
-                  key={`${lineIdx}-${wIdx}`}
-                  className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em] last:mr-0"
-                >
-                  <motion.span
-                    className={`inline-block ${
-                      isHighlighted ? "text-accent italic font-light" : ""
-                    }`}
-                    initial={{ y: "110%", opacity: 0 }}
-                    animate={
-                      active
-                        ? { y: "0%", opacity: 1 }
-                        : { y: "110%", opacity: 0 }
-                    }
-                    transition={{
-                      duration: 0.72,
-                      delay: delay + currentIdx * 0.045,
-                      ease: [0.22, 1, 0.36, 1]
-                    }}
-                  >
-                    {word}
-                  </motion.span>
+                <span key={`${lineIdx}-${wIdx}`}>
+                  <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+                    <motion.span
+                      className={`inline-block ${isHighlighted ? "text-accent" : ""}`}
+                      initial={{ y: "110%", opacity: 0 }}
+                      animate={active ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                      transition={{
+                        duration: 0.68,
+                        delay: delay + currentIdx * 0.04,
+                        ease: [0.22, 1, 0.36, 1]
+                      }}
+                    >
+                      {word}
+                    </motion.span>
+                  </span>
+                  {wIdx < words.length - 1 ? " " : null}
                 </span>
               );
             })}

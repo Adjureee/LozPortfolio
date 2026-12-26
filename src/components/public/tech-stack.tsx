@@ -40,8 +40,8 @@ function TickerRow({
         {repeated.map((item, idx) => (
           <div key={`${item.name}-${idx}`} className="flex items-baseline gap-3 shrink-0">
             <span
-              className={`font-display text-4xl sm:text-5xl md:text-6xl tracking-tight transition-colors duration-200 hover:text-accent ${
-                idx % 2 === 1 ? "italic text-ink/85" : "text-ink"
+              className={`font-display font-semibold text-3xl sm:text-4xl md:text-5xl tracking-[-0.03em] transition-colors duration-200 hover:text-accent ${
+                idx % 2 === 1 ? "text-ink/70" : "text-ink"
               }`}
             >
               {item.name}
@@ -70,8 +70,8 @@ export function TechStackSection() {
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
             Capabilities & Stack
           </p>
-          <h2 className="font-display text-4xl md:text-6xl tracking-tight text-ink">
-            Tools of the <span className="italic text-accent">craft</span>
+          <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
+            Capabilities
           </h2>
         </div>
         <p className="text-sm text-muted max-w-[42ch]">

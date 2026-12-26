@@ -129,7 +129,7 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
             onClick={(e) => handleLinkClick(e, "#home")}
             className="flex items-baseline gap-3 group"
           >
-            <span className="font-display text-2xl md:text-[1.7rem] leading-none tracking-tight text-ink">
+            <span className="font-display text-lg md:text-xl font-semibold leading-none tracking-[-0.03em] text-ink">
               {shortBrand}
             </span>
             <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-muted tabular-nums">
@@ -147,16 +147,16 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   onMouseEnter={playHover}
-                  className={`group relative overflow-hidden py-1 text-xs font-medium tracking-[0.06em] transition-colors ${
+                  className={`group relative block h-5 leading-5 overflow-hidden text-xs font-medium tracking-[0.04em] transition-colors ${
                     isActive ? "text-accent" : "text-muted hover:text-ink"
                   }`}
                 >
-                  <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
+                  <span className="block h-5 leading-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
                     {link.label}
                   </span>
                   <span
                     aria-hidden
-                    className="absolute inset-x-0 top-1 block translate-y-full text-ink transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
+                    className="absolute inset-x-0 top-0 block h-5 leading-5 translate-y-full text-ink transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
                   >
                     {link.label}
                   </span>
@@ -244,8 +244,8 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
                   className="flex items-baseline justify-between border-b border-paper/15 py-5"
                 >
                   <span
-                    className={`font-display text-4xl tracking-tight ${
-                      activeHref === link.href ? "italic text-accent" : "text-paper"
+                    className={`font-display text-4xl font-semibold tracking-[-0.03em] ${
+                      activeHref === link.href ? "text-accent" : "text-paper"
                     }`}
                   >
                     {link.label}

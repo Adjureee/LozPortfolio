@@ -151,7 +151,7 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
                   <p className="md:hidden font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-2">
                     02 / Selected Work · {String(chapterIdx + 1).padStart(2, "0")}
                   </p>
-                  <h2 className="font-display text-5xl md:text-7xl lg:text-8xl leading-[0.94] tracking-tight text-ink">
+                  <h2 className="font-display font-semibold text-4xl md:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.035em] text-ink">
                     <MaskedReveal text={year} />
                   </h2>
                 </div>
@@ -174,54 +174,48 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
                       onMouseEnter={playHover}
                       onClick={playClick}
                       data-cursor="VIEW"
-                      className={`project-card group relative flex flex-col overflow-hidden border border-line bg-zinc-950 text-white ${
+                      className={`project-card group flex flex-col overflow-hidden border border-line bg-surface transition-colors duration-200 hover:border-accent ${
                         yearProjects.length === 2 && pIdx === 0
                           ? "md:col-span-1 xl:col-span-2"
                           : ""
                       }`}
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden">
+                      {/* Clean screenshot frame — zero text colliding with UI imagery */}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-paper">
                         {project.image_url ? (
                           <Image
                             src={project.image_url}
                             alt={project.title}
                             fill
                             sizes="(max-width: 768px) 92vw, (max-width: 1280px) 48vw, 42vw"
-                            className="object-cover object-left-top opacity-90 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                            className="object-cover object-left-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="h-full w-full bg-[linear-gradient(135deg,rgb(var(--accent)/0.35),rgb(var(--accent-2)/0.25))]" />
+                          <div className="h-full w-full bg-[linear-gradient(135deg,rgb(var(--accent)/0.25),rgb(var(--surface)))]" />
                         )}
+                      </div>
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/15" />
-
-                        <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
-                          <div className="mb-3 flex flex-wrap gap-1.5">
-                            {project.tech_stack.slice(0, 4).map((tag) => (
-                              <span
-                                key={tag}
-                                className="border border-white/25 bg-black/55 backdrop-blur-sm px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/95"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex items-end justify-between gap-4">
-                            <div>
-                              <h3 className="font-display text-2xl md:text-4xl leading-tight text-white">
-                                {project.title}
-                              </h3>
-                              {project.description && (
-                                <p className="mt-2 line-clamp-2 text-sm text-white/80 max-w-[56ch]">
-                                  {project.description}
-                                </p>
-                              )}
-                            </div>
+                      {/* Dedicated caption surface below the screenshot */}
+                      <div className="flex flex-1 flex-col justify-between p-5 md:p-6">
+                        <div>
+                          <div className="flex items-start justify-between gap-4">
+                            <h3 className="font-display text-xl md:text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent">
+                              {project.title}
+                            </h3>
                             <ArrowUpRight
-                              size={20}
-                              className="shrink-0 text-accent transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                              size={18}
+                              className="shrink-0 mt-1 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
                             />
                           </div>
+                          {project.description && (
+                            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted max-w-[56ch]">
+                              {project.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                          <span>{project.tech_stack.slice(0, 4).join(" · ")}</span>
                         </div>
                       </div>
                     </Link>

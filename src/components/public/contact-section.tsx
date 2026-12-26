@@ -77,7 +77,7 @@ function Footer({ displayName }: { displayName?: string | null }) {
       <div className="border-t border-line/60">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
           <p>© {new Date().getFullYear()} {name}</p>
-          <p>Next.js · Supabase · GSAP · WebGL2</p>
+          <p>Available for selected work</p>
         </div>
       </div>
     </footer>
@@ -98,7 +98,7 @@ export function ContactSection({
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-4">
             05 / Contact
           </p>
-          <h2 className="font-display text-[clamp(3rem,8.5vw,7.5rem)] leading-[0.92] tracking-[-0.025em] text-ink">
+          <h2 className="font-display font-semibold text-[clamp(2.6rem,6.5vw,5.75rem)] leading-[0.95] tracking-[-0.035em] text-ink">
             <MaskedReveal text={"Let's build\nsomething remarkable."} highlightWord="remarkable." />
           </h2>
         </div>

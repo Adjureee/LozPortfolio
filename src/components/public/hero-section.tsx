@@ -32,11 +32,7 @@ function KineticBurst({ onComplete }: { onComplete: () => void }) {
         <motion.span
           key={i}
           className={p.isAccent ? "bg-accent" : "bg-ink"}
-          style={{
-            position: "absolute",
-            width: p.size,
-            height: p.size
-          }}
+          style={{ position: "absolute", width: p.size, height: p.size }}
           initial={{ x: 0, y: 0, scale: 0, rotate: 0 }}
           animate={{
             x: Math.cos(p.angle) * p.dist,
@@ -63,7 +59,10 @@ export function HeroSection({
   const { playHover, playClick } = useSound();
 
   const hasConfig = Boolean(config?.display_name || config?.title || config?.about_me);
-  const badgeCourse = config?.hero_kicker?.trim() || "Creative Developer";
+  const rawKicker = config?.hero_kicker?.trim() || "";
+  const isShortKicker = rawKicker.length > 0 && rawKicker.length <= 32;
+  const badgeRole = isShortKicker ? rawKicker : "Full-Stack Developer";
+  const kickerLead = !isShortKicker && rawKicker.length > 0 ? rawKicker : null;
 
   const handleConnectClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -85,53 +84,52 @@ export function HeroSection({
       id="home"
       className="relative min-h-[100svh] w-full overflow-x-clip border-b border-line pt-20 md:pt-24 flex flex-col justify-between"
     >
-      {/* Subtle reactive WebGL2 ink/paper backdrop */}
       <InkShaderCanvas />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-5 md:px-10 lg:px-14 flex flex-col justify-center py-10 md:py-16">
         {hasConfig ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Editorial Headline Column */}
-            <div className="lg:col-span-8 flex flex-col items-start">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 lg:gap-10 items-center">
+            {/* Left Column: Crisp Grotesque Display Hierarchy */}
+            <div className="md:col-span-7 lg:col-span-8 flex flex-col items-start">
               {config?.display_name && (
                 <motion.p
                   initial={{ opacity: 0, y: 12 }}
                   animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-6"
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-mono text-xs uppercase tracking-[0.2em] text-muted mb-5"
                 >
-                  {config.display_name} — {badgeCourse}
+                  {config.display_name}
                 </motion.p>
               )}
 
-              <h1 className="font-display text-[clamp(3.2rem,8.8vw,8.2rem)] leading-[0.94] tracking-[-0.025em] text-ink mb-8">
+              <h1 className="font-display font-semibold text-[clamp(2.65rem,6.8vw,6.25rem)] leading-[0.95] tracking-[-0.04em] text-ink mb-6 md:mb-8">
                 {config?.title ? (
-                  <MaskedReveal text={config.title} delay={0.12} start={isReady} />
+                  <MaskedReveal text={config.title} delay={0.1} start={isReady} />
                 ) : (
-                  <MaskedReveal text="Designing & building tactile web software." delay={0.12} start={isReady} />
+                  <MaskedReveal text="Building tactile, resilient web software." delay={0.1} start={isReady} />
                 )}
               </h1>
 
-              {config?.about_me && (
+              {(kickerLead || config?.about_me) && (
                 <motion.div
                   initial={{ opacity: 0, y: 14 }}
                   animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                  transition={{ duration: 0.6, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-base md:text-lg text-muted leading-relaxed max-w-[56ch] mb-10 space-y-3"
+                  transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-base md:text-lg text-muted leading-relaxed max-w-[54ch] mb-8 md:mb-10 space-y-3"
                 >
-                  {config.about_me
-                    .split("\n")
-                    .filter((p) => p.trim() !== "")
-                    .map((p, i) => (
-                      <p key={i}>{p}</p>
-                    ))}
+                  {kickerLead && <p className="text-ink/85">{kickerLead}</p>}
+                  {config?.about_me &&
+                    config.about_me
+                      .split("\n")
+                      .filter((p) => p.trim() !== "")
+                      .map((p, i) => <p key={i}>{p}</p>)}
                 </motion.div>
               )}
 
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.55, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.5, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-wrap items-center gap-6"
               >
                 <a
@@ -163,13 +161,16 @@ export function HeroSection({
               </motion.div>
             </div>
 
-            {/* Tactile Lanyard ID Signature */}
-            <div className="lg:col-span-4 relative flex flex-col items-center justify-center pt-6 lg:pt-0">
+            {/* Right Column: Isolated Tactile ID Badge */}
+            <div className="md:col-span-5 lg:col-span-4 relative flex flex-col items-center justify-center pt-4 md:pt-0">
               {config?.avatar_url ? (
-                <div data-cursor="PULL" className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-[17rem]">
+                <div
+                  data-cursor="PULL"
+                  className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-[17rem]"
+                >
                   <MagneticAvatar
                     name={config.display_name || "John Lyold Lozada"}
-                    course={badgeCourse}
+                    role={badgeRole}
                     onYank={handleYank}
                     isTwinkling={showBurst}
                   >
@@ -207,7 +208,7 @@ export function HeroSection({
                     aria-label="Inspect badge clip"
                   />
 
-                  <p className="mt-12 font-mono text-[10px] uppercase tracking-[0.26em] text-muted select-none">
+                  <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.24em] text-muted select-none">
                     Drag badge down ↓
                   </p>
                 </div>
@@ -224,7 +225,7 @@ export function HeroSection({
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-muted">
                 No entries found
               </p>
-              <h1 className="mt-3 font-display text-4xl">Add hero content in the CMS.</h1>
+              <h1 className="mt-3 font-display text-4xl font-semibold">Add hero content in the CMS.</h1>
             </div>
           </div>
         )}
@@ -244,13 +245,13 @@ export function HeroSection({
 function MagneticAvatar({
   children,
   name,
-  course,
+  role,
   onYank,
   isTwinkling
 }: {
   children: React.ReactNode;
   name: string;
-  course: string;
+  role: string;
   onYank?: () => void;
   isTwinkling?: boolean;
 }) {
@@ -286,26 +287,26 @@ function MagneticAvatar({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center w-full max-w-[15rem] md:max-w-[16rem] h-[22rem] mx-auto z-30"
+      className="relative flex flex-col items-center justify-center w-full max-w-[15rem] md:max-w-[16rem] mx-auto z-30"
       style={{ perspective: 1200 }}
     >
-      {/* Lanyard sling */}
+      {/* Lanyard sling — desktop only so it never crosses mobile hero text */}
       <motion.div
-        className="absolute bottom-[calc(100%-22px)] w-5 h-[140vh] bg-accent z-0 border-x border-black/15 pointer-events-none"
+        className="hidden md:block absolute bottom-[calc(100%-10px)] w-4 h-[140vh] bg-accent z-0 border-x border-black/15 pointer-events-none"
         style={{ x, y, rotateZ: lanyardRotateZ, transformOrigin: "bottom center" }}
       />
 
       {/* Metal clip */}
       <motion.div
-        className="absolute -top-5 w-9 h-9 rounded-full border-[3px] border-line bg-surface z-20 flex items-center justify-center shadow-md pointer-events-none"
+        className="hidden md:flex absolute -top-5 w-8 h-8 rounded-full border-[3px] border-line bg-surface z-20 items-center justify-center shadow-md pointer-events-none"
         style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
       >
-        <div className="w-1.5 h-4 bg-muted rounded-sm" />
+        <div className="w-1.5 h-3.5 bg-muted rounded-sm" />
       </motion.div>
 
-      {/* ID Card */}
+      {/* ID Card — flex-col guarantees footer text never overlaps portrait */}
       <motion.div
-        className="group relative w-full bg-surface rounded-2xl border border-line border-t-[10px] border-t-accent shadow-[0_28px_60px_rgba(0,0,0,0.28)] cursor-grab z-10 pt-7 pb-[92px] px-4 select-none"
+        className="group relative flex flex-col w-full bg-surface rounded-2xl border border-line border-t-[8px] border-t-accent shadow-[0_24px_54px_rgba(0,0,0,0.22)] cursor-grab z-10 pt-6 pb-5 px-4 select-none"
         style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
         drag
         dragConstraints={{ top: 0, left: 0, right: 0, bottom: 0 }}
@@ -318,7 +319,7 @@ function MagneticAvatar({
           setIsDragging(false);
           if (info.offset.y > 140) onYank?.();
         }}
-        whileHover={{ scale: 1.025 }}
+        whileHover={{ scale: 1.02 }}
       >
         {/* Specular tilt glare */}
         <motion.div
@@ -341,22 +342,22 @@ function MagneticAvatar({
         </AnimatePresence>
 
         {/* Slot punch */}
-        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-2.5 bg-paper border border-line rounded-full pointer-events-none" />
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-2 bg-paper border border-line rounded-full pointer-events-none" />
 
         {/* Portrait frame */}
         <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-line bg-ink pointer-events-none">
           {children}
         </div>
 
-        {/* Badge metadata */}
-        <div className="absolute bottom-4 inset-x-4 flex flex-col items-center text-center pointer-events-none">
-          <div className="font-display text-2xl leading-none tracking-tight text-ink">
+        {/* Badge footer metadata — strictly below photo on solid bg-surface */}
+        <div className="mt-4 flex flex-col items-center text-center pointer-events-none">
+          <div className="font-display text-lg font-semibold leading-tight tracking-[-0.025em] text-ink">
             {name}
           </div>
-          <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-            {course}
+          <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+            {role}
           </div>
-          <div className="mt-2.5 flex gap-[2px] h-4 items-center opacity-45">
+          <div className="mt-3 flex gap-[2px] h-3.5 items-center opacity-40">
             {barcodePattern.map((w, i) => (
               <span key={i} className="bg-ink h-full block" style={{ width: `${w}px` }} />
             ))}

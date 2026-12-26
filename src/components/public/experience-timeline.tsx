@@ -8,6 +8,21 @@ import { MaskedReveal } from "@/components/public/masked-reveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function normalizeBullets(points: string[]): string[] {
+  const merged: string[] = [];
+  for (const raw of points) {
+    const cleaned = raw.replace(/^\s*•\s*/, "").trim();
+    if (!cleaned) continue;
+    // Merge lowercase continuation fragments caused by comma-splitting in CMS
+    if (merged.length > 0 && /^[a-z]/.test(cleaned)) {
+      merged[merged.length - 1] = `${merged[merged.length - 1].replace(/[,\s]+$/, "")}, ${cleaned}`;
+    } else {
+      merged.push(cleaned);
+    }
+  }
+  return merged;
+}
+
 export function ExperienceTimeline({ experiences }: { experiences: Experience[] }) {
   const rootRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -34,19 +49,6 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
           }
         );
       }
-
-      gsap.utils.toArray<HTMLElement>(".timeline-line").forEach((line) => {
-        gsap.to(line, {
-          backgroundSize: "100% 100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: line,
-            start: "top 85%",
-            end: "bottom 55%",
-            scrub: true
-          }
-        });
-      });
     }, root);
 
     return () => context.revert();
@@ -65,9 +67,8 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
                 04 / Experience
               </p>
-              <h2 className="font-display text-5xl md:text-7xl leading-[0.96] tracking-tight text-ink">
-                <MaskedReveal text="Work in" />{" "}
-                <span className="italic text-accent">motion</span>
+              <h2 className="font-display font-semibold text-4xl md:text-6xl leading-[0.98] tracking-[-0.035em] text-ink">
+                <MaskedReveal text="Experience" />
               </h2>
               <p className="mt-5 text-sm text-muted max-w-[34ch] leading-relaxed">
                 Roles, collaborations, and shipping history across web applications and campus engineering teams.
@@ -76,7 +77,6 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
           </div>
 
           <div className="lg:col-span-8 relative pl-7 md:pl-10">
-            {/* Background hairline rail + scroll-drawn accent rail */}
             <div aria-hidden className="absolute left-0 top-0 bottom-0 w-px bg-line" />
             <div
               ref={railRef}
@@ -90,49 +90,55 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
                 No entries published
               </p>
             ) : (
-              experiences.map((experience) => (
-                <article
-                  key={experience.id}
-                  className="relative pb-14 last:pb-2 border-b border-line/60 last:border-b-0 mb-14 last:mb-0"
-                >
-                  <span
-                    aria-hidden
-                    className="absolute -left-[32px] md:-left-[44px] top-2 size-2 rounded-full bg-accent"
-                  />
+              experiences.map((experience) => {
+                const bullets = normalizeBullets(experience.bullet_points);
+                return (
+                  <article
+                    key={experience.id}
+                    className="relative pb-14 last:pb-2 border-b border-line/60 last:border-b-0 mb-14 last:mb-0"
+                  >
+                    <span
+                      aria-hidden
+                      className="absolute -left-[32px] md:-left-[44px] top-2 size-2 rounded-full bg-accent"
+                    />
 
-                  <div className="flex flex-wrap items-center gap-3 mb-3">
-                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted tabular-nums">
-                      {experience.date_range}
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted tabular-nums">
+                        {experience.date_range}
+                      </p>
+                      {experience.is_current && (
+                        <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                          Current
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="font-display font-semibold text-2xl md:text-4xl leading-tight tracking-[-0.025em] text-ink">
+                      {experience.title}
+                    </h3>
+                    <p className="mt-2 text-base text-muted">
+                      {experience.company}
+                      {experience.location && (
+                        <span className="text-ink/80"> · {experience.location}</span>
+                      )}
                     </p>
-                    {experience.is_current && (
-                      <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                        Current
-                      </span>
-                    )}
-                  </div>
 
-                  <h3 className="timeline-line line-mask font-display text-3xl md:text-5xl leading-tight">
-                    {experience.title}
-                  </h3>
-                  <p className="mt-2 text-base text-muted">
-                    {experience.company}
-                    {experience.location && (
-                      <span className="text-ink/80"> · {experience.location}</span>
-                    )}
-                  </p>
-
-                  <ul className="mt-6 space-y-3 max-w-[65ch]">
-                    {experience.bullet_points.map((point) => (
-                      <li
-                        key={point}
-                        className="timeline-line line-mask text-base md:text-lg leading-relaxed"
-                      >
-                        {point.replace(/^\s*•\s*/, "")}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))
+                    <ul className="mt-6 space-y-3 max-w-[65ch]">
+                      {bullets.map((point) => (
+                        <li
+                          key={point}
+                          className="flex gap-3 text-base leading-relaxed text-ink/85"
+                        >
+                          <span aria-hidden className="text-accent select-none">
+                            –
+                          </span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })
             )}
           </div>
         </div>

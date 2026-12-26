@@ -49,9 +49,8 @@ export function AchievementsSection({
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
               03 / Recognition
             </p>
-            <h2 className="font-display text-5xl md:text-7xl tracking-tight text-ink">
-              <MaskedReveal text="Featured" />{" "}
-              <span className="italic text-accent">Index</span>
+            <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
+              <MaskedReveal text="Recognition" />
             </h2>
           </div>
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted tabular-nums">
@@ -83,7 +82,7 @@ export function AchievementsSection({
                 </span>
 
                 <div className="md:col-span-4">
-                  <h3 className="font-display text-2xl md:text-3xl leading-tight text-ink transition-colors group-hover:text-accent">
+                  <h3 className="font-display font-semibold text-xl md:text-2xl leading-snug tracking-[-0.02em] text-ink transition-colors group-hover:text-accent">
                     {item.title}
                   </h3>
                 </div>

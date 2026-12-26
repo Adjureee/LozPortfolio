@@ -63,12 +63,12 @@ void main() {
   float contour = smoothstep(0.46, 0.50, abs(fract(n * 5.0) - 0.5));
   float wash = smoothstep(0.28, 0.85, n);
 
-  float inkAlpha = (wash * (u_dark > 0.5 ? 0.14 : 0.075)) + ((1.0 - contour) * (u_dark > 0.5 ? 0.055 : 0.04));
-  float accentGlow = exp(-d * 2.6) * (u_dark > 0.5 ? 0.14 : 0.08);
+  float inkAlpha = (wash * (u_dark > 0.5 ? 0.075 : 0.04)) + ((1.0 - contour) * (u_dark > 0.5 ? 0.032 : 0.025));
+  float accentGlow = exp(-d * 2.8) * (u_dark > 0.5 ? 0.09 : 0.05);
 
   vec3 baseCol = u_dark > 0.5 ? vec3(0.93, 0.92, 0.89) : vec3(0.08, 0.075, 0.067);
-  vec3 col = mix(baseCol, u_accent, clamp(accentGlow * 3.5, 0.0, 1.0));
-  float alpha = clamp(inkAlpha + accentGlow, 0.0, 0.35);
+  vec3 col = mix(baseCol, u_accent, clamp(accentGlow * 3.0, 0.0, 1.0));
+  float alpha = clamp(inkAlpha + accentGlow, 0.0, 0.2);
 
   outColor = vec4(col, alpha);
 }`;

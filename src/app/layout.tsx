@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Plus_Jakarta_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Geist, Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SoundProvider } from "@/components/providers/sound-provider";
@@ -11,21 +11,20 @@ import { TerminalProvider } from "@/components/providers/terminal-provider";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geist = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap"
 });
 
-const instrumentSerif = Instrument_Serif({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap"
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap"
@@ -60,7 +59,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="dark">
       <body
-        className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${geist.variable} ${bricolageGrotesque.variable} ${geistMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <ConsoleEasterEgg />

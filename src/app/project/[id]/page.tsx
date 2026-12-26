@@ -87,7 +87,7 @@ export default async function ProjectPage({
       <article className="pt-28 md:pt-36 pb-20">
         {/* Editorial Title & Metadata Strip */}
         <header className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 mb-12 md:mb-16">
-          <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.94] tracking-[-0.025em] text-ink max-w-[16ch]">
+          <h1 className="font-display font-semibold text-[clamp(2.6rem,6.8vw,6rem)] leading-[0.96] tracking-[-0.035em] text-ink max-w-[16ch]">
             {project.title}
           </h1>
 
@@ -252,7 +252,7 @@ export default async function ProjectPage({
                           className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                         />
                       </div>
-                      <p className="font-display text-xl text-ink leading-tight">
+                      <p className="font-display font-semibold text-lg tracking-[-0.02em] text-ink leading-tight">
                         {contributor.name}
                       </p>
                     </div>
@@ -276,7 +276,7 @@ export default async function ProjectPage({
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
                 Next Case Study{nextProject.academic_year ? ` · ${nextProject.academic_year}` : ""}
               </p>
-              <h2 className="font-display text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tight text-ink transition-colors group-hover:text-accent">
+              <h2 className="font-display font-semibold text-3xl sm:text-4xl md:text-6xl leading-[0.98] tracking-[-0.035em] text-ink transition-colors group-hover:text-accent">
                 {nextProject.title}
               </h2>
               <span className="mt-6 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">

@@ -75,7 +75,7 @@ export function Preloader({
             initial={{ y: "100%" }}
             animate={{ y: "0%" }}
             transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-2xl md:text-3xl tracking-tight"
+            className="font-display text-xl md:text-2xl font-semibold tracking-[-0.03em]"
           >
             {label}
           </motion.p>
@@ -96,7 +96,7 @@ export function Preloader({
           <span className="font-mono text-[11px] uppercase tracking-[0.22em] opacity-55">
             Click or ESC to skip
           </span>
-          <span className="font-display italic text-6xl sm:text-7xl md:text-9xl leading-none tracking-tight tabular-nums">
+          <span className="font-display font-semibold text-6xl sm:text-7xl md:text-9xl leading-none tracking-[-0.04em] tabular-nums">
             {String(count).padStart(2, "0")}
           </span>
         </div>

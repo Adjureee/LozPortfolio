@@ -2,21 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useIdle } from "@/hooks/use-idle";
 import { QrCode } from "lucide-react";
 
-export function BsodOverlay() {
-  // 30 seconds idle trigger (30000 ms)
-  const isIdleHook = useIdle(30000);
-  const [forceIdle, setForceIdle] = useState(false);
+export function BsodOverlay({ defaultActive = false }: { defaultActive?: boolean }) {
+  const [forceIdle, setForceIdle] = useState(defaultActive);
   const [progress, setProgress] = useState(0);
 
-  const isIdle = isIdleHook || forceIdle;
+  const isIdle = forceIdle;
 
   // Secret keyboard trigger: typing "crash"
   useEffect(() => {
     let keys = "";
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       keys += e.key.toLowerCase();
       if (keys.includes("crash")) {
         setForceIdle(true);

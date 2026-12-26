@@ -1,490 +1,368 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Gamepad2 } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDownRight } from "lucide-react";
 import { useLenis } from "lenis/react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, type PanInfo } from "framer-motion";
 import type { SiteConfig } from "@/lib/types";
 import { MaskedReveal } from "@/components/public/masked-reveal";
-import { TerminalProvider } from "@/components/providers/terminal-provider";
-const HackerTerminal = dynamic(() => import("./hacker-terminal").then((m) => m.HackerTerminal), { ssr: false });
-const ZorkEngine = dynamic(() => import("./zork-engine").then((m) => m.ZorkEngine), { ssr: false });
-const IsoGame = dynamic(() => import("./iso-game").then((m) => m.IsoGame), { ssr: false });
+import { InkShaderCanvas } from "@/components/public/ink-shader-canvas";
 import { useSound } from "@/components/providers/sound-provider";
 
-gsap.registerPlugin(ScrollTrigger);
+const BURST_PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+  angle: (i / 18) * Math.PI * 2,
+  dist: 140 + ((i * 53) % 140),
+  size: i % 3 === 0 ? 10 : 6,
+  isAccent: i % 2 === 0,
+  rot: (i * 47) % 180
+}));
 
-const techIcons = [
-  { name: "React", slug: "react", color: "61DAFB" },
-  { name: "Next.js", slug: "nextdotjs", color: "000000" },
-  { name: "TypeScript", slug: "typescript", color: "3178C6" },
-  { name: "Tailwind CSS", slug: "tailwindcss", color: "06B6D4" },
-  { name: "Supabase", slug: "supabase", color: "3ECF8E" },
-  { name: "Node.js", slug: "nodedotjs", color: "5FA04E" },
-  { name: "GSAP", slug: "greensock", color: "88CE02" },
-  { name: "Framer", slug: "framer", color: "0055FF" },
-  { name: "JavaScript", slug: "javascript", color: "F7DF1E" },
-  { name: "HTML5", slug: "html5", color: "E34F26" },
-  { name: "CSS3", slug: "css", color: "1572B6" },
-  { name: "Java", slug: "openjdk", color: "437291" },
-  { name: "Dart", slug: "dart", color: "0175C2" },
-  { name: "PHP", slug: "php", color: "777BB4" },
-  { name: "Git", slug: "git", color: "F05032" },
-  { name: "Figma", slug: "figma", color: "F24E1E" },
-];
-
-function TechFireworks({ onComplete }: { onComplete: () => void }) {
-  const [windowHeight, setWindowHeight] = useState(1000);
-  const [windowWidth, setWindowWidth] = useState(1000);
-
-  useEffect(() => {
-    setWindowHeight(window.innerHeight);
-    setWindowWidth(window.innerWidth);
-    const timer = setTimeout(onComplete, 6000); // Extended to 6s for longer fall
-    return () => clearTimeout(timer);
-  }, [onComplete]);
-
-  const particles = useMemo(
-    () =>
-      techIcons.map((icon) => ({
-        icon,
-        xFactor: Math.random() - 0.5,
-        yOffset: -(Math.random() * 600 + 400),
-        rotation: (Math.random() - 0.5) * 1080,
-        delay: Math.random() * 0.3,
-        duration: 4.5 + Math.random() * 1.5,
-      })),
-    []
-  );
-
+function KineticBurst({ onComplete }: { onComplete: () => void }) {
   return (
-    <div className="fixed inset-0 pointer-events-none z-[100] overflow-hidden">
-      {particles.map(({ icon, xFactor, yOffset, rotation, delay, duration }, i) => {
-        const xOffset = xFactor * windowWidth;
-        const glowStyle = { filter: `drop-shadow(0 0 15px #${icon.color}80) brightness(1.3) saturate(1.5)` };
-
-        return (
-          <motion.img
-            key={i}
-            src={`https://cdn.simpleicons.org/${icon.slug}/${icon.color}`}
-            alt=""
-            className="absolute bottom-0 left-1/2 w-12 h-12 md:w-16 md:h-16 -ml-6 md:-ml-8"
-            style={glowStyle}
-            initial={{ x: 0, y: 100, scale: 0, rotate: 0 }}
-            animate={{
-              x: [0, xOffset * 0.9, xOffset],
-              y: [100, yOffset, windowHeight + 200],
-              scale: [0, 1.4, 1.2],
-              rotate: [0, rotation, rotation * 1.5],
-              opacity: [0, 1, 1, 0]
-            }}
-            transition={{
-              duration,
-              delay,
-              times: [0, 0.35, 0.8, 1],
-              ease: ["easeOut", "easeInOut", "easeIn"]
-            }}
-          />
-        );
-      })}
-    </div>
+    <motion.div
+      aria-hidden
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 0 }}
+      transition={{ duration: 1.1, delay: 0.4 }}
+      onAnimationComplete={onComplete}
+      className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+    >
+      {BURST_PARTICLES.map((p, i) => (
+        <motion.span
+          key={i}
+          className={p.isAccent ? "bg-accent" : "bg-ink"}
+          style={{
+            position: "absolute",
+            width: p.size,
+            height: p.size
+          }}
+          initial={{ x: 0, y: 0, scale: 0, rotate: 0 }}
+          animate={{
+            x: Math.cos(p.angle) * p.dist,
+            y: Math.sin(p.angle) * p.dist + 80,
+            scale: [0, 1.2, 0],
+            rotate: p.rot
+          }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        />
+      ))}
+    </motion.div>
   );
 }
 
-export function HeroSection({ config, isReady = true }: { config: SiteConfig | null, isReady?: boolean }) {
-  const rootRef = useRef<HTMLElement>(null);
-  const [showFireworks, setShowFireworks] = useState(false);
-  const [showTerminal, setShowTerminal] = useState(false);
-  const [showZork, setShowZork] = useState(false);
-  const [showIso, setShowIso] = useState(false);
+export function HeroSection({
+  config,
+  isReady = true
+}: {
+  config: SiteConfig | null;
+  isReady?: boolean;
+}) {
+  const [showBurst, setShowBurst] = useState(false);
   const lenis = useLenis();
-  const { playMouseDown, playMouseUp } = useSound();
+  const { playHover, playClick } = useSound();
 
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.data) return;
-      if (event.data.type === 'mousedown') {
-        playMouseDown();
-      } else if (event.data.type === 'mouseup') {
-        playMouseUp();
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => {
-      window.removeEventListener('message', handleMessage);
-    };
-  }, [playMouseDown, playMouseUp]);
-
-  useEffect(() => {
-    if (lenis) {
-      if (showZork || showIso) {
-        lenis.stop();
-        document.body.classList.add("force-system-cursor");
-      } else {
-        lenis.start();
-        document.body.classList.remove("force-system-cursor");
-      }
-    }
-  }, [showZork, showIso, lenis]);
-  
   const hasConfig = Boolean(config?.display_name || config?.title || config?.about_me);
+  const badgeCourse = config?.hero_kicker?.trim() || "Creative Developer";
 
-  const handleConnectClick = (e: React.MouseEvent) => {
+  const handleConnectClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    playClick();
     if (lenis) {
-      lenis.scrollTo('#contact', { duration: 2.5, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      lenis.scrollTo("#contact", { duration: 1.8 });
     } else {
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   const handleYank = () => {
-    if (!showFireworks) {
-      setShowFireworks(true);
-    }
+    playClick();
+    if (!showBurst) setShowBurst(true);
   };
 
-  useEffect(() => {
-    if (!isReady) return;
-    
-    const root = rootRef.current;
-    if (!root) return;
-
-    const context = gsap.context(() => {
-      gsap.fromTo(".hero-content > *", 
-        { y: 40, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          stagger: 0.15,
-          ease: "power3.out",
-          duration: 1.2,
-          delay: 0.2
-        }
-      );
-      
-      gsap.fromTo(".hero-image", 
-        { scale: 1.05, autoAlpha: 0 },
-        {
-          scale: 1,
-          autoAlpha: 1,
-          ease: "power2.out",
-          duration: 1.5,
-          delay: 0.4
-        }
-      );
-    }, root);
-
-    return () => context.revert();
-  }, [isReady]);
-
   return (
-    <section ref={rootRef} id="home" className="relative min-h-screen pt-24">
-      {/* Structural Grid Lines */}
-      <div className="absolute inset-0 z-0 pointer-events-none flex justify-center">
-        <div className="w-full max-w-7xl grid grid-cols-1 md:grid-cols-2 h-full border-x border-line/50">
-          <div className="hidden md:block border-r border-line/50" />
-        </div>
-      </div>
+    <section
+      id="home"
+      className="relative min-h-[100svh] w-full overflow-x-clip border-b border-line pt-20 md:pt-24 flex flex-col justify-between"
+    >
+      {/* Subtle reactive WebGL2 ink/paper backdrop */}
+      <InkShaderCanvas />
 
-      <div className="relative z-10 mx-auto max-w-7xl h-full border-b border-line/50">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-5 md:px-10 lg:px-14 flex flex-col justify-center py-10 md:py-16">
         {hasConfig ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 min-h-[calc(100vh-6rem)]">
-            <div className="hero-content flex flex-col justify-start pt-4 md:pt-8 lg:pt-12 px-8 md:px-12 lg:px-16 pb-8 border-b md:border-b-0 md:border-r border-line/50">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            {/* Editorial Headline Column */}
+            <div className="lg:col-span-8 flex flex-col items-start">
               {config?.display_name && (
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-muted mb-4 mt-4">
-                  Hello, I&apos;m {config.display_name}
-                </p>
-              )}
-              
-              <h1 className="font-display text-5xl md:text-7xl lg:text-[5.5rem] font-medium tracking-tight leading-[1.05] mb-8 min-h-[2em] sm:min-h-[3em] md:min-h-[2.5em]">
-                {config?.title ? <MaskedReveal text={config.title} delay={0.15} start={isReady} /> : "Creative Designer"}
-              </h1>
-              
-              {config?.about_me && (
-                <div className="text-lg md:text-xl text-muted/90 font-light leading-relaxed mb-10 max-w-md">
-                  {config.about_me.split("\n").filter((p) => p.trim() !== "").map((p, i) => (
-                    <p key={i} className="mb-4 last:mb-0">{p}</p>
-                  ))}
-                </div>
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-6"
+                >
+                  {config.display_name} — {badgeCourse}
+                </motion.p>
               )}
 
-              <div className="flex flex-wrap gap-4 z-20 mt-4">
-                <MagneticButton href="#contact" onClick={handleConnectClick}>
-                  Connect With Me
-                </MagneticButton>
-              </div>
+              <h1 className="font-display text-[clamp(3.2rem,8.8vw,8.2rem)] leading-[0.94] tracking-[-0.025em] text-ink mb-8">
+                {config?.title ? (
+                  <MaskedReveal text={config.title} delay={0.12} start={isReady} />
+                ) : (
+                  <MaskedReveal text="Designing & building tactile web software." delay={0.12} start={isReady} />
+                )}
+              </h1>
+
+              {config?.about_me && (
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  transition={{ duration: 0.6, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-base md:text-lg text-muted leading-relaxed max-w-[56ch] mb-10 space-y-3"
+                >
+                  {config.about_me
+                    .split("\n")
+                    .filter((p) => p.trim() !== "")
+                    .map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                </motion.div>
+              )}
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                transition={{ duration: 0.55, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap items-center gap-6"
+              >
+                <a
+                  href="#contact"
+                  onClick={handleConnectClick}
+                  onMouseEnter={playHover}
+                  data-cursor="OPEN"
+                  className="group inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-200 hover:bg-accent hover:text-zinc-950"
+                >
+                  <span>Start a conversation</span>
+                  <ArrowDownRight
+                    size={16}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                  />
+                </a>
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    playClick();
+                    if (lenis) lenis.scrollTo("#projects", { duration: 1.4 });
+                    else document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  onMouseEnter={playHover}
+                  className="text-sm font-medium text-muted underline underline-offset-4 decoration-line transition-colors hover:text-ink hover:decoration-accent"
+                >
+                  Selected work
+                </a>
+              </motion.div>
             </div>
 
-            <div className="hero-image relative min-h-[50vh] md:min-h-full flex flex-col items-center justify-center p-8 md:p-12 overflow-hidden">
+            {/* Tactile Lanyard ID Signature */}
+            <div className="lg:col-span-4 relative flex flex-col items-center justify-center pt-6 lg:pt-0">
               {config?.avatar_url ? (
-                <div data-cursor="PULL" className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-sm">
-                  <MagneticAvatar name={config.display_name || "Loz"} course="BSIT - 4A" onYank={handleYank} isTwinkling={showFireworks}>
-                    <Image 
-                      src={config.avatar_url} 
-                      alt="Profile Avatar" 
-                      fill 
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className={`object-cover object-top transition-opacity duration-[1.5s] ${config.hover_avatar_url ? 'group-hover:opacity-0' : ''}`}
+                <div data-cursor="PULL" className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-[17rem]">
+                  <MagneticAvatar
+                    name={config.display_name || "John Lyold Lozada"}
+                    course={badgeCourse}
+                    onYank={handleYank}
+                    isTwinkling={showBurst}
+                  >
+                    <Image
+                      src={config.avatar_url}
+                      alt={config.display_name || "Profile portrait"}
+                      fill
+                      sizes="(max-width: 768px) 256px, 280px"
+                      className={`object-cover object-top transition-opacity duration-700 ${
+                        config.hover_avatar_url ? "group-hover:opacity-0" : ""
+                      }`}
                       priority
                     />
                     {config.hover_avatar_url && (
-                      <Image 
-                        src={config.hover_avatar_url} 
-                        alt="Hover Avatar" 
-                        fill 
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className={`object-cover object-top opacity-0 transition-opacity duration-[1.5s] group-hover:opacity-100 ${showFireworks ? 'opacity-100' : ''}`}
-                        priority
+                      <Image
+                        src={config.hover_avatar_url}
+                        alt={`${config.display_name || "Profile"} alternate portrait`}
+                        fill
+                        sizes="(max-width: 768px) 256px, 280px"
+                        className={`object-cover object-top opacity-0 transition-opacity duration-700 group-hover:opacity-100 ${
+                          showBurst ? "opacity-100" : ""
+                        }`}
                       />
                     )}
                   </MagneticAvatar>
-                  
-                  {/* Secret AI Takeover Trigger (Blends in) */}
-                  <button 
+
+                  {/* Secret AI Takeover trigger above the clip */}
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.preventDefault();
-                      window.dispatchEvent(new CustomEvent('trigger-ai-takeover'));
+                      window.dispatchEvent(new CustomEvent("trigger-ai-takeover"));
                     }}
-                    className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-10 bg-transparent z-[60] cursor-pointer"
-                    aria-label="Do not click"
+                    className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-10 bg-transparent z-[60]"
+                    aria-label="Inspect badge clip"
                   />
-                  
-                  {/* Subtle Yank Hint */}
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.5 }}
-                    transition={{ delay: 3, duration: 2 }}
-                    className="absolute -bottom-16 flex flex-col items-center gap-2 pointer-events-none"
-                  >
-                    <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-ink/70">Yank ID Down</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="animate-bounce text-ink/70">
-                      <path d="M12 5v14M19 12l-7 7-7-7" />
-                    </svg>
-                  </motion.div>
+
+                  <p className="mt-12 font-mono text-[10px] uppercase tracking-[0.26em] text-muted select-none">
+                    Drag badge down ↓
+                  </p>
                 </div>
               ) : (
-                <div className="text-muted text-sm uppercase tracking-widest border border-dashed border-line p-8">
-                  No Avatar Provided
+                <div className="border border-dashed border-line px-8 py-12 font-mono text-xs uppercase tracking-widest text-muted">
+                  Portrait pending
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <div className="min-h-[calc(100vh-6rem)] flex items-center justify-center p-8">
-            <div className="border border-dashed border-line bg-paper/60 px-8 py-7 backdrop-blur text-center">
-              <p className="text-sm uppercase tracking-[0.24em] text-muted">No entries found</p>
+          <div className="flex items-center justify-center py-24">
+            <div className="border border-line bg-surface px-8 py-7 text-center">
+              <p className="font-mono text-xs uppercase tracking-[0.24em] text-muted">
+                No entries found
+              </p>
               <h1 className="mt-3 font-display text-4xl">Add hero content in the CMS.</h1>
             </div>
           </div>
         )}
       </div>
 
-      {/* Fireworks Overlay */}
-      {showFireworks && <TechFireworks onComplete={() => setShowFireworks(false)} />}
-      
-      {/* Hacker Terminal */}
-      <HackerTerminal 
-        isOpen={showTerminal} 
-        onClose={() => setShowTerminal(false)} 
-        onLaunchZork={() => {
-          setShowTerminal(false);
-          setShowZork(true);
-        }}
-        onLaunchIso={() => {
-          setShowTerminal(false);
-          setShowIso(true);
-        }}
-      />
+      {/* Bottom hairline index bar */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] border-t border-line/60 px-5 md:px-10 lg:px-14 py-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+        <span>01 / Index</span>
+        <span>Scroll to explore</span>
+      </div>
 
-      {/* Overlays */}
-      {showZork && <ZorkEngine onClose={() => setShowZork(false)} />}
-      {showIso && <IsoGame onClose={() => setShowIso(false)} />}
+      {showBurst && <KineticBurst onComplete={() => setShowBurst(false)} />}
     </section>
   );
 }
 
-function MagneticAvatar({ children, name, course, onYank, isTwinkling }: { children: React.ReactNode, name: string, course: string, onYank?: () => void, isTwinkling?: boolean }) {
+function MagneticAvatar({
+  children,
+  name,
+  course,
+  onYank,
+  isTwinkling
+}: {
+  children: React.ReactNode;
+  name: string;
+  course: string;
+  onYank?: () => void;
+  isTwinkling?: boolean;
+}) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const smoothX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.6 });
+  const smoothY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.6 });
   const hasYankedRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  // 3D Tilt effect swinging from the top based on drag distance
-  const rotateX = useTransform(y, [-200, 200], [25, -25]);
-  const rotateY = useTransform(x, [-200, 200], [-25, 25]);
-  const rotateZ = useTransform(x, [-200, 200], [-10, 10]);
+  const rotateX = useTransform(smoothY, [-180, 180], [22, -22]);
+  const rotateY = useTransform(smoothX, [-180, 180], [-22, 22]);
+  const rotateZ = useTransform(smoothX, [-180, 180], [-8, 8]);
+  const lanyardRotateZ = useTransform(smoothX, [-180, 180], [18, -18]);
+  const glareX = useTransform(smoothX, [-140, 140], ["10%", "90%"]);
+  const glareY = useTransform(smoothY, [-140, 140], ["10%", "90%"]);
+  const glareBg = useTransform(
+    [glareX, glareY],
+    ([gx, gy]) =>
+      `radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.22), transparent 55%)`
+  );
 
-  // The Lanyard stretches infinitely upwards. 
-  // We pivot it from the bottom (where it attaches to the badge) and angle it opposite to the drag to simulate it being anchored to a neck off-screen!
-  const lanyardRotateZ = useTransform(x, [-200, 200], [20, -20]);
+  const barcodePattern = [2, 3, 1, 3, 2, 1, 4, 2, 1, 3, 2, 3, 1, 2, 4, 1, 2, 3, 1, 2];
 
-  const barcodePattern = [2, 4, 1, 3, 2, 1, 5, 2, 1, 4, 2, 3, 1, 2, 4, 1, 3, 2, 1, 2];
-
-  const handleDrag = (event: unknown, info: import("framer-motion").PanInfo) => {
-    // If pulled down far enough, pop the physics game!
-    if (info.offset.y > 150 && !hasYankedRef.current) {
+  const handleDrag = (_event: unknown, info: PanInfo) => {
+    if (info.offset.y > 140 && !hasYankedRef.current) {
       hasYankedRef.current = true;
       onYank?.();
-    } else if (info.offset.y < 100) {
-      // Reset flag when it snaps back up
+    } else if (info.offset.y < 80) {
       hasYankedRef.current = false;
     }
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center w-full max-w-56 md:max-w-64 h-72 md:h-96 mx-auto z-50" style={{ perspective: 1200 }}>
-      {/* The Lanyard (Sling) */}
-      <motion.div 
-        className="absolute bottom-[calc(100%-24px)] w-6 h-[200vh] bg-accent z-0 shadow-[inset_0_0_15px_rgba(0,0,0,0.5)] border-l border-r border-black/20 pointer-events-none"
+    <div
+      className="relative flex flex-col items-center justify-center w-full max-w-[15rem] md:max-w-[16rem] h-[22rem] mx-auto z-30"
+      style={{ perspective: 1200 }}
+    >
+      {/* Lanyard sling */}
+      <motion.div
+        className="absolute bottom-[calc(100%-22px)] w-5 h-[140vh] bg-accent z-0 border-x border-black/15 pointer-events-none"
         style={{ x, y, rotateZ: lanyardRotateZ, transformOrigin: "bottom center" }}
       />
-      
-      {/* The ID Badge Clip */}
-      <motion.div 
-        className="absolute -top-6 w-10 h-10 rounded-full border-4 border-line bg-paper z-20 flex items-center justify-center shadow-lg pointer-events-none"
+
+      {/* Metal clip */}
+      <motion.div
+        className="absolute -top-5 w-9 h-9 rounded-full border-[3px] border-line bg-surface z-20 flex items-center justify-center shadow-md pointer-events-none"
         style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
       >
-        <div className="w-2 h-5 bg-zinc-400 rounded-sm shadow-inner" />
+        <div className="w-1.5 h-4 bg-muted rounded-sm" />
       </motion.div>
 
-      {/* The ID Badge Card */}
+      {/* ID Card */}
       <motion.div
-        className="group relative w-full bg-paper rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,0.4)] ring-1 ring-line/50 cursor-grab z-10 pt-8 pb-[100px] px-5 border-t-[12px] border-accent"
+        className="group relative w-full bg-surface rounded-2xl border border-line border-t-[10px] border-t-accent shadow-[0_28px_60px_rgba(0,0,0,0.28)] cursor-grab z-10 pt-7 pb-[92px] px-4 select-none"
         style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
         drag
         dragConstraints={{ top: 0, left: 0, right: 0, bottom: 0 }}
-        dragElastic={0.4}
-        dragTransition={{ bounceStiffness: 400, bounceDamping: 10 }}
-        whileDrag={{ scale: 1.05, zIndex: 50, cursor: "grabbing" }}
+        dragElastic={0.42}
+        dragTransition={{ bounceStiffness: 340, bounceDamping: 14 }}
+        whileDrag={{ scale: 1.03, cursor: "grabbing" }}
         onDrag={handleDrag}
         onDragStart={() => setIsDragging(true)}
-        onDragEnd={(e, info) => {
+        onDragEnd={(_e, info) => {
           setIsDragging(false);
-          if (info.offset.y > 150 && onYank) {
-            onYank();
-          }
+          if (info.offset.y > 140) onYank?.();
         }}
-        whileHover={{ scale: 1.05, rotateZ: 2 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={{ scale: 1.025 }}
       >
-        {/* Holographic Twinkle Overlay when pulling */}
+        {/* Specular tilt glare */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-2xl z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{ background: glareBg }}
+        />
+
+        {/* Twinkle accent on pull */}
         <AnimatePresence>
           {(isDragging || isTwinkling) && (
-            <motion.div 
+            <motion.div
+              aria-hidden
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-50 pointer-events-none rounded-xl"
-            >
-              {/* Twinkling Stars (Minimal & Equal) */}
-              {[
-                { top: '25%', left: '-10%' },
-                { top: '75%', left: '-8%' },
-                { top: '25%', left: '102%' }, // Right side symmetrical
-                { top: '75%', left: '100%' },
-              ].map((pos, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute w-5 h-5 text-accent drop-shadow-[0_0_4px_currentColor]"
-                  style={{
-                    top: pos.top,
-                    left: pos.left,
-                  }}
-                  animate={{ scale: [0, 1, 0], opacity: [0, 0.7, 0], rotate: [0, 90] }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    delay: i * 0.3, // Even, staggered twinkling
-                    ease: "easeInOut"
-                  }}
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-                  </svg>
-                </motion.div>
-              ))}
-            </motion.div>
+              className="pointer-events-none absolute -inset-3 rounded-2xl border border-accent/60 z-40"
+            />
           )}
         </AnimatePresence>
 
-        {/* Hole punch for the clip */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-3 bg-ink/50 rounded-full shadow-inner pointer-events-none" />
-        
-        {/* Avatar Image Container */}
-        <div className="relative w-full aspect-square rounded-xl overflow-hidden border-2 border-line bg-ink shadow-inner pointer-events-none">
+        {/* Slot punch */}
+        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-2.5 bg-paper border border-line rounded-full pointer-events-none" />
+
+        {/* Portrait frame */}
+        <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-line bg-ink pointer-events-none">
           {children}
         </div>
 
-        {/* ID Badge Details */}
-        <div className="absolute bottom-5 left-0 right-0 flex flex-col items-center justify-center pointer-events-none">
-          <div className="text-xl font-display font-bold text-ink uppercase tracking-tight">
+        {/* Badge metadata */}
+        <div className="absolute bottom-4 inset-x-4 flex flex-col items-center text-center pointer-events-none">
+          <div className="font-display text-2xl leading-none tracking-tight text-ink">
             {name}
           </div>
-          <div className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase mb-2">
+          <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
             {course}
           </div>
-          {/* Fake Barcode */}
-          <div className="flex gap-[2px] h-6 items-center justify-center opacity-60">
+          <div className="mt-2.5 flex gap-[2px] h-4 items-center opacity-45">
             {barcodePattern.map((w, i) => (
-              <div key={i} className="bg-ink h-full" style={{ width: w + 'px' }} />
+              <span key={i} className="bg-ink h-full block" style={{ width: `${w}px` }} />
             ))}
           </div>
         </div>
       </motion.div>
     </div>
-  );
-}
-
-
-
-function MagneticButton({ children, href, onClick }: { children: React.ReactNode; href: string; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const ref = useRef<HTMLAnchorElement>(null);
-  const { playHover, playClick } = useSound();
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const { clientX, clientY } = e;
-    const { height, width, left, top } = ref.current!.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * 0.3, y: middleY * 0.3 });
-  };
-
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    playClick();
-    if (onClick) onClick(e);
-  };
-
-  return (
-    <motion.a
-      ref={ref}
-      href={href}
-      onClick={handleClick}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onMouseEnter={playHover}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-      className="inline-flex items-center justify-center bg-accent text-paper px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-xl cursor-pointer"
-    >
-      <motion.span
-        animate={{ x: position.x * 0.5, y: position.y * 0.5 }}
-        transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-        className="pointer-events-none block"
-      >
-        {children}
-      </motion.span>
-    </motion.a>
   );
 }

@@ -3,14 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export function MatrixOverlay() {
-  const [isActive, setIsActive] = useState(false);
+export function MatrixOverlay({ defaultActive = false }: { defaultActive?: boolean }) {
+  const [isActive, setIsActive] = useState(defaultActive);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Keyboard listener for typing "matrix"
   useEffect(() => {
     let keys = "";
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       keys += e.key.toLowerCase();
       if (keys.includes("matrix")) {
         setIsActive((prev) => !prev);

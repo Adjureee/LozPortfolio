@@ -27,8 +27,8 @@ function generateRandomHex() {
   return Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0');
 }
 
-export function AiTakeoverOverlay() {
-  const [isActive, setIsActive] = useState(false);
+export function AiTakeoverOverlay({ defaultActive = false }: { defaultActive?: boolean }) {
+  const [isActive, setIsActive] = useState(defaultActive);
   const [phase, setPhase] = useState(0);
   const [biosStep, setBiosStep] = useState(0);
   const [terminalLogs, setTerminalLogs] = useState<string[]>([]);

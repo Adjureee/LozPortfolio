@@ -3,22 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --ink: 18 22 24;
-  --paper: 244 241 234;
-  --muted: 95 101 104;
-  --line: 200 195 184;
-  --accent: 16 125 136;
-  --accent-2: 178 59 83;
+  --ink: 20 19 17;
+  --paper: 245 242 235;
+  --surface: 237 233 224;
+  --muted: 92 94 90;
+  --line: 206 200 188;
+  --accent: 14 116 124;
+  --accent-2: 168 62 72;
   color-scheme: light;
 }
 
 .dark {
-  --ink: 239 238 231;
-  --paper: 15 18 20;
-  --muted: 155 160 157;
-  --line: 57 62 64;
-  --accent: 92 201 190;
-  --accent-2: 231 111 121;
+  --ink: 238 235 227;
+  --paper: 14 16 17;
+  --surface: 22 25 27;
+  --muted: 149 154 150;
+  --line: 48 53 56;
+  --accent: 94 202 191;
+  --accent-2: 225 112 118;
   color-scheme: dark;
 }
 
@@ -26,9 +28,32 @@
   box-sizing: border-box;
 }
 
-/* View Transitions API for perfectly fluid theme toggling */
+html {
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-feature-settings: "ss01", "cv01";
+}
+
+::selection {
+  background: rgb(var(--accent));
+  color: rgb(var(--paper));
+}
+
+:focus-visible {
+  outline: 1.5px solid rgb(var(--accent));
+  outline-offset: 3px;
+}
+
+/* View Transitions API for circular theme wipe */
 ::view-transition-group(root) {
-  animation-duration: 1.2s;
+  animation-duration: 0.9s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -38,13 +63,13 @@
 }
 
 ::view-transition-new(root) {
-  animation: theme-wipe 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: theme-wipe 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   z-index: 9999;
   clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
 }
 
 .dark::view-transition-old(root) {
-  animation: theme-wipe-out 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: theme-wipe-out 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   z-index: 9999;
   clip-path: circle(var(--theme-r, 1500px) at var(--theme-x, 50%) var(--theme-y, 50%));
 }
@@ -78,29 +103,7 @@ button {
 }
 
 button:active {
-  transform: scale(0.94);
-}
-
-html {
-  background: rgb(var(--paper));
-  color: rgb(var(--ink));
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  overflow-x: hidden;
-  background:
-    linear-gradient(135deg, rgb(var(--accent) / 0.08), transparent 34%),
-    radial-gradient(circle at 85% 8%, rgb(var(--accent-2) / 0.14), transparent 24%),
-    rgb(var(--paper));
-  color: rgb(var(--ink));
-  font-feature-settings: "ss01", "cv01";
-}
-
-::selection {
-  background: rgb(var(--accent));
-  color: rgb(var(--paper));
+  transform: scale(0.96);
 }
 
 .line-mask {
@@ -111,7 +114,89 @@ body {
   color: rgb(var(--muted));
 }
 
+/* Marquee animation for editorial capability ticker */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 34s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 38s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Editorial typographic drop cap & prose */
+.editorial-prose p + p {
+  margin-top: 1.5rem;
+}
+
+.editorial-prose p:first-child::first-letter {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 4.5rem;
+  line-height: 0.78;
+  float: left;
+  margin-right: 0.65rem;
+  margin-top: 0.2rem;
+  color: rgb(var(--ink));
+}
+
+/* Custom cursor active only on fine-pointer devices without reduced motion */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .custom-cursor-active,
+  .custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Override when interactive game/overlay requires standard cursor */
+body.force-system-cursor,
+body.force-system-cursor * {
+  cursor: auto !important;
+}
+
+body.force-system-cursor {
+  overflow: hidden !important;
+}
+
+/* Single consolidated reduced-motion block */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-new(root),
+  .dark::view-transition-old(root) {
+    animation-duration: 0.01ms !important;
+  }
+
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none !important;
+  }
+
+  .line-mask {
+    background-size: 100% 100% !important;
+    color: rgb(var(--ink)) !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -122,11 +207,7 @@ body {
   }
 }
 
-/* 
-  Easter Egg Animations 
-*/
-
-/* Matrix Mode Glitch Effect */
+/* Easter Egg Animations */
 body.matrix-mode-active {
   filter: hue-rotate(90deg) contrast(120%) saturate(150%) brightness(80%);
   animation: matrix-glitch 2s infinite linear alternate-reverse;
@@ -146,23 +227,6 @@ body.matrix-mode-active video {
   100% { transform: translate(0) skew(0deg); filter: hue-rotate(90deg); }
 }
 
-/* Barrel Roll */
-/* Earthquake */
-
-body.matrix-mode-active img,
-body.matrix-mode-active video {
-  filter: invert(1) hue-rotate(180deg);
-}
-
-@keyframes earthquake {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  10%, 90% { transform: translate3d(-10px, -5px, 0) rotate(-1deg); }
-  20%, 80% { transform: translate3d(10px, 5px, 0) rotate(1deg); }
-  30%, 50%, 70% { transform: translate3d(-15px, 10px, 0) rotate(-2deg); }
-  40%, 60% { transform: translate3d(15px, -10px, 0) rotate(2deg); }
-}
-
-/* Cinematic AI Takeover */
 body.ai-takeover-glitch {
   animation: cinematic-glitch-shake 0.15s infinite;
   overflow: hidden !important;
@@ -200,35 +264,4 @@ body.crt-turn-off {
   40% { transform: scale(1, 0.005); opacity: 1; filter: brightness(10) contrast(5); }
   70% { transform: scale(0.005, 0.005); opacity: 1; filter: brightness(10) contrast(5); }
   100% { transform: scale(0, 0); opacity: 0; filter: brightness(0); }
-}
-
-/* Force standard cursor override for 3D interactions */
-body.force-system-cursor, body.force-system-cursor * {
-  cursor: auto !important;
-}
-
-body.force-system-cursor {
-  overflow: hidden !important;
-}
-
-/* Only hide native cursor on fine-pointer devices without reduced-motion preference */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .custom-cursor-active,
-  .custom-cursor-active * {
-    cursor: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root),
-  ::view-transition-new(root),
-  .dark::view-transition-old(root) {
-    animation-duration: 0.01ms !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-  }
 }

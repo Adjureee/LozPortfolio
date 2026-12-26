@@ -66,10 +66,10 @@ export function ConsoleEasterEgg() {
       },
       contact: () => {
         console.log(
-          "%cLet's build something awesome together.\n\n%cEmail: %clozada.johnlyold@example.com\n%cGitHub: %chttps://github.com/Adjureee",
+          "%cLet's build something awesome together.\n\n%cForm: %cUse the #contact section on this page\n%cGitHub: %chttps://github.com/Adjureee",
           "color: #F59E0B; font-weight: bold; font-size: 14px;",
           "color: #9CA3AF; font-size: 14px;",
-          "color: #60A5FA; font-size: 14px; text-decoration: underline;",
+          "color: #60A5FA; font-size: 14px;",
           "color: #9CA3AF; font-size: 14px;",
           "color: #60A5FA; font-size: 14px; text-decoration: underline;"
         );

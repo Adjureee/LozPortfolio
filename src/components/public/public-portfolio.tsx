@@ -13,6 +13,7 @@ import { Navbar } from "@/components/public/navbar";
 import { CustomCursor } from "@/components/public/custom-cursor";
 import { TechStackSection } from "@/components/public/tech-stack";
 import { Preloader } from "@/components/public/preloader";
+import { PaperGrain } from "@/components/public/paper-grain";
 
 export function PublicPortfolio({ data }: { data: PortfolioData }) {
   const router = useRouter();
@@ -58,11 +59,15 @@ export function PublicPortfolio({ data }: { data: PortfolioData }) {
     };
 
     const onClick = (event: MouseEvent) => {
-      const inHotspot = event.clientX > window.innerWidth - 52 && event.clientY > window.innerHeight - 52;
+      const inHotspot =
+        event.clientX > window.innerWidth - 52 &&
+        event.clientY > window.innerHeight - 52;
       if (!inHotspot) return;
       clicks += 1;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => (clicks = 0), 1600);
+      timer = setTimeout(() => {
+        clicks = 0;
+      }, 1600);
       if (clicks >= 5) router.push("/admin-login");
     };
 
@@ -78,25 +83,25 @@ export function PublicPortfolio({ data }: { data: PortfolioData }) {
   return (
     <>
       <AnimatePresence>
-        {isLoading && <Preloader onComplete={handleBootComplete} />}
+        {isLoading && (
+          <Preloader
+            displayName={data.config?.display_name}
+            onComplete={handleBootComplete}
+          />
+        )}
       </AnimatePresence>
 
-      <main className="relative min-h-screen overflow-hidden bg-paper text-ink custom-cursor-active">
+      <main className="relative min-h-screen overflow-x-clip bg-paper text-ink custom-cursor-active">
         <CustomCursor />
-        <div
-          className="pointer-events-none fixed inset-0 z-[999] opacity-[0.035] dark:opacity-[0.05] mix-blend-overlay"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
-          }}
-        />
+        <PaperGrain />
 
-        <Navbar />
+        <Navbar displayName={data.config?.display_name} />
         <HeroSection config={data.config} isReady={!isLoading} />
         <TechStackSection />
         <ProjectsGlide projects={data.projects} />
         <AchievementsSection achievements={data.achievements} />
         <ExperienceTimeline experiences={data.experiences} />
-        <ContactSection contacts={data.contacts} />
+        <ContactSection contacts={data.contacts} displayName={data.config?.display_name} />
         <div aria-hidden className="fixed bottom-0 right-0 z-40 size-11 opacity-0" />
       </main>
     </>

@@ -2,9 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useLenis } from "lenis/react";
 
-export function Preloader({ onComplete }: { onComplete: () => void }) {
+export function Preloader({
+  onComplete,
+  displayName
+}: {
+  onComplete: () => void;
+  displayName?: string | null;
+}) {
   const [count, setCount] = useState(0);
+  const lenis = useLenis();
+  const year = new Date().getFullYear();
+  const label = displayName?.trim() || "John Lyold Lozada";
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,6 +24,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
     }
 
     document.body.style.overflow = "hidden";
+    lenis?.stop();
     const duration = 850;
     const startTime = performance.now();
     let rafId = 0;
@@ -22,14 +33,13 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / duration, 1);
-      // Smooth cubic ease-out for editorial counter feel
       const eased = 1 - Math.pow(1 - t, 3);
       setCount(Math.round(eased * 100));
 
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        doneTimer = setTimeout(() => onComplete(), 180);
+        doneTimer = setTimeout(() => onComplete(), 160);
       }
     };
 
@@ -45,14 +55,15 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
       if (doneTimer) clearTimeout(doneTimer);
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      lenis?.start();
     };
-  }, [onComplete]);
+  }, [onComplete, lenis]);
 
   return (
     <motion.div
       initial={{ y: "0%" }}
       exit={{ y: "-100%" }}
-      transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
       onClick={onComplete}
       role="status"
       aria-label="Loading portfolio"
@@ -63,14 +74,14 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
           <motion.p
             initial={{ y: "100%" }}
             animate={{ y: "0%" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-lg md:text-2xl font-medium tracking-tight uppercase"
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-2xl md:text-3xl tracking-tight"
           >
-            John Lozada
+            {label}
           </motion.p>
         </div>
-        <p className="text-xs uppercase tracking-[0.22em] opacity-60 tabular-nums">
-          Portfolio — 2026
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] opacity-60 tabular-nums">
+          Portfolio — {year}
         </p>
       </div>
 
@@ -82,10 +93,10 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
           />
         </div>
         <div className="flex items-end justify-between gap-4">
-          <span className="text-xs uppercase tracking-[0.22em] opacity-50">
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] opacity-55">
             Click or ESC to skip
           </span>
-          <span className="font-display text-6xl sm:text-7xl md:text-9xl font-medium leading-none tracking-tighter tabular-nums">
+          <span className="font-display italic text-6xl sm:text-7xl md:text-9xl leading-none tracking-tight tabular-nums">
             {String(count).padStart(2, "0")}
           </span>
         </div>

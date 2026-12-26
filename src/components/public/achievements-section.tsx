@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import type { Achievement } from "@/lib/types";
 import { MaskedReveal } from "@/components/public/masked-reveal";
 
@@ -12,35 +10,11 @@ export function AchievementsSection({
 }: {
   achievements: Achievement[] | null;
 }) {
-  const [hoveredItem, setHoveredItem] = useState<Achievement | null>(null);
-  const pointerX = useMotionValue(-300);
-  const pointerY = useMotionValue(-300);
-  const smoothX = useSpring(pointerX, { stiffness: 260, damping: 28, mass: 0.4 });
-  const smoothY = useSpring(pointerY, { stiffness: 260, damping: 28, mass: 0.4 });
-
   if (!achievements || achievements.length === 0) return null;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const previewW = 288;
-    const previewH = 180;
-    const margin = 16;
-    const clampedX = Math.min(
-      Math.max(e.clientX + 24, margin),
-      Math.max(margin, window.innerWidth - previewW - margin)
-    );
-    const clampedY = Math.min(
-      Math.max(e.clientY - 96, margin),
-      Math.max(margin, window.innerHeight - previewH - margin)
-    );
-    pointerX.set(clampedX);
-    pointerY.set(clampedY);
-  };
 
   return (
     <section
       id="achievements"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setHoveredItem(null)}
       className="relative w-full border-b border-line bg-paper py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
@@ -69,27 +43,40 @@ export function AchievementsSection({
               <RowTag
                 key={item.id}
                 {...linkProps}
-                onMouseEnter={() => setHoveredItem(item)}
                 data-cursor={item.url ? "OPEN" : undefined}
-                className="group grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-4 md:gap-8 border-b border-line py-7 md:py-9 transition-colors duration-200 hover:bg-surface/55 px-2 -mx-2"
+                className="group grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-5 md:gap-8 border-b border-line py-7 md:py-9 transition-colors duration-200 hover:bg-surface/55 px-2 -mx-2"
               >
-                <span className="md:col-span-1 font-mono text-xs text-muted tabular-nums">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
+                <div className="md:col-span-2 flex md:flex-col gap-3 md:gap-1.5">
+                  <span className="font-mono text-xs text-muted tabular-nums">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent tabular-nums">
+                    {item.date}
+                  </span>
+                </div>
 
-                <span className="md:col-span-2 font-mono text-xs uppercase tracking-[0.16em] text-accent tabular-nums">
-                  {item.date}
-                </span>
+                {item.image_url ? (
+                  <div className="md:col-span-3 relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface shrink-0">
+                    <Image
+                      src={item.image_url}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 768px) 92vw, 280px"
+                      className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                  </div>
+                ) : (
+                  <div className="hidden md:block md:col-span-3 aspect-[16/10] border border-line bg-surface" />
+                )}
 
-                <div className="md:col-span-4">
+                <div className="md:col-span-6">
                   <h3 className="font-display font-semibold text-xl md:text-2xl leading-snug tracking-[-0.02em] text-ink transition-colors group-hover:text-accent">
                     {item.title}
                   </h3>
+                  <p className="mt-2.5 text-sm md:text-base leading-relaxed text-muted max-w-[58ch]">
+                    {item.description}
+                  </p>
                 </div>
-
-                <p className="md:col-span-4 text-sm leading-relaxed text-muted">
-                  {item.description}
-                </p>
 
                 <div className="hidden md:flex md:col-span-1 justify-end">
                   {item.url && (
@@ -99,48 +86,11 @@ export function AchievementsSection({
                     />
                   )}
                 </div>
-
-                {/* Mobile inline thumbnail */}
-                {item.image_url && (
-                  <div className="md:hidden relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface mt-2">
-                    <Image
-                      src={item.image_url}
-                      alt={item.title}
-                      fill
-                      sizes="92vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )}
               </RowTag>
             );
           })}
         </div>
       </div>
-
-      {/* Desktop cursor-tracking floating preview */}
-      <AnimatePresence>
-        {hoveredItem?.image_url && (
-          <motion.div
-            key={hoveredItem.id}
-            aria-hidden
-            initial={{ opacity: 0, scale: 0.88 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            style={{ x: smoothX, y: smoothY }}
-            className="hidden lg:block pointer-events-none fixed top-0 left-0 z-[80] w-72 aspect-[16/10] overflow-hidden border border-line bg-surface shadow-2xl"
-          >
-            <Image
-              src={hoveredItem.image_url}
-              alt=""
-              fill
-              sizes="288px"
-              className="object-cover"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

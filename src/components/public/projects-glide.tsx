@@ -68,7 +68,7 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
               const idx = Math.round(self.progress * (grouped.length - 1));
               setActiveSlide((prev) => (prev === idx ? prev : idx));
 
-              const clamped = gsap.utils.clamp(-2.5, 2.5, self.getVelocity() / -600);
+              const clamped = gsap.utils.clamp(-2, 2, self.getVelocity() / -650);
               setSkew(clamped);
               if (skewResetTimer) clearTimeout(skewResetTimer);
               skewResetTimer = setTimeout(() => setSkew(0), 120);
@@ -97,34 +97,36 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
     if (!st || grouped.length <= 1) return;
     const targetY = st.start + (st.end - st.start) * (idx / (grouped.length - 1));
     if (lenis) {
-      lenis.scrollTo(targetY, { duration: 1.1 });
+      lenis.scrollTo(targetY, { duration: 1.0 });
     } else {
       window.scrollTo({ top: targetY, behavior: "smooth" });
     }
   };
 
+  const isPinned = grouped.length > 1;
+
   return (
     <section
       ref={rootRef}
       id="projects"
-      className="relative w-full border-b border-line bg-paper overflow-x-clip"
+      className={`relative w-full border-b border-line bg-paper overflow-x-clip ${
+        isPinned ? "md:h-screen md:flex md:flex-col md:justify-between md:pt-24 md:pb-6" : "py-20 md:py-28"
+      }`}
     >
-      {/* Desktop Chapter Jump Pills */}
-      {grouped.length > 1 && (
-        <div className="hidden md:flex items-center justify-between absolute top-24 inset-x-0 z-20 mx-auto max-w-[1440px] px-10 lg:px-14 pointer-events-none">
+      {/* Top Bar — normal flex flow so it never overlaps headings or entry counts */}
+      {isPinned && (
+        <div className="hidden md:flex shrink-0 items-center justify-between mx-auto w-full max-w-[1440px] px-10 lg:px-14 pb-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">
             02 / Selected Work
           </p>
-          <div className="flex items-center gap-2 pointer-events-auto border border-line bg-paper/90 backdrop-blur-sm p-1">
+          <div className="flex items-center gap-1 border border-line bg-surface/80 p-1">
             {grouped.map((g, idx) => (
               <button
                 key={g.year}
                 type="button"
                 onClick={() => jumpToSlide(idx)}
                 className={`px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
-                  activeSlide === idx
-                    ? "bg-ink text-paper"
-                    : "text-muted hover:text-ink"
+                  activeSlide === idx ? "bg-ink text-paper" : "text-muted hover:text-ink"
                 }`}
               >
                 {String(idx + 1).padStart(2, "0")} · {g.year}
@@ -134,102 +136,108 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
         </div>
       )}
 
-      <div
-        ref={trackRef}
-        className={`flex flex-col md:flex-row w-full ${
-          grouped.length > 1 ? "md:h-screen md:w-max" : "md:min-h-[85vh]"
-        }`}
-      >
-        {grouped.map(({ year, projects: yearProjects }, chapterIdx) => (
-          <article
-            key={year}
-            className="flex w-full md:w-screen shrink-0 flex-col justify-center px-5 py-20 md:px-10 lg:px-14 md:pt-36 md:pb-20 border-b md:border-b-0 border-line"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-line pb-6">
-                <div>
-                  <p className="md:hidden font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-2">
-                    02 / Selected Work · {String(chapterIdx + 1).padStart(2, "0")}
-                  </p>
-                  <h2 className="font-display font-semibold text-4xl md:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.035em] text-ink">
-                    <MaskedReveal text={year} />
-                  </h2>
-                </div>
-                <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted tabular-nums">
-                  {String(yearProjects.length).padStart(2, "0")}{" "}
-                  {yearProjects.length === 1 ? "Entry" : "Entries"}
-                </span>
-              </div>
+      {/* Horizontal Track Wrapper */}
+      <div className={isPinned ? "md:flex-1 md:min-h-0 md:flex md:items-center md:overflow-hidden" : ""}>
+        <div
+          ref={trackRef}
+          className={`flex flex-col md:flex-row w-full ${isPinned ? "md:w-max md:items-center" : ""}`}
+        >
+          {grouped.map(({ year, projects: yearProjects }, chapterIdx) => {
+            const gridCols =
+              yearProjects.length === 1
+                ? "grid-cols-1 max-w-2xl"
+                : yearProjects.length === 2
+                ? "grid-cols-1 md:grid-cols-2"
+                : "grid-cols-1 md:grid-cols-2 xl:grid-cols-3";
 
-              {yearProjects.length === 0 ? (
-                <div className="grid min-h-64 place-items-center border border-dashed border-line font-mono text-xs uppercase tracking-widest text-muted">
-                  No entries published
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {yearProjects.map((project, pIdx) => (
-                    <Link
-                      key={project.id}
-                      href={`/project/${project.id}`}
-                      onMouseEnter={playHover}
-                      onClick={playClick}
-                      data-cursor="VIEW"
-                      className={`project-card group flex flex-col overflow-hidden border border-line bg-surface transition-colors duration-200 hover:border-accent ${
-                        yearProjects.length === 2 && pIdx === 0
-                          ? "md:col-span-1 xl:col-span-2"
-                          : ""
-                      }`}
-                    >
-                      {/* Clean screenshot frame — zero text colliding with UI imagery */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-paper">
-                        {project.image_url ? (
-                          <Image
-                            src={project.image_url}
-                            alt={project.title}
-                            fill
-                            sizes="(max-width: 768px) 92vw, (max-width: 1280px) 48vw, 42vw"
-                            className="object-cover object-left-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="h-full w-full bg-[linear-gradient(135deg,rgb(var(--accent)/0.25),rgb(var(--surface)))]" />
-                        )}
-                      </div>
+            return (
+              <article
+                key={year}
+                className={`flex w-full md:w-screen shrink-0 flex-col justify-center px-5 ${
+                  isPinned ? "py-16 md:py-0" : "py-8"
+                } md:px-10 lg:px-14 border-b md:border-b-0 border-line last:border-b-0`}
+              >
+                <div className="mx-auto w-full max-w-[1440px]">
+                  <div className="mb-5 md:mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-line pb-4">
+                    <div>
+                      <p className={`${isPinned ? "md:hidden" : ""} font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-2`}>
+                        02 / Selected Work · {String(chapterIdx + 1).padStart(2, "0")}
+                      </p>
+                      <h2 className="font-display font-semibold text-4xl md:text-5xl leading-[0.98] tracking-[-0.035em] text-ink">
+                        <MaskedReveal text={year} />
+                      </h2>
+                    </div>
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted tabular-nums">
+                      {String(yearProjects.length).padStart(2, "0")}{" "}
+                      {yearProjects.length === 1 ? "Entry" : "Entries"}
+                    </span>
+                  </div>
 
-                      {/* Dedicated caption surface below the screenshot */}
-                      <div className="flex flex-1 flex-col justify-between p-5 md:p-6">
-                        <div>
-                          <div className="flex items-start justify-between gap-4">
-                            <h3 className="font-display text-xl md:text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent">
-                              {project.title}
-                            </h3>
-                            <ArrowUpRight
-                              size={18}
-                              className="shrink-0 mt-1 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                            />
+                  {yearProjects.length === 0 ? (
+                    <div className="grid min-h-56 place-items-center border border-dashed border-line font-mono text-xs uppercase tracking-widest text-muted">
+                      No entries published
+                    </div>
+                  ) : (
+                    <div className={`grid ${gridCols} gap-6`}>
+                      {yearProjects.map((project) => (
+                        <Link
+                          key={project.id}
+                          href={`/project/${project.id}`}
+                          onMouseEnter={playHover}
+                          onClick={playClick}
+                          data-cursor="VIEW"
+                          className="project-card group flex flex-col h-full overflow-hidden border border-line bg-surface transition-colors duration-200 hover:border-accent"
+                        >
+                          <div className="relative w-full aspect-[16/10] md:aspect-[16/9] md:max-h-[38vh] overflow-hidden border-b border-line bg-paper shrink-0">
+                            {project.image_url ? (
+                              <Image
+                                src={project.image_url}
+                                alt={project.title}
+                                fill
+                                sizes="(max-width: 768px) 92vw, (max-width: 1280px) 46vw, 44vw"
+                                className="object-cover object-left-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                              />
+                            ) : (
+                              <div className="h-full w-full bg-[linear-gradient(135deg,rgb(var(--accent)/0.25),rgb(var(--surface)))]" />
+                            )}
                           </div>
-                          {project.description && (
-                            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted max-w-[56ch]">
-                              {project.description}
-                            </p>
-                          )}
-                        </div>
 
-                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-                          <span>{project.tech_stack.slice(0, 4).join(" · ")}</span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
+                          <div className="flex flex-1 flex-col justify-between p-5 md:p-6">
+                            <div>
+                              <div className="flex items-start justify-between gap-4">
+                                <h3 className="font-display text-xl md:text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent">
+                                  {project.title}
+                                </h3>
+                                <ArrowUpRight
+                                  size={18}
+                                  className="shrink-0 mt-1 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                                />
+                              </div>
+                              {project.description && (
+                                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted max-w-[56ch]">
+                                  {project.description}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                              <span>{project.tech_stack.slice(0, 4).join(" · ")}</span>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </article>
-        ))}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Horizontal glide progress rail */}
-      {grouped.length > 1 && (
-        <div className="hidden md:flex items-center gap-6 absolute bottom-7 inset-x-0 mx-auto max-w-[1440px] px-10 lg:px-14 z-20 pointer-events-none">
+      {/* Bottom Progress Rail — normal flex flow so it never crosses cards */}
+      {isPinned && (
+        <div className="hidden md:flex shrink-0 items-center gap-6 mx-auto w-full max-w-[1440px] px-10 lg:px-14 pt-4 pointer-events-none">
           <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted tabular-nums">
             {String(activeSlide + 1).padStart(2, "0")} / {String(grouped.length).padStart(2, "0")}
           </span>

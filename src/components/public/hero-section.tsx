@@ -161,12 +161,12 @@ export function HeroSection({
               </motion.div>
             </div>
 
-            {/* Right Column: Isolated Tactile ID Badge */}
+            {/* Right Column: Elevated Tactile ID Badge */}
             <div className="md:col-span-5 lg:col-span-4 relative flex flex-col items-center justify-center pt-4 md:pt-0">
               {config?.avatar_url ? (
                 <div
                   data-cursor="PULL"
-                  className="relative flex flex-col items-center w-full max-w-[16rem] md:max-w-[17rem]"
+                  className="relative flex flex-col items-center w-full max-w-[14.5rem] sm:max-w-[15.5rem] md:max-w-[16.5rem]"
                 >
                   <MagneticAvatar
                     name={config.display_name || "John Lyold Lozada"}
@@ -174,14 +174,13 @@ export function HeroSection({
                     onYank={handleYank}
                     isTwinkling={showBurst}
                   >
+                    {/* Base portrait NEVER fades to opacity 0 so image can never blink/vanish */}
                     <Image
                       src={config.avatar_url}
                       alt={config.display_name || "Profile portrait"}
                       fill
                       sizes="(max-width: 768px) 256px, 280px"
-                      className={`object-cover object-top transition-opacity duration-700 ${
-                        config.hover_avatar_url ? "group-hover:opacity-0" : ""
-                      }`}
+                      className="object-cover object-top"
                       priority
                     />
                     {config.hover_avatar_url && (
@@ -190,7 +189,8 @@ export function HeroSection({
                         alt={`${config.display_name || "Profile"} alternate portrait`}
                         fill
                         sizes="(max-width: 768px) 256px, 280px"
-                        className={`object-cover object-top opacity-0 transition-opacity duration-700 group-hover:opacity-100 ${
+                        loading="eager"
+                        className={`object-cover object-top opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 ${
                           showBurst ? "opacity-100" : ""
                         }`}
                       />
@@ -255,26 +255,51 @@ function MagneticAvatar({
   onYank?: () => void;
   isTwinkling?: boolean;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const smoothX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.6 });
-  const smoothY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.6 });
+  const hoverX = useMotionValue(0);
+  const hoverY = useMotionValue(0);
+
+  const smoothX = useSpring(x, { stiffness: 260, damping: 22, mass: 0.6 });
+  const smoothY = useSpring(y, { stiffness: 260, damping: 22, mass: 0.6 });
+  const smoothHoverX = useSpring(hoverX, { stiffness: 220, damping: 20, mass: 0.4 });
+  const smoothHoverY = useSpring(hoverY, { stiffness: 220, damping: 20, mass: 0.4 });
+
   const hasYankedRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  const rotateX = useTransform(smoothY, [-180, 180], [22, -22]);
-  const rotateY = useTransform(smoothX, [-180, 180], [-22, 22]);
-  const rotateZ = useTransform(smoothX, [-180, 180], [-8, 8]);
+  const combinedX = useTransform([smoothX, smoothHoverX], ([dx, hx]: number[]) => dx + hx);
+  const combinedY = useTransform([smoothY, smoothHoverY], ([dy, hy]: number[]) => dy + hy);
+
+  const rotateX = useTransform(combinedY, [-180, 180], [20, -20]);
+  const rotateY = useTransform(combinedX, [-180, 180], [-20, 20]);
+  const rotateZ = useTransform(smoothX, [-180, 180], [-7, 7]);
   const lanyardRotateZ = useTransform(smoothX, [-180, 180], [18, -18]);
-  const glareX = useTransform(smoothX, [-140, 140], ["10%", "90%"]);
-  const glareY = useTransform(smoothY, [-140, 140], ["10%", "90%"]);
+  const lanyardScaleY = useTransform(y, [0, 220], [1, 1.12]);
+  const glareX = useTransform(combinedX, [-140, 140], ["12%", "88%"]);
+  const glareY = useTransform(combinedY, [-140, 140], ["12%", "88%"]);
   const glareBg = useTransform(
     [glareX, glareY],
     ([gx, gy]) =>
-      `radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.22), transparent 55%)`
+      `radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.24), transparent 58%)`
   );
 
   const barcodePattern = [2, 3, 1, 3, 2, 1, 4, 2, 1, 3, 2, 3, 1, 2, 4, 1, 2, 3, 1, 2];
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isDragging || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    hoverX.set(((e.clientX - cx) / rect.width) * 140);
+    hoverY.set(((e.clientY - cy) / rect.height) * 140);
+  };
+
+  const handlePointerLeave = () => {
+    hoverX.set(0);
+    hoverY.set(0);
+  };
 
   const handleDrag = (_event: unknown, info: PanInfo) => {
     if (info.offset.y > 140 && !hasYankedRef.current) {
@@ -287,34 +312,57 @@ function MagneticAvatar({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center w-full max-w-[15rem] md:max-w-[16rem] mx-auto z-30"
+      className="relative flex flex-col items-center justify-center w-full mx-auto z-30"
       style={{ perspective: 1200 }}
     >
       {/* Lanyard sling — desktop only so it never crosses mobile hero text */}
       <motion.div
-        className="hidden md:block absolute bottom-[calc(100%-10px)] w-4 h-[140vh] bg-accent z-0 border-x border-black/15 pointer-events-none"
-        style={{ x, y, rotateZ: lanyardRotateZ, transformOrigin: "bottom center" }}
+        aria-hidden
+        className="hidden md:block absolute bottom-[calc(100%-10px)] w-4 h-[140vh] bg-accent z-0 border-x border-black/20 shadow-[inset_0_0_8px_rgba(0,0,0,0.25)] pointer-events-none"
+        style={{
+          x,
+          y,
+          rotateZ: lanyardRotateZ,
+          scaleY: lanyardScaleY,
+          transformOrigin: "bottom center"
+        }}
       />
 
-      {/* Metal clip */}
+      {/* Brushed metal clip & eyelet */}
       <motion.div
-        className="hidden md:flex absolute -top-5 w-8 h-8 rounded-full border-[3px] border-line bg-surface z-20 items-center justify-center shadow-md pointer-events-none"
+        aria-hidden
+        className="hidden md:flex absolute -top-6 w-9 h-9 rounded-full border-[3px] border-line bg-gradient-to-b from-zinc-200 to-zinc-400 dark:from-zinc-600 dark:to-zinc-800 z-20 items-center justify-center shadow-[0_6px_14px_rgba(0,0,0,0.35)] pointer-events-none"
         style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
       >
-        <div className="w-1.5 h-3.5 bg-muted rounded-sm" />
+        <div className="w-2 h-4 rounded-sm bg-paper/90 border border-black/20 shadow-inner" />
       </motion.div>
 
-      {/* ID Card — flex-col guarantees footer text never overlaps portrait */}
+      {/* Matte Studio ID Card */}
       <motion.div
-        className="group relative flex flex-col w-full bg-surface rounded-2xl border border-line border-t-[8px] border-t-accent shadow-[0_24px_54px_rgba(0,0,0,0.22)] cursor-grab z-10 pt-6 pb-5 px-4 select-none"
-        style={{ x, y, rotateX, rotateY, rotateZ, transformOrigin: "top center" }}
+        ref={cardRef}
+        className="group relative flex flex-col w-full bg-surface rounded-2xl border border-line ring-1 ring-ink/10 dark:ring-white/10 border-t-[8px] border-t-accent shadow-[0_26px_60px_rgba(0,0,0,0.26)] cursor-grab z-10 pt-6 pb-5 px-4 select-none"
+        style={{
+          x,
+          y,
+          rotateX,
+          rotateY,
+          rotateZ,
+          transformOrigin: "top center",
+          transformStyle: "preserve-3d"
+        }}
         drag
         dragConstraints={{ top: 0, left: 0, right: 0, bottom: 0 }}
         dragElastic={0.42}
-        dragTransition={{ bounceStiffness: 340, bounceDamping: 14 }}
+        dragTransition={{ bounceStiffness: 340, bounceDamping: 16 }}
         whileDrag={{ scale: 1.03, cursor: "grabbing" }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         onDrag={handleDrag}
-        onDragStart={() => setIsDragging(true)}
+        onDragStart={() => {
+          setIsDragging(true);
+          hoverX.set(0);
+          hoverY.set(0);
+        }}
         onDragEnd={(_e, info) => {
           setIsDragging(false);
           if (info.offset.y > 140) onYank?.();
@@ -328,7 +376,7 @@ function MagneticAvatar({
           style={{ background: glareBg }}
         />
 
-        {/* Twinkle accent on pull */}
+        {/* Accent pull frame */}
         <AnimatePresence>
           {(isDragging || isTwinkling) && (
             <motion.div
@@ -336,16 +384,20 @@ function MagneticAvatar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="pointer-events-none absolute -inset-3 rounded-2xl border border-accent/60 z-40"
+              className="pointer-events-none absolute -inset-2.5 rounded-[1.25rem] border border-accent/65 z-40"
             />
           )}
         </AnimatePresence>
 
-        {/* Slot punch */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-2 bg-paper border border-line rounded-full pointer-events-none" />
+        {/* Recessed slot punch */}
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-11 h-2 bg-paper border border-line rounded-full shadow-inner pointer-events-none" />
+
+        {/* Subtle corner registration marks */}
+        <span aria-hidden className="pointer-events-none absolute top-4 left-3 w-2 h-2 border-t border-l border-line" />
+        <span aria-hidden className="pointer-events-none absolute top-4 right-3 w-2 h-2 border-t border-r border-line" />
 
         {/* Portrait frame */}
-        <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-line bg-ink pointer-events-none">
+        <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-line bg-ink pointer-events-none shadow-inner">
           {children}
         </div>
 
@@ -357,10 +409,15 @@ function MagneticAvatar({
           <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
             {role}
           </div>
-          <div className="mt-3 flex gap-[2px] h-3.5 items-center opacity-40">
-            {barcodePattern.map((w, i) => (
-              <span key={i} className="bg-ink h-full block" style={{ width: `${w}px` }} />
-            ))}
+          <div className="mt-3 flex w-full items-center justify-between border-t border-line/70 pt-2.5 px-1">
+            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted tabular-nums">
+              No. 001
+            </span>
+            <div className="flex gap-[1.5px] h-3 items-center opacity-45">
+              {barcodePattern.map((w, i) => (
+                <span key={i} className="bg-ink h-full block" style={{ width: `${w}px` }} />
+              ))}
+            </div>
           </div>
         </div>
       </motion.div>

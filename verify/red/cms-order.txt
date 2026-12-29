@@ -1,0 +1,53 @@
+# made by 100x verify mutate
+# command: node --test verify/model.test.mjs
+# defect: src/components/signal/model.ts:13 word: "projects" becomes "contact"
+# exit: 1
+# digest: 03851d87efd50132
+FAIL  cms-order. a planted defect made the check fail at src/components/signal/model.ts:13: word: "projects" becomes "contact" (exit 1)
+(node:27644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/model.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ projects run from first year to fourth, oldest first inside a year, a year the site does not know last (148.1255ms)
+✔ every photo of a project is shown once, screens before people, with the names the CMS gives (42.6897ms)
+✔ the vault holds every CMS project as the CMS gives it, then each starred repository that no project already links to (173.9858ms)
+✖ every place and every project has an address that leads back to it (6.0183ms)
+✔ a link is called what it is, and technologies are named and layered once (4.0186ms)
+✔ records run from what is still going on to the oldest, undated ones last, none lost (42.0596ms)
+✔ a sentence the CMS stores over several lines is put back together (1.1166ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.1905
+
+✖ failing tests:
+
+test at verify\model.test.mjs:66:1
+✖ every place and every project has an address that leads back to it (6.0183ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   place: 'projects',
+  -   place: 'contact',
+      unit: null
+    }
+  
+      at TestContext.<anonymous> (file://<project>/verify/model.test.mjs:68:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { place: 'projects', unit: null },
+    expected: { place: 'contact', unit: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

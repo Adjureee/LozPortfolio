@@ -22,7 +22,7 @@ function getGrainTileUrl(): string | null {
     data[i] = v;
     data[i + 1] = v;
     data[i + 2] = v;
-    data[i + 3] = 28;
+    data[i + 3] = 14;
   }
   ctx.putImageData(image, 0, 0);
   cachedGrainUrl = canvas.toDataURL("image/png");
@@ -41,7 +41,7 @@ export function PaperGrain() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-[900] opacity-55 dark:opacity-35"
+      className="pointer-events-none fixed inset-0 z-[900] opacity-25 dark:opacity-[0.12]"
       style={{
         backgroundImage: `url(${url})`,
         backgroundRepeat: "repeat",

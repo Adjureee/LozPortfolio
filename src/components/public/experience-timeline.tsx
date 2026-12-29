@@ -64,9 +64,6 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
-                04 / Experience
-              </p>
               <h2 className="font-display font-semibold text-4xl md:text-6xl leading-[0.98] tracking-[-0.035em] text-ink">
                 <MaskedReveal text="Experience" />
               </h2>
@@ -102,13 +99,13 @@ export function ExperienceTimeline({ experiences }: { experiences: Experience[] 
                       className="absolute -left-[32px] md:-left-[44px] top-2 size-2 rounded-full bg-accent"
                     />
 
-                    <div className="flex flex-wrap items-center gap-3 mb-3">
-                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted tabular-nums">
+                    <div className="flex flex-wrap items-baseline gap-2 mb-3">
+                      <p className="text-sm text-muted tabular-nums">
                         {experience.date_range}
                       </p>
                       {experience.is_current && (
-                        <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                          Current
+                        <span className="text-sm font-medium text-accent">
+                          · Current
                         </span>
                       )}
                     </div>

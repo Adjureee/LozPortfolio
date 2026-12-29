@@ -1,0 +1,527 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Repo } from "@/lib/github";
+import { languagesOf, layersOf, type FileLayer, type RepoFiles, type RepoHistory, type SourceFile } from "@/lib/evidence-rules";
+import type { PortfolioData } from "@/lib/types";
+import { Bar } from "./bar";
+import { clamp, fitted, type Scene } from "./engine/cloud";
+import { Stage } from "./engine/stage";
+import { Inspector } from "./inspector";
+import { BENCH, hashOf, HOME, newestFirst, partsOf, PLACES, placesOf, routeOf, unitsOf, type Place, type Route, type Unit } from "./model";
+import { EXAMPLES } from "./bench";
+import { BenchPanel, edit, type Caret, type Fields } from "./bench-panel";
+import { BenchOverlay, CoreOverlay, FieldOverlay, LockersOverlay, PhotoOverlay, StreetOverlay, TurnOverlay, VaultOverlay, type Overlay } from "./overlay";
+import { nameIn } from "./engine/bank";
+import { LONG } from "./engine/walk";
+import { About, Achievements, Contact, Experience, Plain, Projects, recordsOf, rowLine, Work, type Pointed, type View } from "./panels";
+import { bench, Reader, type Bench } from "./scenes/bench";
+import { core, tintOf, type Core } from "./scenes/core";
+import { history } from "./scenes/history";
+import { lockers, type Lockers } from "./scenes/lockers";
+import { picture, quiet } from "./scenes/picture";
+import { hand, isTraced } from "./scenes/hand";
+import { portrait } from "./scenes/portrait";
+import { street, type Street } from "./scenes/street";
+import { vault, type Vault } from "./scenes/vault";
+import "./signal.css";
+
+const FIRST: View = { side: "Inside", shot: 0 };
+const TRY: View = { side: "Try it", shot: 0 };
+/** The picture is above the text. The same words are in signal.css. */
+const STACKED = "(max-width: 900px) and (orientation: portrait), (max-width: 640px)";
+/** Set once the opening has been seen or skipped. */
+const SEEN = "signal-opening";
+
+type Opened = { unit: string; core: Core; files: SourceFile[]; layers: FileLayer[]; repo: RepoFiles | null };
+
+/** A photo the browser lets us read point by point. */
+async function photoFrom(url: string): Promise<HTMLImageElement> {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = url;
+  await img.decode();
+  return img;
+}
+
+/** The cover of a project, small enough to be drawn in dots. Our own image route makes the small copy; without it the original is used. */
+async function coverFrom(url: string, wide = 220): Promise<ImageBitmap> {
+  const small = url.startsWith("https://res.cloudinary.com/") ? [`/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`] : [];
+  for (const from of [...small, url]) {
+    const answer = await fetch(from, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+    if (answer?.ok) return createImageBitmap(await answer.blob(), { resizeWidth: wide, resizeQuality: "high" });
+  }
+  throw new Error("no answer");
+}
+
+/** The same, or null when there is none, or when it does not come in time. */
+const drawable = (url: string | null | undefined, wide?: number): Promise<ImageBitmap | null> => (url
+  ? Promise.race([coverFrom(url, wide), new Promise<null>((late) => setTimeout(late, 4000, null))]).catch((error) => { console.warn("This picture could not be read:", url, error); return null; })
+  : Promise.resolve(null));
+
+/** The typeface for words that are drawn in lights, once it is there. */
+async function fontOf(el: Element, name = "--font-display"): Promise<string> {
+  const family = getComputedStyle(el).getPropertyValue(name) || "sans-serif";
+  await document.fonts.load(`600 20px ${family}`).catch(() => null);
+  return family;
+}
+
+/** The opening plays for someone who comes in by the front door, once a visit. */
+function comesIn(): boolean {
+  try { return ["", "#home"].includes(location.hash) && !sessionStorage.getItem(SEEN); } catch { return false; }
+}
+
+/** The home page: one picture made of light, and beside it the text that says what it shows. */
+export function SignalPortfolio({ data, repos, histories }: { data: PortfolioData; repos: Repo[]; histories: Record<string, RepoHistory> }) {
+  const { config, contacts, experiences, achievements } = data, name = config?.display_name?.trim() || "John Lyold Lozada";
+  const units = useMemo(() => unitsOf(data.projects, repos), [data.projects, repos]);
+  const awards = useMemo(() => newestFirst(achievements, (a) => a.date), [achievements]);
+  const records = useMemo(() => recordsOf(experiences), [experiences]);
+  const places = useMemo(() => placesOf(data, repos), [data, repos]);
+
+  /** "html" is the page as the server sent it, "off" means this device cannot draw the picture and gets every part as text. */
+  const [state, setState] = useState<"html" | "loading" | "on" | "off">("html");
+  const [asked, setRoute] = useState<Route>(HOME), route = places.some((p) => p.place === asked.place) ? asked : HOME;
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [views, setViews] = useState<Record<string, View>>({});
+  const [files, setFiles] = useState<Record<string, RepoFiles | null>>({});
+  const [apart, setApart] = useState(0);
+  const [pointed, setPointed] = useState<Pointed>(null);
+  /** The calendar of all commits: played as the opening, or kept open to read. */
+  const [turned, setCalendar] = useState<"opening" | "open" | null>(null);
+  /** The project or door pointed at, in the picture or in the list. */
+  const [touched, setTouched] = useState<number | null>(null), chosen = useRef<number | null>(null);
+  /** The locker that stands open. */
+  const [door, setDoor] = useState(0), [bank, setBank] = useState<Lockers | null>(null);
+  /** The record it belongs to, and its first door. */
+  const job = Math.max(0, records.findIndex((r) => door < r.from + r.points.length)), first = records[job]?.from ?? 0;
+  /** Which street, and the board in it that the visitor goes to or stands at: 0 is the whole street. */
+  const [spot, setSpot] = useState({ street: 0, at: 0 }), spotted = useRef(spot), [road, setRoad] = useState<Street | null>(null), posters = useRef<Promise<(ImageBitmap | null)[]> | null>(null);
+  const [face, setFace] = useState({ shown: false, held: false });
+  const [inspecting, setInspecting] = useState<{ title: string; shots: Unit["media"]; at: number } | null>(null);
+  const [scene, setScene] = useState<Scene | null>(null);
+  /** The tool definition that mcp-bench checks, and its page of lights. */
+  const [draft, setDraft] = useState(EXAMPLES[0].draft), [caret, setCaret] = useState<Caret>(null), [page, setPage] = useState<Bench | null>(null), [reader] = useState(() => new Reader()), fields = useRef<Fields>({ name: null, text: null, json: null }), version = useRef(0);
+
+  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), words = useRef<HTMLElement>(null), bar = useRef<HTMLElement>(null), overlay = useRef<Overlay>(null);
+  const kept = useRef(new Map<string, Scene>()), cores = useRef(new Map<string, Opened>()), from = useRef<[number, number]>([0.7, 0.4]);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [store, setStore] = useState<Vault | null>(null), covers = useRef<Promise<(ImageBitmap | null)[]> | null>(null), pulled = useRef<{ unit: string; out: Promise<void> | null }>({ unit: "", out: null });
+
+  const unit = units.find((u) => u.id === route.unit) ?? null, view = (unit && views[unit.id]) || (unit?.repo === BENCH ? TRY : FIRST), trying = unit !== null && view.side === "Try it";
+  const inside = unit !== null && view.side === "Inside", repoFiles = unit?.repo ? files[unit.repo] : null, waiting = Boolean(inside && unit?.repo && repoFiles === undefined);
+  const shots = unit?.media.filter((m) => m.group === view.side) ?? [], shot = shots[view.shot] ?? null;
+  /** The photo that the picture is made of right now. */
+  const photo = route.place === "about" ? config?.avatar_url ?? null
+    : route.place === "contact" ? config?.hover_avatar_url ?? config?.avatar_url ?? null
+    : unit ? shot?.url ?? null : null;
+
+  const read = useMemo(() => Object.values(histories).filter((h) => !h.partial && h.commits.length > 0), [histories]);
+  const calendar = route.place === "about" && read.length > 0 ? turned : null, dated = calendar !== null;
+  const field = useMemo(() => (stage && dated ? history("calendar", read, stage.width < 760 ? 3 : 4, stage.width < 760 ? 1.4 : 1) : null), [stage, dated, read]);
+  const names = useMemo(() => units.map((u) => ({ title: u.title, line: rowLine(u, u.repo ? histories[u.repo] : undefined) })), [units, histories]);
+
+  /* ── the address is the state: Back, links and reloads all work ── */
+  const go = useCallback((to: Route) => { if (location.hash !== hashOf(to)) location.hash = hashOf(to); }, []);
+  useEffect(() => {
+    const read = () => {
+      setRoute((old) => { const now = routeOf(location.hash, units); return now.place === old.place && now.unit === old.unit ? old : now; });
+      setPointed(null);
+      setApart(0);
+      setFace({ shown: false, held: false });
+      setTouched(null);
+      chosen.current = null;
+      setSpot({ street: 0, at: 0 });
+    };
+    read();
+    const leave = () => { read(); setCalendar(null); };
+    window.addEventListener("hashchange", leave);
+    return () => window.removeEventListener("hashchange", leave);
+  }, [units]);
+
+  /* ── the picture ── */
+  /* after the first paint: starting the graphics can take a while, and the words should not wait for it */
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const frame = requestAnimationFrame(() => { t = window.setTimeout(() => setPainted(true)); });
+    return () => { cancelAnimationFrame(frame); clearTimeout(t); };
+  }, []);
+  useEffect(() => {
+    if (!painted) return;
+    let s: Stage;
+    const stacked = window.matchMedia(STACKED), still = window.matchMedia("(prefers-reduced-motion: reduce)"), view = window.visualViewport, page = root.current!;
+    const fail = (error: unknown) => {
+      console.warn("The picture could not start:", error);
+      setCalendar(null);
+      setState("off");
+    };
+    try {
+      s = new Stage(canvas.current!, stacked.matches && window.innerWidth < 760 ? 80_000 : 180_000);
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    s.onFail = fail;
+    /* the keyboard of a phone lies over the page, so the page moves into the part that is left */
+    const above = () => (view && stacked.matches && view.scale < 1.01 && window.innerHeight - view.height > 120 ? [Math.round(view.offsetTop), Math.round(view.height)] as const : null);
+    let room = above();
+    const fit = () => {
+      page.style.cssText = room ? `top: ${room[0]}px; height: ${room[1]}px` : "";
+      if (room) page.dataset.typing = room[1] < 420 ? "short" : "";
+      else delete page.dataset.typing;
+      const { width: w, height: h, top: from } = page.getBoundingClientRect(), top = bar.current!.getBoundingClientRect().bottom - from, box = words.current!.getBoundingClientRect();
+      const free = stacked.matches ? { x: 0, y: top, w, h: Math.max(140, box.top - from - top - 18) } : { x: box.right + 12, y: top + 4, w: Math.max(200, w - box.right - 28), h: Math.max(160, h - top - (h > 560 ? 46 : 8)) };
+      s.still = still.matches;
+      s.stacked = stacked.matches;
+      s.top = from;
+      s.resize(w, h, window.devicePixelRatio || 1, free);
+    };
+    const moved = () => {
+      const now = above();
+      if (String(now) === String(room)) return;
+      const opened = now && !room;
+      room = now;
+      fit();
+      if (opened) document.activeElement?.scrollIntoView({ block: "nearest" });
+    };
+    const look = (e: PointerEvent) => {
+      from.current = [e.clientX / s.width, (e.clientY - s.top) / s.height];
+      s.pointer = { x: from.current[0], y: from.current[1], over: e.pointerType === "mouse" };
+    };
+    const away = () => { s.pointer.over = false; };
+    fit();
+    setStage(s);
+    setState("loading");
+    if (!still.matches && comesIn()) setCalendar("opening");
+    s.run();
+    window.addEventListener("resize", fit);
+    /* on a phone the text is higher in one place than in another, and the picture gets what is left */
+    const watch = new ResizeObserver(fit);
+    watch.observe(words.current!);
+    view?.addEventListener("resize", moved);
+    view?.addEventListener("scroll", moved);
+    window.addEventListener("pointermove", look, { passive: true });
+    window.addEventListener("pointerdown", look, { passive: true });
+    document.documentElement.addEventListener("pointerleave", away);
+    still.addEventListener("change", fit);
+    document.body.dataset.signal = "1";
+    return () => {
+      window.removeEventListener("resize", fit);
+      watch.disconnect();
+      view?.removeEventListener("resize", moved);
+      view?.removeEventListener("scroll", moved);
+      window.removeEventListener("pointermove", look);
+      window.removeEventListener("pointerdown", look);
+      document.documentElement.removeEventListener("pointerleave", away);
+      still.removeEventListener("change", fit);
+      delete document.body.dataset.signal;
+      s.close();
+      setStage(null);
+    };
+  }, [painted]);
+
+  /* the files of a project come when it is opened */
+  const wanted = inside && unit?.repo ? unit.repo : null;
+  useEffect(() => {
+    if (!wanted || files[wanted] !== undefined) return;
+    let gone = false;
+    fetch(`/api/evidence/${wanted}`, { signal: AbortSignal.timeout(12_000) })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((found: RepoFiles | null) => { if (!gone) setFiles((all) => ({ ...all, [wanted]: found })); });
+    return () => { gone = true; };
+  }, [wanted, files]);
+
+  /* any key, tap or turn of the wheel ends the opening */
+  useEffect(() => {
+    if (calendar !== "opening") return;
+    const end = () => setCalendar(null), signs = ["keydown", "pointerdown", "wheel"] as const;
+    signs.forEach((sign) => window.addEventListener(sign, end, { passive: true }));
+    return () => {
+      signs.forEach((sign) => window.removeEventListener(sign, end));
+      try { sessionStorage.setItem(SEEN, "1"); } catch { /* it plays again next time */ }
+    };
+  }, [calendar]);
+
+  /** The covers for the vault. What does not come in time is left out, and the unit shows its name. */
+  const coversOf = useCallback(() => (covers.current ??= Promise.all(units.map((u) => drawable(u.media.find((m) => m.group === "Screens")?.url)))), [units]);
+  const postersOf = useCallback(() => (posters.current ??= Promise.all(awards.map((a) => drawable(a.image_url, 360)))), [awards]);
+  const idle = state === "on" && calendar === null;
+  useEffect(() => {
+    if (!idle) return;
+    const t = setTimeout(() => { coversOf(); postersOf(); }, 1200);
+    return () => clearTimeout(t);
+  }, [idle, coversOf, postersOf]);
+
+  /** Shows a scene, spreading from where the visitor last pointed. */
+  const show = useCallback((s: Stage, next: Scene) => {
+    const [x, y] = from.current;
+    s.show(next, [(x - 0.6) * 150, (0.5 - y) * 100, 0]);
+    setScene(next);
+  }, []);
+
+  useEffect(() => {
+    if (!stage) return;
+    let gone = false;
+    const keep = (key: string, make: () => Scene) => {
+      const known = kept.current.get(key);
+      if (known) return known;
+      const made = make();
+      kept.current.set(key, made);
+      if (kept.current.size > 6) kept.current.delete(kept.current.keys().next().value!);
+      return made;
+    };
+    const fine = Math.min(stage.free.w, stage.free.h) * Math.min(window.devicePixelRatio || 1, 2);
+    if (field) { show(stage, field.scene); return; }
+    /* a project opened from the vault slides out of it first */
+    if (unit && store && stage.scene === store.scene && pulled.current.unit !== unit.id) {
+      const at = units.indexOf(unit);
+      stage.lead = store.front(at);
+      stage.picked = -9;
+      pulled.current = { unit: unit.id, out: store.rack.pull(at) };
+    }
+    const out = pulled.current.unit === unit?.id ? pulled.current.out : null;
+    if (inside && unit) {
+      if (waiting) return;
+      let o = cores.current.get(unit.id);
+      if (!o) {
+        const real = repoFiles?.files.length ? repoFiles : null, parts = partsOf(unit.tech);
+        const list: SourceFile[] = real?.files ?? parts.flatMap((p) => p.parts.map((part): SourceFile => [part, 2400]));
+        let n = 0;
+        const layers = real ? layersOf(list) : parts.map((p) => ({ name: p.name, files: p.parts.map(() => n++) }));
+        o = { unit: unit.id, files: list, layers, repo: real, core: core(`work ${unit.id}`, list, layers, (unit.repo && histories[unit.repo]?.commits) || [], stage.width < 760 ? 1.45 : 1) };
+        cores.current.set(unit.id, o);
+      }
+      const ready = o;
+      Promise.resolve(out).then(() => { if (!gone) { setOpened(ready); show(stage, ready.core.scene); } });
+      return () => { gone = true; };
+    }
+    setOpened(null);
+    if (route.place === "projects" && !unit && units.length > 0) {
+      pulled.current.unit = "";
+      Promise.all([coversOf(), fontOf(canvas.current!)]).then(([found, family]) => {
+        if (gone) return;
+        const key = `vault ${found.filter(Boolean).length} ${stage.width < 760}`;
+        let v = store;
+        if (v?.scene.key !== key) {
+          v = vault(key, units.map((u, i) => ({ title: u.title, ring: u.ring, cover: found[i], commits: (u.repo && histories[u.repo]?.commits) || [] })), name, family, stage.capacity, Math.round(Math.max(54, Math.min(96, fine * 0.093))), stage.width < 760);
+          if (!stage.still) v.rack.deal();
+          setStore(v);
+        }
+        v.rack.choose(chosen.current);
+        show(stage, v.scene);
+      });
+      return () => { gone = true; };
+    }
+    if (trying) {
+      /* while the page is still taking in the last change, someone is typing: the next one waits for a pause */
+      const pause = new Promise((go) => setTimeout(go, stage.look.p < 1 && stage.scene?.like ? 130 : 0));
+      Promise.all([fontOf(canvas.current!, "--font-sans"), fontOf(canvas.current!), out, pause]).then(([sans, display]) => {
+        if (gone) return;
+        const made = fitted(stage.capacity, (q) => bench(`bench ${++version.current}`, draft, { sans, display }, reader, q));
+        setPage(made);
+        show(stage, made.scene);
+      });
+      return () => { gone = true; };
+    }
+    if (route.place === "experience" && records.length > 0) {
+      fontOf(canvas.current!).then((family) => {
+        if (gone) return;
+        const key = `lockers ${job} ${stage.width < 760}`;
+        let l = bank;
+        if (l?.scene.key !== key) {
+          l = lockers(key, records.map(({ job, points }) => ({ title: job.title, dates: job.date_range ?? "", doors: points.map(nameIn) })), job, family, stage.capacity, stage.width < 760);
+          setBank(l);
+        }
+        show(stage, l.scene);
+      });
+      return () => { gone = true; };
+    }
+    if (route.place === "achievements" && awards.length > 0) {
+      Promise.all([postersOf(), fontOf(canvas.current!)]).then(([found, family]) => {
+        if (gone) return;
+        const from = spot.street * LONG, key = `street ${spot.street} ${found.filter(Boolean).length} ${stage.width < 760}`;
+        let r = road;
+        if (r?.scene.key !== key) {
+          r = street(key, awards.slice(from, from + LONG).map((a, i) => ({ title: a.title, date: a.date, photo: found[from + i] })), family, stage.capacity, stage.width < 760);
+          r.walk.go(spotted.current.at);
+          setRoad(r);
+        }
+        show(stage, r.scene);
+      });
+      return () => { gone = true; };
+    }
+    if (!photo) { show(stage, keep("quiet", quiet)); return; }
+    const isFace = route.place === "about" || route.place === "contact";
+    Promise.all([photoFrom(photo), out]).then(([img]) => {
+      if (gone) return;
+      const across = isFace ? Math.round(Math.max(140, Math.min(260, fine / 3.5))) : stage.width < 760 ? 170 : 250;
+      if (route.place === "contact" && isTraced(img)) show(stage, keep(`hand ${photo}`, () => ({ ...hand(img, across), key: `hand ${photo}` })));
+      else show(stage, keep(`${isFace ? "face" : "sheet"} ${photo}`, () => (isFace ? { ...portrait(img, across), key: `face ${photo}` } : picture(`sheet ${photo}`, img, across))));
+    }).catch((error) => {
+      console.warn("This photo could not be read:", photo, error);
+      if (!gone) show(stage, keep("quiet", quiet));
+    });
+    return () => { gone = true; };
+  }, [stage, unit, inside, waiting, repoFiles, photo, route.place, histories, show, field, store, units, name, coversOf, records, bank, job, awards, postersOf, road, spot.street, trying, draft, reader]);
+
+  useEffect(() => {
+    if (stage) stage.onFrame = () => {
+      overlay.current?.place();
+      setState("on");
+      if (calendar === "opening" && stage.scene === field?.scene && stage.look.replay === 1) setCalendar(null);
+    };
+  }, [stage, calendar, field]);
+  const atVault = route.place === "projects" && !unit, atBank = route.place === "experience";
+  useEffect(() => { if (stage && (atVault || atBank)) stage.picked = touched === null ? -9 : atBank ? touched - first : touched; }, [stage, atVault, atBank, touched, first, scene]);
+  useEffect(() => { bank?.bank.open(door - first); }, [bank, door, first]);
+  useEffect(() => { bank?.bank.touch(atBank && touched !== null ? touched - first : null); }, [bank, atBank, touched, first]);
+  useEffect(() => { if (stage) stage.apart = apart; }, [stage, apart, opened]);
+  useEffect(() => { if (stage) stage.group = pointed && { kind: pointed.kind, ids: pointed.kind === 1 ? pointed.ids : undefined }; }, [stage, pointed, opened]);
+
+  /* ── the street ── */
+  const atStreet = route.place === "achievements", from_ = spot.street * LONG;
+  const setAt = useCallback((at: number) => setSpot((old) => (old.at === at ? old : { ...old, at })), []);
+  useEffect(() => { spotted.current = spot; }, [spot]);
+  /** Walks to the board of an award, in another street when it hangs there. -1 goes back to where the street begins. */
+  const walkTo = (award: number) => {
+    const next = award < 0 ? { ...spot, at: 0 } : { street: Math.floor(award / LONG), at: (award % LONG) + 1 };
+    setSpot(next);
+    if (next.street === spot.street) road?.walk.go(next.at);
+  };
+
+  /* the wheel pulls an opened project apart, walks down the street, and goes from place to place everywhere else */
+  const wheel = useRef({ sum: 0, at: 0, moved: 0 });
+  const onWheel = (e: React.WheelEvent) => {
+    if (e.ctrlKey || !stage) return;
+    const w = wheel.current, now = e.timeStamp;
+    if (inside) { setApart((a) => Math.max(0, Math.min(1, a + e.deltaY * 0.0016))); return; }
+    const by = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    if (atStreet && road && scene === road.scene) {
+      if (road.walk.scroll(clamp(by * 0.0024, -0.4, 0.4))) { w.moved = now; w.sum = 0; return; }
+      const next = (spot.street + Math.sign(by)) * LONG + (by < 0 ? LONG - 1 : 0);
+      if (now - w.moved > 900 && awards[next]) { w.moved = now; walkTo(next); return; }
+    }
+    if (now - w.at > 220) w.sum = 0;
+    w.at = now;
+    w.sum += by;
+    if (Math.abs(w.sum) < 50 || now - w.moved < 900 || unit) return;
+    const next = places[places.findIndex((p) => p.place === route.place) + Math.sign(w.sum)];
+    w.sum = 0;
+    w.moved = now;
+    if (next) go({ place: next.place, unit: null });
+  };
+
+  /* a door or a board chosen in the picture is read in the list */
+  useEffect(() => {
+    const behavior = stage?.still ? "auto" : "smooth", line = words.current?.querySelector("[data-open]");
+    if (line) line.scrollIntoView({ block: line.matches("article") ? "start" : "nearest", behavior });
+    else words.current?.scrollTo({ top: 0, behavior });
+  }, [door, spot, stage]);
+  /* what had the focus may be gone with the old text. Someone who comes back with the keyboard goes on at the project they left */
+  const before = useRef<string | null>(null), typed = useRef(false), label = unit?.title ?? PLACES.find((p) => p.place === route.place)!.label;
+  useEffect(() => {
+    const left = !route.unit && typed.current && before.current && hashOf({ place: "projects", unit: before.current }), el = words.current!, has = document.activeElement;
+    before.current = route.unit;
+    if (state === "off") return;
+    el.scrollTo(0, 0);
+    if (state === "html" || (has !== document.body && has !== el)) return;
+    const row = left && [...el.querySelectorAll<HTMLElement>(".sg-rows a")].find((a) => a.getAttribute("href") === left);
+    if (row) row.focus();
+    else el.focus({ preventScroll: true });
+  }, [route, state]);
+  useEffect(() => {
+    if (route.place === "about") return;
+    const old = document.title;
+    document.title = `${label} | ${name}`;
+    return () => { document.title = old; };
+  }, [route.place, label, name]);
+  useEffect(() => {
+    const press = () => { typed.current = false; };
+    const key = (e: KeyboardEvent) => {
+      typed.current = true;
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+      setFace((f) => (f.shown ? { shown: false, held: false } : f));
+      if (routeOf(location.hash, units).unit) go({ place: "projects", unit: null });
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", press);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", press); };
+  }, [go, units]);
+
+  const all = state === "html" || state === "off", drawn = state === "on" && !!stage && scene !== null;
+  const faceOn = face.shown || face.held;
+  const setView = (v: View) => unit && setViews((old) => ({ ...old, [unit.id]: v }));
+  const tool = <BenchPanel draft={draft} fields={fields} onDraft={setDraft} onCaret={setCaret} onPoint={setPointed} />;
+  const panel: Record<Place, ReactNode> = {
+    about: <About config={config} contacts={contacts} name={name} histories={histories} photo={face.shown} onPhoto={config?.avatar_url && !all ? () => { setCalendar(null); setFace((f) => ({ ...f, shown: !f.shown })); } : undefined} projects={units.length > 0} calendar={calendar === "open"} onCalendar={all ? undefined : () => { setFace({ shown: false, held: false }); setCalendar((c) => (c === "open" ? null : "open")); }} onGo={all ? undefined : go} />,
+    projects: unit && !all ? (
+      <Work
+        unit={unit} owner={name} history={unit.repo ? histories[unit.repo] : undefined} waiting={unit.repo !== null && opened?.unit !== unit.id} view={view} apart={apart > 0.5} tool={unit.repo === BENCH ? tool : undefined}
+        inside={opened?.unit === unit.id && opened.repo ? {
+          layers: opened.layers, shown: opened.files.length, total: opened.repo.total, asOf: opened.repo.asOf,
+          languages: languagesOf(opened.files).map((l) => ({ ...l, colour: `rgb(${tintOf(l.name).map((v) => Math.round(v * 255)).join(" ")})` }))
+        } : null}
+        onView={setView} onGo={go} onApart={() => setApart((a) => (a > 0.5 ? 0 : 1))} onPoint={setPointed} onOpen={(at) => setInspecting({ title: unit.title, shots, at })}
+      />
+    ) : <><Projects units={units} histories={histories} onGo={all ? undefined : go} at={touched} onPreview={(at) => { setTouched(at); chosen.current = at; store?.rack.choose(at); }} />{all && units.map((u) => <Plain key={u.id} unit={u} tool={u.repo === BENCH && state === "off" ? tool : undefined} />)}</>,
+    experience: <Experience records={records} open={door} at={touched} onOpen={all ? undefined : setDoor} onPoint={setTouched} />,
+    achievements: <Achievements awards={awards} at={spot.at ? from_ + spot.at - 1 : -1} onAt={all ? undefined : walkTo} />,
+    contact: <Contact contacts={contacts} onSent={() => stage?.thank()} />
+  };
+  /** What a mouse can do here, and what a finger can. */
+  const hint = trying ? ["Click a word to change it, drag to turn the page", "Tap a word to change it, drag to turn the page"]
+    : inside ? ["Drag to turn, scroll to pull apart, click a light to open it on GitHub", "Drag to turn, spread to pull apart, tap a light"]
+    : atVault && units.length > 0 ? ["Drag a ring to turn it, click a project to open it", "Drag a ring to turn it, tap a project to open it"]
+    : calendar === "opening" ? ["Any key skips this", "Tap to skip this"]
+    : atBank && records.some((r) => r.points.length) ? ["Click a door to open it, drag to look around", "Tap a door to open it, drag to look around"]
+    : atStreet && awards.length ? ["Scroll to walk down the street, click a screen to stop at it", "Swipe up to walk, tap a screen to stop at it"]
+    : field ? ["Drag to turn, click a light to open it on GitHub", "Drag to turn, tap a light to read it"]
+    : route.place === "about" && photo ? faceOn ? null : ["Move the light with your pointer, hold to see the photo", "Hold to see the photo"]
+    : unit && shot ? ["Point to see the photo, click to open it", "Slide over it to see the photo, tap to open it"] : null;
+
+  return (
+    <div ref={root} className="sg" data-state={state} data-place={route.place} data-unit={unit ? "" : undefined} data-inside={inside || undefined} onWheel={(e) => { const at = e.target as Element, text = at.closest(".sg-words"); if (!at.closest("dialog") && !(text && text.scrollHeight > text.clientHeight + 2)) onWheel(e); }}>
+      {/* an element only where scripts are off, which signal.css looks for */}
+      <noscript><i /></noscript>
+      <a href="#words" className="sg-skip" onClick={(e) => { e.preventDefault(); words.current?.focus(); }}>Skip to the content</a>
+      <canvas ref={canvas} aria-hidden className="sg-canvas" />
+
+      {drawn && opened && inside && scene === opened.core.scene && (
+        <CoreOverlay
+          key={opened.unit} ref={overlay} stage={stage} core={opened.core} files={opened.files} repo={opened.repo?.repo ?? null} label="The files and commits of this project."
+          layers={opened.layers.map((l) => ({ name: l.name, count: opened.repo ? l.files.length : null }))} onApart={(by) => setApart((a) => Math.max(0, Math.min(1, a + by)))}
+        />
+      )}
+      {drawn && trying && page && scene.like === page.scene.like && <BenchOverlay ref={overlay} stage={stage} bench={page} caret={caret} onPick={(part, index) => edit(fields.current, draft, part, index)} />}
+      {drawn && field && scene === field.scene && <FieldOverlay ref={overlay} stage={stage} field={field} open={calendar === "open"} />}
+      {drawn && atVault && store && scene === store.scene && <VaultOverlay ref={overlay} stage={stage} vault={store} names={names} onTouch={setTouched} onOpen={(at) => go({ place: "projects", unit: units[at].id })} />}
+      {drawn && atBank && bank && scene === bank.scene && <LockersOverlay ref={overlay} stage={stage} lockers={bank} over={touched} onTouch={(at) => setTouched(at === null ? null : at + first)} onOpen={(at) => setDoor(at + first)} />}
+      {drawn && atStreet && road && scene === road.scene && (
+        <StreetOverlay
+          key={scene.key} ref={overlay} stage={stage} street={road} photos={awards.slice(from_, from_ + LONG).map((a, i) => (road.boards[i]?.photo ? a.image_url || null : null))} onAt={setAt}
+          onPick={(board) => { const a = awards[from_ + board]; if (road.walk.stop === board && road.boards[board].photo && a.image_url) setInspecting({ title: a.title, shots: [{ url: a.image_url, label: a.date, group: "Screens" }], at: 0 }); else walkTo(from_ + board); }}
+        />
+      )}
+      {drawn && scene.key.startsWith("hand ") && <TurnOverlay stage={stage} label={`${name} holding up an open hand.`} />}
+      {drawn && !field && photo && scene.plane && scene.key.endsWith(photo) && (
+        <PhotoOverlay
+          key={photo} ref={overlay} stage={stage} src={photo} alt={route.place === "about" || route.place === "contact" ? name : unit ? `${unit.title}, ${shot?.label}` : ""}
+          whole={route.place === "about" && faceOn} portrait={route.place === "about" || route.place === "contact"}
+          onHold={route.place === "about" ? (held) => setFace((f) => (f.held === held ? f : { ...f, held })) : undefined}
+          onOpen={unit && shot ? () => setInspecting({ title: unit.title, shots, at: view.shot }) : undefined}
+        />
+      )}
+
+      <Bar ref={bar} name={name} places={places} at={all ? undefined : route.place} onGo={all ? undefined : go} />
+
+      <main ref={words} id="words" className="sg-words" tabIndex={-1} aria-label={all ? undefined : label} data-lenis-prevent>
+        {places.filter((p) => all || p.place === route.place).map((p) => (
+          <div key={p.place + (all ? "" : route.unit ?? "")} id={all ? p.anchor : undefined} className="sg-place">{panel[p.place]}</div>
+        ))}
+      </main>
+      {hint && !all && <p className="sg-hint" aria-hidden><span>{hint[0]}</span><span>{hint[1]}</span></p>}
+      {inspecting && <Inspector {...inspecting} onStep={(at) => setInspecting((i) => i && { ...i, at })} onClose={() => setInspecting(null)} />}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -53,7 +54,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [reducedMotion]);
 
   if (reducedMotion) {
-    return <>{children}</>;
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
   }
 
   return (
@@ -68,7 +69,7 @@ export function Providers({ children }: { children: ReactNode }) {
       }}
     >
       <LenisScrollTriggerSync />
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ReactLenis>
   );
 }

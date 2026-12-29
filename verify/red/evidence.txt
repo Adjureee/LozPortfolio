@@ -1,0 +1,53 @@
+# made by 100x verify mutate
+# command: node --test verify/evidence.test.mjs
+# defect: src/lib/evidence-rules.ts:35 word: "Mar" becomes "May"
+# exit: 1
+# digest: d97a78ecb435c163
+FAIL  evidence. a planted defect made the check fail at src/lib/evidence-rules.ts:35: word: "Mar" becomes "May" (exit 1)
+(node:21368) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/lib/evidence-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only a link to one GitHub repository names a repository (2.7631ms)
+✔ a commit is mine only when GitHub ties it to my account (1.6142ms)
+✔ open source is original work that others starred, most starred first, four at most (19.0155ms)
+✔ the saved copy can stand in for GitHub: every repository it names has its history and its files (1.9239ms)
+✔ a folder that holds most of the project is opened, and every layer carries the name of its real folder (1.9045ms)
+✔ a share is stated only when every commit was read and there are enough of them (0.55ms)
+✔ uploads, libraries, builds, pictures and secrets are never shown (1.5625ms)
+✔ every file is in exactly one layer and one language, whatever the project looks like (1.991ms)
+✔ every commit is on the dial once, on its own day or step (0.569ms)
+✔ words around the numbers (1.77ms)
+✖ the calendar puts every commit on its own date, once, and leaves nobody out (7.5833ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.0983
+
+✖ failing tests:
+
+test at verify\evidence.test.mjs:93:1
+✖ the calendar puts every commit on its own date, once, and leaves nobody out (7.5833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  13 !== 14
+  
+      at TestContext.<anonymous> (file://<project>/verify/evidence.test.mjs:114:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 13,
+    expected: 14,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,63 @@
+$ node --test verify/pace.test.mjs
+mutate pace
+files src/components/signal/engine/pace.ts
+planted 30 of 50 possible edits (sampled, seed 1, at most 30).
+killed    16. The check failed on a planted defect.
+survived  14. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     16 of 30 caught of the defects that ran, 53.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/components/signal/engine/pace.ts:2  number: 0.84 becomes 1.8399999999999999
+  src/components/signal/engine/pace.ts:2  number: 0.58 becomes 1.58
+  src/components/signal/engine/pace.ts:11  number: 0 becomes 1
+  src/components/signal/engine/pace.ts:12  number: 0 becomes 1
+  src/components/signal/engine/pace.ts:16  compare: > becomes >=
+  src/components/signal/engine/pace.ts:16  number: 0.25 becomes 1.25
+  src/components/signal/engine/pace.ts:17  compare: > becomes >=
+  src/components/signal/engine/pace.ts:18  number: 0 becomes 1
+  src/components/signal/engine/pace.ts:20  compare: > becomes >=
+  src/components/signal/engine/pace.ts:21  operand: delete && this.size > 0
+  src/components/signal/engine/pace.ts:21  compare: > becomes >=
+  src/components/signal/engine/pace.ts:21  compare: > becomes >=
+  src/components/signal/engine/pace.ts:21  compare: < becomes <=
+  src/components/signal/engine/pace.ts:23  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/components/signal/engine/pace.ts:2  number: 0.84 becomes 1.8399999999999999
+  survived  src/components/signal/engine/pace.ts:2  number: 0.58 becomes 1.58
+  killed    src/components/signal/engine/pace.ts:9  number: 0 becomes 1. exit 1
+  survived  src/components/signal/engine/pace.ts:11  number: 0 becomes 1
+  survived  src/components/signal/engine/pace.ts:12  number: 0 becomes 1
+  killed    src/components/signal/engine/pace.ts:16  condition: real > 0.25 becomes false. exit 1
+  survived  src/components/signal/engine/pace.ts:16  compare: > becomes >=
+  survived  src/components/signal/engine/pace.ts:16  number: 0.25 becomes 1.25
+  survived  src/components/signal/engine/pace.ts:17  compare: > becomes >=
+  survived  src/components/signal/engine/pace.ts:18  number: 0 becomes 1
+  killed    src/components/signal/engine/pace.ts:20  condition: this.late > 2 && this.size < SIZES.length - 1 becomes true. exit 1
+  killed    src/components/signal/engine/pace.ts:20  condition: this.late > 2 && this.size < SIZES.length - 1 becomes false. exit 1
+  killed    src/components/signal/engine/pace.ts:20  operand: delete this.late > 2 &&. exit 1
+  survived  src/components/signal/engine/pace.ts:20  compare: > becomes >=
+  killed    src/components/signal/engine/pace.ts:20  compare: < becomes <=. exit 1
+  killed    src/components/signal/engine/pace.ts:20  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/pace.ts:20  number: 1 becomes 0. exit 1
+  killed    src/components/signal/engine/pace.ts:21  operand: delete this.good > 5 &&. exit 1
+  survived  src/components/signal/engine/pace.ts:21  operand: delete && this.size > 0
+  killed    src/components/signal/engine/pace.ts:21  operand: delete && this.failed[this.size - 1] < 2. exit 1
+  survived  src/components/signal/engine/pace.ts:21  compare: > becomes >=
+  killed    src/components/signal/engine/pace.ts:21  number: 5 becomes 6. exit 1
+  survived  src/components/signal/engine/pace.ts:21  compare: > becomes >=
+  killed    src/components/signal/engine/pace.ts:21  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/pace.ts:21  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/pace.ts:21  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/pace.ts:21  compare: < becomes <=
+  killed    src/components/signal/engine/pace.ts:22  boolean: false becomes true. exit 1
+  survived  src/components/signal/engine/pace.ts:23  number: 0 becomes 1
+  killed    src/components/signal/engine/pace.ts:24  boolean: true becomes false. exit 1

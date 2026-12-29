@@ -45,9 +45,9 @@ function Footer({ displayName }: { displayName?: string | null }) {
     <footer className="mt-20 md:mt-28 border-t border-line bg-paper">
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 py-12 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1.5">
-          <p className="font-display text-2xl tracking-tight text-ink">{name}</p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-            Full-Stack & Interactive Web Engineering
+          <p className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">{name}</p>
+          <p className="text-sm text-muted">
+            Full-stack & interactive web engineering
           </p>
         </div>
 
@@ -56,18 +56,18 @@ function Footer({ displayName }: { displayName?: string | null }) {
             <MapPin size={14} className="text-accent" />
             Philippines
           </span>
-          <span className="font-mono text-xs tabular-nums" suppressHydrationWarning>
+          <span className="text-sm tabular-nums" suppressHydrationWarning>
             {time || "--:-- PHT"}
           </span>
           <button
             type="button"
             onClick={scrollToTop}
             data-cursor="OPEN"
-            className="group inline-flex items-center gap-2 border border-line px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent hover:text-accent"
+            className="group inline-flex items-center gap-2 border border-line px-4 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
           >
-            Top
+            Back to top
             <ArrowUp
-              size={13}
+              size={14}
               className="transition-transform duration-200 group-hover:-translate-y-0.5"
             />
           </button>
@@ -75,7 +75,7 @@ function Footer({ displayName }: { displayName?: string | null }) {
       </div>
 
       <div className="border-t border-line/60">
-        <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted">
           <p>© {new Date().getFullYear()} {name}</p>
           <p>Available for selected work</p>
         </div>
@@ -95,9 +95,6 @@ export function ContactSection({
     <section id="contact" className="w-full bg-paper pt-20 md:pt-28">
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <div className="mb-14 md:mb-20 border-b border-line pb-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-4">
-            05 / Contact
-          </p>
           <h2 className="font-display font-semibold text-[clamp(2.6rem,6.5vw,5.75rem)] leading-[0.95] tracking-[-0.035em] text-ink">
             <MaskedReveal text={"Let's build\nsomething remarkable."} highlightWord="remarkable." />
           </h2>

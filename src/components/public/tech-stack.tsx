@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { Pause, Play } from "lucide-react";
+
 const rowOne = [
   { name: "React", group: "UI" },
   { name: "Next.js", group: "Framework" },
@@ -38,7 +41,11 @@ function TickerRow({
         }`}
       >
         {repeated.map((item, idx) => (
-          <div key={`${item.name}-${idx}`} className="flex items-baseline gap-3 shrink-0">
+          <div
+            key={`${item.name}-${idx}`}
+            aria-hidden={idx >= items.length || undefined}
+            className="flex items-baseline gap-3 shrink-0"
+          >
             <span
               className={`font-display font-semibold text-3xl sm:text-4xl md:text-5xl tracking-[-0.03em] transition-colors duration-200 hover:text-accent ${
                 idx % 2 === 1 ? "text-ink/70" : "text-ink"
@@ -60,26 +67,35 @@ function TickerRow({
 }
 
 export function TechStackSection() {
+  const [paused, setPaused] = useState(false);
+
   return (
     <section
       id="craft"
-      className="marquee-track relative w-full overflow-x-clip border-b border-line bg-paper pt-20 pb-0 md:pt-24"
+      className={`marquee-track relative w-full overflow-x-clip border-b border-line bg-paper pt-20 pb-0 md:pt-24 ${
+        paused ? "marquee-paused" : ""
+      }`}
     >
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
-            Capabilities & Stack
+        <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
+          Capabilities
+        </h2>
+        <div className="flex items-end gap-5">
+          <p className="text-sm text-muted max-w-[42ch]">
+            Technologies I use across web apps, APIs, and interactive prototypes.
           </p>
-          <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
-            Capabilities
-          </h2>
+          <button
+            type="button"
+            onClick={() => setPaused((prev) => !prev)}
+            aria-label={paused ? "Play scrolling list" : "Pause scrolling list"}
+            className="shrink-0 border border-line p-2.5 text-muted transition-colors hover:border-accent hover:text-ink motion-reduce:hidden"
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
         </div>
-        <p className="text-sm text-muted max-w-[42ch]">
-          Hover any row to pause. Selected technologies used across production web apps, APIs, and interactive prototypes.
-        </p>
       </div>
 
-      <div className="border-t border-line">
+      <div className="border-t border-line [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]">
         <TickerRow items={rowOne} direction="left" />
         <TickerRow items={rowTwo} direction="right" />
       </div>

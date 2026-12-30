@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: node --test verify/contact.test.mjs
+# defect: src/app/actions/contact.ts:9 number: 10 becomes 11
+# exit: 1
+# digest: bb68f8d1e17f1e11
+FAIL  contact-limit. a planted defect made the check fail at src/app/actions/contact.ts:9: number: 10 becomes 11 (exit 1)
+✔ a normal message is saved as it was written (45.1382ms)
+✔ the 4th quick message from one sender is refused, other senders still get through (2.8675ms)
+✖ a sender can write again once 10 minutes have passed (1.7244ms)
+✖ changing the address for every message stops at 10 in 10 minutes (1.3529ms)
+✔ when recent messages cannot be counted, nothing is saved (1.579ms)
+✔ the length limit is the form's 500, and a line break counts once as it does there (1.0803ms)
+✔ a message with an empty field, a name or address that is too long, or no real address is refused (1.0606ms)
+✔ a message that the table refuses is not reported as sent (0.4452ms)
+✔ a filled trap field is ignored without an error and without a row (0.4171ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 288.7937
+
+✖ failing tests:
+
+test at verify\contact.test.mjs:92:1
+✖ a sender can write again once 10 minutes have passed (1.7244ms)
+  Error: Too many messages. Please try again in a few minutes.
+      at submitContactForm (file://<project>/src/app/actions/contact.ts:50:11)
+      at async TestContext.<anonymous> (file://<project>/verify/contact.test.mjs:97:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at verify\contact.test.mjs:101:1
+✖ changing the address for every message stops at 10 in 10 minutes (1.3529ms)
+  Error: Too many messages. Please try again in a few minutes.
+      at submitContactForm (file://<project>/src/app/actions/contact.ts:50:11)
+      at async TestContext.<anonymous> (file://<project>/verify/contact.test.mjs:107:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

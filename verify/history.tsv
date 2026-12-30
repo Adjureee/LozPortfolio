@@ -291,3 +291,9 @@ ts	id	event	commit	hash	note	result
 2026-12-30T07:51:12Z	letters	mutate	663d59f	a416b023405f824f	killed 31 (3 by a timeout), survived 9, invalid 0. 40 planted of 185 possible, seed 1. Report in verify/mutation/letters.txt	killed 31 of 40
 2026-12-30T07:51:27Z	letters	sync	663d59f	a416b023405f824f	send() only takes letters that stand in the form; the 9 defects that were not noticed are a pace, a private start value or a border where both sides give the same	holds
 2026-12-30T07:51:28Z	letters	run	663d59f	a416b023405f824f	exit 0, 2.4 s	holds
+2026-12-30T10:59:19Z	contact-limit	add	7ff8347	4b7e4f8be4b9b750	A message is saved only when its fields are filled and short enough, its sender has sent fewer than 3 and everyone together fewer than 10 in the last 10 minutes, and that could be counted; a refused one leaves nothing behind.	unchecked
+2026-12-30T10:59:20Z	contact-limit	run	7ff8347	4b7e4f8be4b9b750	exit 0, 0.4 s	holds
+2026-12-30T10:59:28Z	contact-limit	mutate	7ff8347	4b7e4f8be4b9b750	killed 13, survived 17, invalid 0. 30 planted of 165 possible, seed 1. Report in verify/mutation/contact-limit.txt	killed 13 of 30
+2026-12-30T10:59:45Z	contact-limit	mutate	7ff8347	4b7e4f8be4b9b750	killed 31, survived 9, invalid 0. 40 planted of 100 possible, seed 1. Report in verify/mutation/contact-limit.txt	killed 31 of 40
+2026-12-30T10:59:58Z	contact-limit	run	7ff8347	4b7e4f8be4b9b750	exit 0, 0.4 s	holds
+2026-12-30T11:00:09Z	contact-limit	mutate	7ff8347	4b7e4f8be4b9b750	killed 40, survived 0, invalid 0. 40 planted of 100 possible, seed 1. Report in verify/mutation/contact-limit.txt	killed 40 of 40

@@ -1,0 +1,59 @@
+# command: node --test verify/model.test.mjs
+# defect: src/components/signal/model.ts, planted by hand: names in the contributor slots are ignored, as on the site before
+# exit: 1
+FAIL  team-names. a planted defect made the check fail in src/components/signal/model.ts: names in the slots are ignored (exit 1)
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ projects run from first year to fourth, oldest first inside a year, a year the site does not know last (66.0037ms)
+✔ every photo of a project is shown once, screens before people, with the names the CMS gives (28.0524ms)
+✔ the team opens on the owner, by their whole name, and on the first photo when the owner is not there (0.7858ms)
+✔ everybody named in the CMS can be seen: under their photo, or in the words about the team (15.7653ms)
+✔ a place is in the menu only when it has something to show (1.0524ms)
+✖ the vault holds every CMS project as the CMS gives it, then each starred repository that no project already links to (5.9279ms)
+✔ every place and every project has an address that leads back to it (1.2965ms)
+✔ a link is called what it is, and technologies are named and layered once (1.5781ms)
+✔ every technology belongs to a project that is shown, or to this site, once and most used first (79.9846ms)
+✔ records run from what is still going on to the oldest, undated ones last, none lost (16.3783ms)
+✔ a sentence the CMS stores over several lines is put back together (0.6017ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 500.0105
+
+✖ failing tests:
+
+test at verify\model.test.mjs:82:1
+✖ the vault holds every CMS project as the CMS gives it, then each starred repository that no project already links to (5.9279ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Project 3',
+      'First Year',
+      'Words',
+      '',
+  +   undefined,
+  -   null,
+      '/project/p3'
+    ]
+  
+      at verify/model.test.mjs:88:14
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (verify/model.test.mjs:86:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Project 3', 'First Year', 'Words', '', undefined, '/project/p3' ],
+    expected: [ 'Project 3', 'First Year', 'Words', '', null, '/project/p3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

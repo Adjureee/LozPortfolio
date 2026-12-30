@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
 registerHooks({ resolve: (id, context, next) => next(id.startsWith("@/") ? new URL(`../src/${id.slice(2)}.ts`, import.meta.url).href : id, context) });
-const { byYear, calm, hashOf, HOME, joinPoints, linkLabel, mediaOf, monthOf, newestFirst, OPEN_SOURCE, ownPhoto, partsOf, PLACES, placesOf, routeOf, stackOf, techOf, unitsOf } = await import("../src/components/signal/model.ts");
+const { byYear, calm, hashOf, HOME, joinPoints, linkLabel, mediaOf, monthOf, newestFirst, OPEN_SOURCE, ownPhoto, partsOf, PLACES, placesOf, routeOf, stackOf, teamOf, techOf, unitsOf } = await import("../src/components/signal/model.ts");
 
 let seed = 7;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -56,6 +56,20 @@ test("the team opens on the owner, by their whole name, and on the first photo w
   for (const [names, owner] of [[["Ana", "Ben"], "John Lyold Lozada"], [["Ana", "Ben"], " "], [[], "John"]]) assert.equal(ownPhoto(people(...names), owner), 0);
 });
 
+test("everybody named in the CMS can be seen: under their photo, or in the words about the team", () => {
+  const team = (team_photo_names, ...people) => teamOf({ ...project(0), team_photo_names, contributors_data: people.map(([name, image_url = ""]) => ({ name, image_url })) });
+  assert.equal(team(null, ["Ana Cruz"], [" Ben Reyes "], ["Carla Diaz"]), "Ana Cruz, Ben Reyes, Carla Diaz");
+  assert.equal(team(null, ["Ana Cruz", "a.jpg"], ["Ben Reyes"]), "Ben Reyes", "a photo already has the name under it");
+  assert.equal(team("Ana Cruz, Ben Reyes", ["ben  reyes"], ["Carla Diaz"]), "Ana Cruz, Ben Reyes, Carla Diaz", "nobody twice");
+  assert.equal(team("Anabel Cruz", ["Ana"]), "Anabel Cruz, Ana", "a part of a name is not the name");
+  assert.equal(team("Ana, Ben"), "Ana, Ben");
+  for (const nobody of [team(null), team(""), team(null, [""], ["  "], [null]), teamOf({ ...project(0), team_photo_names: null, contributors_data: null })]) assert.equal(nobody, null);
+  for (let n = 0; n < 1000; n++) {
+    const p = project(n), words = teamOf(p) ?? "", photos = mediaOf(p);
+    for (const c of p.contributors_data ?? []) if (c.name) assert.ok(c.image_url ? photos.some((m) => m.url === c.image_url) : words.includes(c.name), c.name);
+  }
+});
+
 test("a place is in the menu only when it has something to show", () => {
   const empty = { projects: [], experiences: [], achievements: [] }, seen = (data, repos = []) => placesOf({ ...empty, ...data }, repos).map((p) => p.label).join();
   assert.equal(seen({}), "About,Contact");
@@ -71,7 +85,7 @@ test("the vault holds every CMS project as the CMS gives it, then each starred r
     assert.deepEqual(own.map((u) => u.id), byYear(projects).map((p) => p.id), "all projects, in order, first");
     own.forEach((u) => {
       const p = projects.find((x) => x.id === u.id);
-      assert.deepEqual([u.title, u.ring, u.text, u.url, u.team, u.caseStudy], [p.title, p.academic_year, p.description, p.project_url, p.team_photo_names, `/project/${p.id}`]);
+      assert.deepEqual([u.title, u.ring, u.text, u.url, u.team, u.caseStudy], [p.title, p.academic_year, p.description, p.project_url, teamOf(p), `/project/${p.id}`]);
       assert.deepEqual(u.tech, [...new Set(p.tech_stack.filter((t) => t.trim()).map((t) => techOf(t).name))], "each technology once, none added");
     });
     const taken = new Set(own.map((u) => u.repo).filter(Boolean));

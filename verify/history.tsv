@@ -315,3 +315,9 @@ ts	id	event	commit	hash	note	result
 2026-12-30T13:01:03Z	waived-src-components-dashboard-action-form-tsx	waive	204f6e9		Glue to cookies, React and the screen; used in Chrome against a stand-in database: no answer, signed out, refused write, pressing again, renewed sign-in, inbox buttons	waived
 2026-12-30T13:01:03Z	waived-src-components-dashboard-inbox-tsx	waive	204f6e9		Glue to cookies, React and the screen; used in Chrome against a stand-in database: no answer, signed out, refused write, pressing again, renewed sign-in, inbox buttons	waived
 2026-12-30T13:01:34Z	sign-in	run	204f6e9	a1fc26cb43b7df26	exit 0, 7.7 s	holds
+2026-12-30T14:14:16Z	team-names	add	44b4b57	d9593430b330b330	Everybody a project names in the CMS can be seen by a visitor: under their photo, or in the words about the team, nobody twice	unchecked
+2026-12-30T14:14:30Z	team-names	run	44b4b57	d9593430b330b330	exit 0, 0.9 s	holds
+2026-12-30T14:14:32Z	cms-order	run	44b4b57	d9593430b330b330	exit 0, 0.8 s	holds
+2026-12-30T14:14:33Z	stack	run	44b4b57	d9593430b330b330	exit 0, 0.7 s	holds
+2026-12-30T14:14:35Z	cms-order	sync	44b4b57	d9593430b330b330	Only teamOf was added: the words about the team now also hold the people named without a photo. Order, photos, addresses and technologies are untouched, and the test ran again.	holds
+2026-12-30T14:14:35Z	stack	sync	44b4b57	d9593430b330b330	Only teamOf was added: the words about the team now also hold the people named without a photo. Order, photos, addresses and technologies are untouched, and the test ran again.	holds

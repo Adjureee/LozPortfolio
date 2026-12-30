@@ -1,0 +1,27 @@
+# command: node --test verify/sign-in.test.mjs
+# defect: src/lib/data.ts, planted by hand in a copy: no answer counts as signed out
+# exit: 1
+FAIL  sign-in. a planted defect made the check fail in src/lib/data.ts: no answer counts as signed out (exit 1)
+✔ the admin gets in, somebody else and nobody do not
+✔ the answer 401 bad_jwt means signed out
+✔ the answer 403 session_not_found means signed out
+✔ the answer 403 bad_jwt means signed out
+✔ the answer 404 user_not_found means signed out
+✖ the sign-in service is out of reach: not known, and never let in
+✖ the sign-in service is 429: not known, and never let in
+✖ the sign-in service is 500: not known, and never let in
+✖ the sign-in service is 502: not known, and never let in
+✖ the sign-in service is 503: not known, and never let in
+✖ the sign-in service is 504: not known, and never let in
+✔ the table of admins is out of reach: not known, and never let in
+✔ the table of admins is 500: not known, and never let in
+ℹ tests 13
+ℹ pass 7
+ℹ fail 6
+✖ failing tests:
+✖ the sign-in service is out of reach: not known, and never let in
+✖ the sign-in service is 429: not known, and never let in
+✖ the sign-in service is 500: not known, and never let in
+✖ the sign-in service is 502: not known, and never let in
+✖ the sign-in service is 503: not known, and never let in
+✖ the sign-in service is 504: not known, and never let in

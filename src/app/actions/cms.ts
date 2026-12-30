@@ -1,19 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { randomUUID } from "crypto";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { isCurrentUserAdmin } from "@/lib/data";
+import { asAdmin } from "@/lib/as-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AcademicYear } from "@/lib/types";
 import { splitList } from "@/lib/utils";
-
-async function assertAdmin() {
-  if (!(await isCurrentUserAdmin())) {
-    redirect("/admin-login");
-  }
-}
 
 function cleanString(value: FormDataEntryValue | null) {
   if (!value || typeof value !== "string") return null;
@@ -21,8 +14,7 @@ function cleanString(value: FormDataEntryValue | null) {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-export async function saveSiteConfig(formData: FormData) {
-  await assertAdmin();
+export const saveSiteConfig = asAdmin(async (formData) => {
   const supabase = createAdminClient();
   const id = String(formData.get("id") || randomUUID());
 
@@ -38,7 +30,7 @@ export async function saveSiteConfig(formData: FormData) {
     hoverAvatarUrl = await uploadToCloudinary(hoverAvatarFile);
   }
 
-  await supabase.from("site_config").upsert({
+  const { error } = await supabase.from("site_config").upsert({
     id,
     display_name: cleanString(formData.get("display_name")),
     title: cleanString(formData.get("title")),
@@ -47,13 +39,13 @@ export async function saveSiteConfig(formData: FormData) {
     hover_avatar_url: hoverAvatarUrl,
     about_me: cleanString(formData.get("about_me"))
   });
+  if (error) throw new Error(error.message);
 
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});
 
-export async function saveProject(formData: FormData) {
-  await assertAdmin();
+export const saveProject = asAdmin(async (formData) => {
   const supabase = createAdminClient();
   const id = String(formData.get("id") || randomUUID());
   
@@ -79,9 +71,9 @@ export async function saveProject(formData: FormData) {
     }
   }
 
-  // If "clear_gallery" is checked, wipe the gallery
+  // "clear_gallery" removes the old photos, the ones chosen in this save stay
   if (formData.get("clear_gallery") === "true") {
-    galleryUrls = [];
+    galleryUrls = newGalleryUrls;
   } else {
     galleryUrls = [...galleryUrls, ...newGalleryUrls];
   }
@@ -104,7 +96,7 @@ export async function saveProject(formData: FormData) {
   }
 
   if (formData.get("clear_team_photos") === "true") {
-    teamPhotoUrls = [];
+    teamPhotoUrls = newTeamPhotoUrls;
   } else {
     teamPhotoUrls = [...teamPhotoUrls, ...newTeamPhotoUrls];
   }
@@ -140,7 +132,7 @@ export async function saveProject(formData: FormData) {
     }
   }
 
-  await supabase.from("projects").upsert({
+  const { error } = await supabase.from("projects").upsert({
     id,
     title: cleanString(formData.get("title")) ?? "Untitled",
     description: cleanString(formData.get("description")),
@@ -154,23 +146,23 @@ export async function saveProject(formData: FormData) {
     team_photo_names: cleanString(formData.get("team_photo_names")),
     contributors_data: contributorsData.length > 0 ? contributorsData : null
   });
+  if (error) throw new Error(error.message);
 
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/project/[id]", "page");
-}
+});
 
-export async function deleteProject(formData: FormData) {
-  await assertAdmin();
+export const deleteProject = asAdmin(async (formData) => {
   const supabase = createAdminClient();
-  await supabase.from("projects").delete().eq("id", String(formData.get("id")));
+  const { error } = await supabase.from("projects").delete().eq("id", String(formData.get("id")));
+  if (error) throw new Error(error.message);
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/project/[id]", "page");
-}
+});
 
-export async function saveAchievement(formData: FormData) {
-  await assertAdmin();
+export const saveAchievement = asAdmin(async (formData) => {
   const supabase = createAdminClient();
   const id = formData.get("id") as string | null;
   const title = formData.get("title") as string;
@@ -195,20 +187,18 @@ export async function saveAchievement(formData: FormData) {
   }
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});
 
-export async function deleteAchievement(formData: FormData) {
-  await assertAdmin();
+export const deleteAchievement = asAdmin(async (formData) => {
   const supabase = createAdminClient();
   const id = formData.get("id") as string;
   const { error } = await supabase.from("achievements").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});
 
-export async function saveExperience(formData: FormData) {
-  await assertAdmin();
+export const saveExperience = asAdmin(async (formData) => {
   const supabase = createAdminClient();
 
   const isCurrent = formData.get("is_current") === "true";
@@ -224,7 +214,7 @@ export async function saveExperience(formData: FormData) {
     dateRange += `${endMonth} ${endYear}`;
   }
 
-  await supabase.from("experiences").upsert({
+  const { error } = await supabase.from("experiences").upsert({
     id: String(formData.get("id") || randomUUID()),
     title: cleanString(formData.get("title")) ?? "Untitled",
     company: cleanString(formData.get("company")),
@@ -233,31 +223,32 @@ export async function saveExperience(formData: FormData) {
     is_current: isCurrent,
     bullet_points: splitList(formData.get("bullet_points"))
   });
+  if (error) throw new Error(error.message);
 
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});
 
-export async function deleteExperience(formData: FormData) {
-  await assertAdmin();
+export const deleteExperience = asAdmin(async (formData) => {
   const supabase = createAdminClient();
-  await supabase.from("experiences").delete().eq("id", String(formData.get("id")));
+  const { error } = await supabase.from("experiences").delete().eq("id", String(formData.get("id")));
+  if (error) throw new Error(error.message);
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});
 
-export async function saveContacts(formData: FormData) {
-  await assertAdmin();
+export const saveContacts = asAdmin(async (formData) => {
   const supabase = createAdminClient();
 
-  await supabase.from("contact_settings").upsert({
+  const { error } = await supabase.from("contact_settings").upsert({
     id: String(formData.get("id") || randomUUID()),
     linkedin_url: cleanString(formData.get("linkedin_url")),
     github_url: cleanString(formData.get("github_url")),
     facebook_url: cleanString(formData.get("facebook_url")),
     resume_url: cleanString(formData.get("resume_url"))
   });
+  if (error) throw new Error(error.message);
 
   revalidatePath("/");
   revalidatePath("/dashboard");
-}
+});

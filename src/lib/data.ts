@@ -39,20 +39,30 @@ export const getProject = cache(async (id: string): Promise<Project | null> => {
   return data;
 });
 
+const UNCHECKED = "Your sign-in could not be checked just now. Please try again in a moment.";
+
+/** Throws when nobody answers: not knowing who is asking is not the same as being signed out. */
 export async function isCurrentUserAdmin() {
-  const supabase = await createClient();
+  const supabase = await createClient({ asking: true });
   const {
-    data: { user }
+    data: { user },
+    error: signInError
   } = await supabase.auth.getUser();
 
-  if (!user) return false;
+  if (!user) {
+    // 400 to 404 is an answer: no sign-in, or one that has ended. Anything else is a service that is down, busy or out of reach.
+    const status = signInError?.status ?? 0;
+    if (signInError && (status < 400 || status > 404)) throw new Error(UNCHECKED);
+    return false;
+  }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("admin_profiles")
     .select("id")
     .eq("user_id", user.id)
     .eq("role", "admin")
     .maybeSingle();
+  if (error) throw new Error(UNCHECKED);
 
   return Boolean(data);
 }

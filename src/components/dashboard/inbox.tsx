@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Mail, MailOpen, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { markMessageRead, deleteMessage } from "@/app/actions/contact";
 import type { ContactMessage } from "@/lib/types";
 
@@ -27,7 +28,8 @@ function MessageCard({ message }: { message: ContactMessage }) {
     setIsMarking(true);
     const formData = new FormData();
     formData.append("id", message.id);
-    await markMessageRead(formData);
+    const { error } = await markMessageRead(formData);
+    if (error) toast.error(error);
     setIsMarking(false);
   }
 
@@ -35,7 +37,8 @@ function MessageCard({ message }: { message: ContactMessage }) {
     setIsDeleting(true);
     const formData = new FormData();
     formData.append("id", message.id);
-    await deleteMessage(formData);
+    const { error } = await deleteMessage(formData);
+    if (error) toast.error(error);
     setIsDeleting(false);
   }
 

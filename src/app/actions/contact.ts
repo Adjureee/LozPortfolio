@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { isCurrentUserAdmin } from "@/lib/data";
+import { asAdmin } from "@/lib/as-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_MESSAGE_LENGTH = 500; // the same as MAX_CHARS in contact-form.tsx
@@ -62,11 +61,7 @@ export async function submitContactForm(formData: FormData) {
   revalidatePath("/dashboard/messages");
 }
 
-export async function markMessageRead(formData: FormData) {
-  if (!(await isCurrentUserAdmin())) {
-    redirect("/admin-login");
-  }
-
+export const markMessageRead = asAdmin(async (formData) => {
   const id = formData.get("id")?.toString();
   if (!id) throw new Error("Missing message ID");
 
@@ -83,13 +78,9 @@ export async function markMessageRead(formData: FormData) {
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/messages");
-}
+});
 
-export async function deleteMessage(formData: FormData) {
-  if (!(await isCurrentUserAdmin())) {
-    redirect("/admin-login");
-  }
-
+export const deleteMessage = asAdmin(async (formData) => {
   const id = formData.get("id")?.toString();
   if (!id) throw new Error("Missing message ID");
 
@@ -106,4 +97,4 @@ export async function deleteMessage(formData: FormData) {
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/messages");
-}
+});

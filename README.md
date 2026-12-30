@@ -85,16 +85,13 @@ Everything can be done by mouse, touch or keyboard. The page stands still when y
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   D["Dashboard<br/>/dashboard"] -->|edit| S[("Supabase")]
   D -->|images| C["Cloudinary"]
-  S -->|"projects, experience,<br/>achievements"| P["The page<br/>Next.js"]
+  S -->|"projects, experience,<br/>achievements"| P["The page<br/>Next.js and WebGL2"]
   C --> P
   G["GitHub"] -->|"commits and files,<br/>read once a day"| P
-  P --> W["Points of light<br/>WebGL2"]
-  P --> T["Normal page<br/>text and pictures"]
-  W --> V(("Visitor"))
-  T --> V
+  P -->|"points of light, or<br/>text and pictures"| V(("Visitor"))
   V -->|"message, limited<br/>per sender"| S
 ```
 

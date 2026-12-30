@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { ContactForm } from "@/components/public/contact-form";
-import { dateOf, monthsOf, shareOf, type FileLayer, type RepoHistory } from "@/lib/evidence-rules";
+import { bytesOf, dateOf, monthsOf, shareOf, tallyLine, type FileLayer, type RepoHistory, type SourceFile } from "@/lib/evidence-rules";
 import type { ContactSettings, Experience as Job, PortfolioData, SiteConfig } from "@/lib/types";
-import { calm, hashOf, joinPoints, linkLabel, newestFirst, ownPhoto, type MediaGroup, type Route, type Unit } from "./model";
+import { calm, hashOf, joinPoints, linkLabel, newestFirst, ownPhoto, sourceOf, type MediaGroup, type Route, type Tech, type Unit } from "./model";
+import type { Hold, Shown } from "./overlay";
 
 /** The way an opened project is looked at. */
 export type View = { side: "Try it" | "Inside" | MediaGroup; shot: number };
@@ -13,6 +14,9 @@ export type View = { side: "Try it" | "Inside" | MediaGroup; shot: number };
 export type Pointed = { kind: 1; ids: number[] } | { kind: 2 } | null;
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
+
+/** The name of a file, which goes on in the next line only where a word in it ends. */
+export const Path = ({ text }: { text: string }) => <>{text.split(/(?<=[a-z\d])(?=[A-Z])|(?<=[/._-])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</>;
 
 const linksOf = (contacts: ContactSettings | null) => [["GitHub", contacts?.github_url], ["LinkedIn", contacts?.linkedin_url], ["Facebook", contacts?.facebook_url], ["Résumé", contacts?.resume_url]].filter((l): l is [string, string] => Boolean(l[1]));
 
@@ -47,10 +51,43 @@ export function commitsLine(history: RepoHistory | undefined): string | null {
 /** What a row says beside a name: the share of the work when it can be stated, else what it is made with. The few commits of a small project stand in the project itself. */
 export const rowLine = (unit: Unit, history: RepoHistory | undefined) => (shareOf(history) ? commitsLine(history) : unit.tech.slice(0, 3).join(", ") || commitsLine(history));
 
-export function About({ config, contacts, name, histories, photo, onPhoto, calendar, onCalendar, projects, onGo }: {
-  config: SiteConfig | null; contacts: ContactSettings | null; name: string; histories: Record<string, RepoHistory>; photo: boolean; onPhoto?: () => void;
+/** A line of the owner that is short enough to stand on their card. */
+export const onCard = (line: string | null | undefined) => (line && line.trim().length <= 90 ? line.trim() : null);
+
+/** The projects that use a technology, and this website when it does. */
+export const Uses = ({ tech, units, links, onGo }: { tech: Tech; units: Unit[]; links: boolean; onGo?: (to: Route) => void }) => {
+  const { length } = tech.units;
+  return (
+    <>
+      {tech.units.map((at, i) => { const { id, title } = units[at]; return <Fragment key={id}>{i > 0 && ", "}{links ? <Go to={{ place: "projects", unit: id }} onGo={onGo}>{title}</Go> : title}</Fragment>; })}
+      {tech.here && (length ? ", this website" : "This website")}
+    </>
+  );
+};
+
+/** Everything the projects are made with. With `onShown` it goes with the logos in the picture: a name brings out its logo and says where it is used. */
+function Stack({ stack, units, shown, onShown, onGo }: { stack: Tech[]; units: Unit[]; shown: Shown; onShown?: (shown: Shown) => void; onGo?: (to: Route) => void }) {
+  const [at, setAt] = useState<number | null>(null), tech = at === null ? undefined : stack[at];
+  if (!onShown) return <ul className="sg-made">{stack.map((t) => <li key={t.name}><strong>{t.name}</strong> <Uses tech={t} units={units} links /></li>)}</ul>;
+  const point = (i: number | null) => { if (!shown.held) onShown({ ...shown, at: i }); };
+  return (
+    <div className="sg-stack" role="group" aria-label="What the projects are made with">
+      <p>
+        {stack.map((t, i) => (
+          <button key={t.name} type="button" aria-pressed={at === i} data-on={shown.at === i || undefined} onClick={() => { const next = at === i ? null : i; setAt(next); onShown({ ...shown, at: next, held: false }); }} onPointerEnter={(e) => { if (e.pointerType === "mouse") point(i); }} onPointerLeave={() => point(at)} onFocus={() => point(i)} onBlur={() => point(at)}>{t.name}</button>
+        ))}
+      </p>
+      <p aria-live="polite">{tech && <><strong>{tech.name}</strong>: <Uses tech={tech} units={units} links onGo={onGo} /></>}</p>
+    </div>
+  );
+}
+
+export function About({ config, contacts, name, histories, stack, units, shown, onShown, calendar, onCalendar, onGo }: {
+  config: SiteConfig | null; contacts: ContactSettings | null; name: string; histories: Record<string, RepoHistory>;
+  /** What the projects are made with, and what of it is out in the picture. */
+  stack: Tech[]; units: Unit[]; shown: Shown; onShown?: (shown: Shown) => void;
   /** The calendar of all commits is open. */
-  calendar: boolean; onCalendar?: () => void; projects: boolean; onGo?: (to: Route) => void;
+  calendar: boolean; onCalendar?: () => void; onGo?: (to: Route) => void;
 }) {
   const read = Object.values(histories).filter((h) => !h.partial), mine = read.reduce((n, h) => n + h.commits.filter((c) => c[2]).length, 0);
   const [first, ...rest] = name.split(/\s+/).length > 2 ? [name.split(/\s+/).slice(0, -1).join(" "), name.split(/\s+/).at(-1)!] : name.split(/\s+/);
@@ -60,13 +97,14 @@ export function About({ config, contacts, name, histories, photo, onPhoto, calen
       {!onGo && config?.avatar_url && <Photo url={config.avatar_url} alt={name} />}
       {config?.title && <p className="sg-lead">{calm(config.title)}</p>}
       {config?.hero_kicker && <p>{config.hero_kicker}</p>}
-      {config?.about_me && <p className="sg-dim">{config.about_me}</p>}
+      {config?.about_me && <p className={onCard(config.about_me) ? "sg-dim sg-lent" : "sg-dim"}>{config.about_me}</p>}
       <p className="sg-actions">
-        {projects && <Go to={{ place: "projects", unit: null }} onGo={onGo} className="sg-button sg-main">See the projects</Go>}
-        {onPhoto && <button type="button" className="sg-button" aria-pressed={photo} onClick={onPhoto}>{photo ? "Back to light" : "Show the photo"}</button>}
+        {units.length > 0 && <Go to={{ place: "projects", unit: null }} onGo={onGo} className="sg-button sg-main">See the projects</Go>}
+        {onShown && stack.length > 0 && <button type="button" className="sg-button" aria-expanded={shown.out} onClick={() => onShown({ out: !shown.out, at: null, held: false })}>{shown.out ? "Put it away" : "Show my tech stack"}</button>}
       </p>
+      {stack.length > 0 && (shown.out || !onShown) && <Stack stack={stack} units={units} shown={shown} onShown={onShown} onGo={onGo} />}
       <Links contacts={contacts} />
-      {mine > 0 && <p className="sg-fact"><strong>{mine}</strong> {mine === 1 ? "commit" : "commits"} by me in the {read.length} public {read.length === 1 ? "repository" : "repositories"} shown here. {onCalendar && <><button type="button" aria-pressed={calendar} onClick={onCalendar}>{calendar ? "Back to the portrait" : "See each one on its date"}</button>. </>}<Source asOf={read.map((h) => h.asOf).sort()[0]} /></p>}
+      {mine > 0 && <p className="sg-fact"><strong>{mine}</strong> {mine === 1 ? "commit" : "commits"} by me in the {read.length} public {read.length === 1 ? "repository" : "repositories"} shown here. {onCalendar && <><button type="button" aria-pressed={calendar} onClick={onCalendar}>{calendar ? "Back to the card" : "See each one on its date"}</button>. </>}<Source asOf={read.map((h) => h.asOf).sort()[0]} /></p>}
     </>
   );
 }
@@ -115,13 +153,13 @@ export function Plain({ unit, tool }: { unit: Unit; tool?: ReactNode }) {
   );
 }
 
-export type Inside = { layers: FileLayer[]; languages: { name: string; files: number[]; colour: string }[]; shown: number; total: number; asOf: string } | null;
+export type Inside = { repo: string; files: SourceFile[]; layers: FileLayer[]; languages: { name: string; files: number[]; colour: string }[]; shown: number; total: number; asOf: string } | null;
 
-export function Work({ unit, owner, history, inside, waiting, view, apart, tool, onView, onGo, onApart, onPoint, onOpen }: {
-  unit: Unit; owner: string; history: RepoHistory | undefined; inside: Inside; waiting: boolean; view: View; apart: boolean; /** The project itself, when it can run here. */ tool?: ReactNode;
+export function Work({ unit, owner, history, inside, waiting, view, apart, tool, hold, onView, onGo, onApart, onPoint, onOpen }: {
+  unit: Unit; owner: string; history: RepoHistory | undefined; inside: Inside; waiting: boolean; view: View; apart: boolean; /** The project itself, when it can run here. */ tool?: ReactNode; /** What is taken in the hand in the picture. */ hold: Hold;
   onView: (view: View) => void; onGo: (to: Route) => void; onApart: () => void; onPoint: (what: Pointed) => void; onOpen: (shot: number) => void;
 }) {
-  const share = shareOf(history), days = history?.commits.map((c) => c[1]);
+  const share = shareOf(history), days = history?.commits.map((c) => c[1]), dated = !!days && days.length > 1, { lifted, tallies } = hold, folder = lifted === null ? undefined : inside?.layers[lifted], at = hold.when ?? tallies.length - 1;
   const sides = (["Try it", "Inside", "Screens", "Team"] as const).filter((s) => s === "Inside" || (s === "Try it" && tool) || unit.media.some((m) => m.group === s) || (s === "Team" && unit.team));
   const shots = unit.media.filter((m) => m.group === view.side);
   const point = (what: Pointed) => ({ onPointerEnter: () => onPoint(what), onPointerLeave: () => onPoint(null), onFocus: () => onPoint(what), onBlur: () => onPoint(null) });
@@ -132,9 +170,9 @@ export function Work({ unit, owner, history, inside, waiting, view, apart, tool,
       {history && commitsLine(history) && (
         <p className="sg-fact">
           {share && share.mine < share.total
-            ? <button type="button" {...point({ kind: 2 })}><strong>{share.mine}</strong> of the team&apos;s {share.total} commits are mine</button>
-            : <span>{commitsLine(history)}</span>}
-          {days && days.length > 1 && <span>, {monthsOf(Math.min(...days), Math.max(...days))}.</span>} <Source asOf={history.asOf} />
+            ? <button type="button" {...point({ kind: 2 })}><strong>{share.mine}</strong> of the team&apos;s {share.total} commits are mine{dated && ","}</button>
+            : <span>{commitsLine(history)}{dated && ","}</span>}
+          {dated && <span> {monthsOf(Math.min(...days!), Math.max(...days!))}.</span>} <Source asOf={history.asOf} />
         </p>
       )}
       {unit.text && <p>{unit.text}</p>}
@@ -150,6 +188,25 @@ export function Work({ unit, owner, history, inside, waiting, view, apart, tool,
               <ul className="sg-keys" aria-label="Languages">
                 {inside.languages.map((l) => <li key={l.name}><button type="button" {...point({ kind: 1, ids: l.files })}><i style={{ background: l.colour }} />{l.name}<b>{l.files.length}</b></button></li>)}
               </ul>
+              <div className="sg-folders">
+                <ul className="sg-keys" aria-label="Folders">
+                  {inside.layers.map((l, i) => <li key={l.name}><button type="button" aria-expanded={lifted === i} onClick={() => hold.onLift(lifted === i ? null : i)} {...point(folder ? null : { kind: 1, ids: l.files })}>{l.name}<b>{l.files.length}</b></button></li>)}
+                </ul>
+                {folder && (
+                  <ul className="sg-files" aria-label={`Files in ${folder.name}`}>
+                    {folder.files.map((f) => {
+                      const [path, bytes] = inside.files[f], name = path.startsWith(`${folder.name}/`) ? path.slice(folder.name.length + 1) : path;
+                      return <li key={f}><a href={sourceOf(inside.repo, path)} target="_blank" rel="noopener noreferrer" {...point({ kind: 1, ids: [f] })}><Path text={name} /></a><span>{bytesOf(bytes)}</span></li>;
+                    })}
+                  </ul>
+                )}
+              </div>
+              {tallies.length > 1 && (
+                <div className="sg-time">
+                  <p aria-hidden>By {dateOf(tallies[at].day)}: {tallyLine(tallies[at], hold.whose)}</p>
+                  <input type="range" min={0} max={tallies.length - 1} value={at} aria-label="The commits by date" aria-valuetext={`By ${dateOf(tallies[at].day)}: ${tallyLine(tallies[at], hold.whose)}`} onChange={(e) => hold.onWhen(Number(e.target.value))} />
+                </div>
+              )}
               <p className="sg-actions"><button type="button" className="sg-button" aria-pressed={apart} onClick={onApart}>{apart ? "Put it together" : "Pull it apart"}</button></p>
               <p className="sg-dim">Each block is one file, taller for a bigger file, and each layer is a folder. The ring is every commit by date{share && share.mine < share.total ? ": mine are bright, the team's are dim" : ""}. {inside.shown} of {inside.total} files are drawn; libraries, uploads, pictures and build output are left out. <Source asOf={inside.asOf} /></p>
             </>
@@ -192,7 +249,7 @@ export function recordsOf(experiences: Job[]): Records {
   });
 }
 
-/** `open` is the door that is open. Without `onOpen` there are no doors, only text. */
+/** `open` is the door that is open, or -1. Without `onOpen` there are no doors, only text. */
 export function Experience({ records, open, at, onOpen, onPoint }: { records: Records; open: number; at: number | null; onOpen?: (door: number) => void; onPoint: (door: number | null) => void }) {
   return (
     <>
@@ -204,7 +261,7 @@ export function Experience({ records, open, at, onOpen, onPoint }: { records: Re
           <ol className="sg-doors" data-live={onOpen ? "" : undefined}>
             {points.map((point, i) => (
               <li key={i} data-open={(onOpen && from + i === open) || undefined} data-on={(onOpen && from + i === at) || undefined}>
-                {onOpen ? <button type="button" aria-current={from + i === open ? "true" : undefined} onClick={() => onOpen(from + i)} onPointerEnter={() => onPoint(from + i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(from + i)} onBlur={() => onPoint(null)}>{point}</button> : point}
+                {onOpen ? <button type="button" aria-expanded={from + i === open} onClick={() => onOpen(from + i)} onPointerEnter={() => onPoint(from + i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(from + i)} onBlur={() => onPoint(null)}>{point}</button> : point}
               </li>
             ))}
           </ol>
@@ -234,11 +291,11 @@ export function Achievements({ awards, at, onAt }: { awards: PortfolioData["achi
   );
 }
 
-export function Contact({ contacts, onSent }: { contacts: ContactSettings | null; onSent?: () => void }) {
+export function Contact({ contacts, ...form }: { contacts: ContactSettings | null } & Pick<ComponentProps<typeof ContactForm>, "onSuccess" | "onLetters" | "onSending">) {
   return (
     <>
       <h2>Contact</h2>
-      <ContactForm variant="signal" onSuccess={onSent} />
+      <ContactForm variant="signal" {...form} />
       <noscript><p>The form needs scripts, which are off in this browser.{linksOf(contacts).length > 0 && " These links work without them."}</p></noscript>
       <Links contacts={contacts} />
     </>

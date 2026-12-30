@@ -1,0 +1,77 @@
+# made by 100x verify mutate
+# command: node --test verify/lifts.test.mjs verify/evidence.test.mjs
+# defect: src/lib/evidence-rules.ts:155 number: 0 becomes 1
+# exit: 1
+# digest: 0b0f62765cf4fce2
+FAIL  dates. a planted defect made the check fail at src/lib/evidence-rules.ts:155: number: 0 becomes 1 (exit 1)
+(node:27224) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/lib/evidence-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only a link to one GitHub repository names a repository (3.3396ms)
+✔ a commit is mine only when GitHub ties it to my account (8.5041ms)
+✔ open source is original work that others starred, most starred first, four at most (54.9989ms)
+✔ the saved copy can stand in for GitHub: every repository it names has its history and its files (3.2941ms)
+✔ a folder that holds most of the project is opened, and every layer carries the name of its real folder (2.7996ms)
+✔ a share is stated only when every commit was read and there are enough of them (1.1841ms)
+✔ uploads, libraries, builds, pictures and secrets are never shown (2.4295ms)
+✔ every file is in exactly one layer and one language, whatever the project looks like (3.1662ms)
+✔ every commit is on the dial once, on its own day or step (2.17ms)
+✔ words around the numbers (1.1757ms)
+✔ the calendar puts every commit on its own date, once, and leaves nobody out (15.6641ms)
+(node:21172) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/lifts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every folder of adjureee/smartstock can be lifted out, stands in full view, and is straight and in order (89.7344ms)
+✔ every folder of adjureee/smartstore-website-design can be lifted out, stands in full view, and is straight and in order (20.432ms)
+✔ every folder of adjureee/supplybridge can be lifted out, stands in full view, and is straight and in order (83.9654ms)
+✔ every folder of adjureee/dnsc-e-request-management-system can be lifted out, stands in full view, and is straight and in order (48.863ms)
+✔ every folder of adjureee/mcp-bench can be lifted out, stands in full view, and is straight and in order (22.5492ms)
+✔ every folder of adjureee/jurisguard can be lifted out, stands in full view, and is straight and in order (73.5713ms)
+✔ every folder of adjureee/agent-egress-guard can be lifted out, stands in full view, and is straight and in order (23.7752ms)
+✔ every folder of adjureee/firestore-guard-mcp can be lifted out, stands in full view, and is straight and in order (38.9651ms)
+✔ a board that hangs in its place is exactly where it was drawn, also when the project is pulled apart (12.6358ms)
+✔ on its way a board never jumps, turns inside out or changes its size (12.2465ms)
+✔ only one folder is out, everything else is dim meanwhile, and with reduced motion it is there at once (7.2974ms)
+✔ what is pointed at is what is seen: a line of sight finds the same place on a board, wherever it is (3.4345ms)
+✖ by each date as many commits are counted as the list holds up to that day, and mine among them (1.2034ms)
+✖ and just those are lit on the ring (4.733ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 946.2414
+
+✖ failing tests:
+
+test at verify\lifts.test.mjs:124:1
+✖ by each date as many commits are counted as the list holds up to that day, and mine among them (1.2034ms)
+  TypeError [Error]: Cannot read properties of undefined (reading '1')
+      at file://<project>/src/lib/evidence-rules.ts:155:38
+      at Array.map (<anonymous>)
+      at talliesOf (file://<project>/src/lib/evidence-rules.ts:152:15)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:126:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at verify\lifts.test.mjs:139:1
+✖ and just those are lit on the ring (4.733ms)
+  TypeError [Error]: Cannot read properties of undefined (reading '1')
+      at file://<project>/src/lib/evidence-rules.ts:155:38
+      at Array.map (<anonymous>)
+      at talliesOf (file://<project>/src/lib/evidence-rules.ts:152:15)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:146:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

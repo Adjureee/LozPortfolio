@@ -1,0 +1,84 @@
+# made by 100x verify mutate
+# command: node --test verify/street.test.mjs
+# defect: src/components/signal/engine/walk.ts:25 number: 1 becomes 0
+# exit: 1
+# digest: 54206910c95fd6c7
+FAIL  street. a planted defect made the check fail at src/components/signal/engine/walk.ts:25: number: 1 becomes 0 (exit 1)
+(node:21496) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/walk.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the camera stops straight in front of every board, near enough to fill the screen (133.4681ms)
+✖ on the whole way the camera stays between the houses, above the road, and goes through no board (11.6634ms)
+✔ no board stands between the camera and the board it looks at (1.0646ms)
+✔ letting go between two boards goes on to the next one that way, and it always comes to rest at a stop (56.3667ms)
+✔ a scroll is refused only at the two ends, so the page can go on from there (4.7587ms)
+✔ the walker walks: never overtaken, never through a wall, feet still when standing (135.4913ms)
+✔ the car keeps to its own lane and comes again and again (9.8091ms)
+✔ the same walk at any frame rate (1.2014ms)
+✔ without motion the camera is simply there (0.6586ms)
+✔ a photo is laid exactly over the four corners of its board (0.8553ms)
+✖ boards hang on both sides in turn, clear of the walls and of a walker's head (1.6062ms)
+✔ pointing at a screen lights nothing that moves (0.4539ms)
+✔ a long scroll leaves the street only after the last screen was reached (8.0102ms)
+✔ a head turns only so far: never backwards, however wild the hand is, and the feet stay where the walk has them (32.7501ms)
+✔ the head follows the hand, goes on a little when it is let go, comes to rest and stays there (8.7998ms)
+✔ who walks on looks ahead again, so a photo is straight before them. Who holds on keeps looking (8.2862ms)
+✔ without motion a turned head stays as it was turned, and looks ahead after the next step (0.8367ms)
+✔ the lens is focused on what is ahead, and on the houses for someone who turned to them (0.6315ms)
+✔ the first screen comes on once the street is there, the others only when someone comes near (25.3121ms)
+✔ who stops at a screen finds it on, and one that is far behind the walk back is off (99.7832ms)
+✔ a screen wakes up slowly enough to be seen, goes off faster, and is off again one stop back (15.6767ms)
+✔ a screen goes on once and off once, without flicker, however slowly one passes it (20.8602ms)
+✔ without motion a screen is simply on or off (0.5388ms)
+✔ each screen has a number of its own that the car and the walker never touch (4.9601ms)
+✔ a street of any length fits into the lights there are, and nothing is written on it that is not in the CMS (2153.9277ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3462.4271
+
+✖ failing tests:
+
+test at verify\street.test.mjs:27:1
+✖ on the whole way the camera stays between the houses, above the road, and goes through no board (11.6634ms)
+  AssertionError [ERR_ASSERTION]: 2 boards: 2.9 from a board at 1.63
+      at TestContext.<anonymous> (file://<project>/verify/street.test.mjs:41:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\street.test.mjs:127:1
+✖ boards hang on both sides in turn, clear of the walls and of a walker's head (1.6062ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<project>/verify/street.test.mjs:130:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

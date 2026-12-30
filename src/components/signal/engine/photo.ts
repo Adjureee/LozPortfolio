@@ -6,8 +6,6 @@ export type Grid = { n: number; m: number; tone: Float32Array; rgb: Float32Array
 let pad: HTMLCanvasElement | null = null;
 
 const EYE = [0.3, 0.59, 0.11];
-/** Red light is how portraits are shot in black and white: skin turns even, eyes and hair stay dark. */
-export const SKIN = [0.66, 0.3, 0.04];
 
 export function sample(image: CanvasImageSource & { width: number; height: number }, n: number, m: number, weigh = EYE): Grid {
   pad ??= document.createElement("canvas");
@@ -15,13 +13,13 @@ export function sample(image: CanvasImageSource & { width: number; height: numbe
   pad.height = m;
   const c = pad.getContext("2d", { willReadFrequently: true })!;
   c.imageSmoothingQuality = "high";
-  /* shrink in halves, so a large photo stays clean at the size of the dots */
+  /* shrink in halves, so a large photo stays clean at the size of the dots; in plain memory, since reading it back from the graphics card makes the page wait */
   let from: CanvasImageSource & { width: number; height: number } = image, w = image.width, h = image.height;
   while (w > n * 2.4 && h > m * 2.4) {
     const half = document.createElement("canvas");
     half.width = w = Math.round(w / 2);
     half.height = h = Math.round(h / 2);
-    half.getContext("2d")!.drawImage(from, 0, 0, w, h);
+    half.getContext("2d", { willReadFrequently: true })!.drawImage(from, 0, 0, w, h);
     from = half;
   }
   const s = Math.max(n / w, m / h);
@@ -32,6 +30,13 @@ export function sample(image: CanvasImageSource & { width: number; height: numbe
     tone[i] = rgb[i * 3] * weigh[0] + rgb[i * 3 + 1] * weigh[1] + rgb[i * 3 + 2] * weigh[2];
   }
   return { n, m, tone, rgb };
+}
+
+/** Whether this is the square photo that something was traced on, at any size or quality. `look` is how bright that one is in 8 by 8 fields. */
+export function looksLike(photo: CanvasImageSource & { width: number; height: number }, look: string): boolean {
+  if (Math.abs(photo.width / photo.height - 1) > 0.02) return false;
+  const { tone } = sample(photo, 8, 8);
+  return tone.reduce((sum, v, i) => sum + Math.abs(v - parseInt(look[i], 36) / 35), 0) / 64 < 0.045;
 }
 
 /** Words drawn as large as fits on a grid, on up to `most` lines. */

@@ -1,20 +1,25 @@
 import { STRIDE } from "./cloud";
+import { ACROSS, DOWN } from "./letters";
 import { BLUR_FS, DOTS_FS, DOTS_VS, JOIN_FS, SCREEN_VS, SHRINK_FS, SOLID_FS, SOLID_VS } from "./shaders";
 
 const INK = [6 / 255, 8 / 255, 13 / 255] as const;
 
 /** Everything the point shader reads, apart from the camera. */
 export type Look = {
-  p: number; soft: number; mode: number; lamp: number; time: number; flat: number; veil: number; fog: number; blur: number; sharp: number;
+  p: number; soft: number; mode: number; lamp: number; time: number; flat: number; fog: number; blur: number; sharp: number;
   /** The largest a point can get, as a part of the height of the picture. */
   most: number;
   /** How much of a history is lit, in the picture and in the one it is leaving. */
-  replay: number; played: number; mask: number; open: number; settled: number; glow: number; split: number; maskKind: number;
+  replay: number; played: number; mask: number; open: number;
+  /** How bright everything beside the moving parts is, in both pictures. */
+  rest: [number, number]; settled: number; glow: number; split: number; maskKind: number;
   mouse: [number, number]; light: [number, number]; sweep: [number, number]; pick: [number, number];
   ring: [number, number, number]; focus: [number, number, number];
   lit: Uint32Array;
   /** What moves, in the old picture and then in the new one: the turn of each ring, and two numbers for each unit. */
   spin: Float32Array; units: Float32Array;
+  /** How far each light of a message is on its way, while there is a hand to lie in. */
+  ways: Float32Array | null;
 };
 export type Camera = { t: [number, number, number]; dist: number; yaw: number; pitch: number; f: number; aspect: number; ox: number; oy: number };
 
@@ -25,10 +30,10 @@ type Program = { p: WebGLProgram; shaders: WebGLShader[]; u: Record<string, WebG
 type Target = { tex: WebGLTexture; fb: WebGLFramebuffer; rb: WebGLRenderbuffer | null; w: number; h: number };
 
 const FLOATS: [string, keyof Look][] = [
-  ["uP", "p"], ["uSoft", "soft"], ["uMode", "mode"], ["uLamp", "lamp"], ["uTime", "time"], ["uFlat", "flat"], ["uVeil", "veil"], ["uFog", "fog"],
+  ["uP", "p"], ["uSoft", "soft"], ["uMode", "mode"], ["uLamp", "lamp"], ["uTime", "time"], ["uFlat", "flat"], ["uFog", "fog"],
   ["uBlur", "blur"], ["uSharp", "sharp"], ["uMost", "most"], ["uReplay", "replay"], ["uPlayed", "played"], ["uMask", "mask"]
 ];
-const PAIRS: [string, keyof Look][] = [["uM", "mouse"], ["uL", "light"], ["uSweep", "sweep"], ["uPick", "pick"]];
+const PAIRS: [string, keyof Look][] = [["uM", "mouse"], ["uL", "light"], ["uSweep", "sweep"], ["uPick", "pick"], ["uRest", "rest"]];
 const TRIPLES: [string, keyof Look][] = [["uR", "ring"], ["uF", "focus"]];
 
 /** Draws one cloud turning into another with the browser's own WebGL2. */
@@ -36,6 +41,7 @@ export class Renderer {
   private gl: WebGL2RenderingContext;
   private programs!: { dots: Program; solid: Program; shrink: Program; blur: Program; join: Program };
   private targets: { main: Target; a: Target; b: Target; c: Target; d: Target } | null = null;
+  private ways!: WebGLTexture;
   private parallel: { COMPLETION_STATUS_KHR: number } | null;
   private checked = false;
 
@@ -56,6 +62,13 @@ export class Renderer {
       dots: this.program(DOTS_VS, DOTS_FS), solid: this.program(SOLID_VS, SOLID_FS),
       shrink: this.program(SCREEN_VS, SHRINK_FS), blur: this.program(SCREEN_VS, BLUR_FS), join: this.program(SCREEN_VS, JOIN_FS)
     };
+    /* it has a place of its own, which nothing else is put in */
+    this.ways = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.ways);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, ACROSS, DOWN);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    gl.activeTexture(gl.TEXTURE0);
     gl.clearColor(...INK, 1);
     gl.blendEquation(gl.MAX);
     gl.depthFunc(gl.LEQUAL);
@@ -208,6 +221,12 @@ export class Renderer {
     for (const [k, v] of PAIRS) gl.uniform2fv(u[k], s[v] as [number, number]);
     for (const [k, v] of TRIPLES) gl.uniform3fv(u[k], s[v] as [number, number, number]);
     gl.uniform1uiv(u.uLit, s.lit);
+    gl.uniform1i(u.uWays, 3);
+    if (s.ways) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ACROSS, DOWN, gl.RED, gl.FLOAT, s.ways);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     [A, A, B, B].forEach((v, i) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, v.points);
       gl.enableVertexAttribArray(i);
@@ -244,6 +263,7 @@ export class Renderer {
 
   close() {
     this.dropTargets();
+    this.gl.deleteTexture(this.ways);
     for (const { p, shaders } of Object.values(this.programs)) {
       shaders.forEach((s) => this.gl.deleteShader(s));
       this.gl.deleteProgram(p);

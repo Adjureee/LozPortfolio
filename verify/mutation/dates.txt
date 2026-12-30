@@ -1,0 +1,31 @@
+$ node --test verify/lifts.test.mjs verify/evidence.test.mjs
+mutate dates
+files src/lib/evidence-rules.ts (lines 147 to 180)
+planted 16 of 57 possible edits (sampled, seed 1, at most 16).
+killed    16. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     16 of 16 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/evidence-rules.ts:155  number: 0 becomes 1. exit 1
+  killed    src/lib/evidence-rules.ts:155  number: 1 becomes 0. exit 1
+  killed    src/lib/evidence-rules.ts:155  arithmetic: * becomes /. exit 1
+  killed    src/lib/evidence-rules.ts:155  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:155  number: 1 becomes 0. exit 1
+  killed    src/lib/evidence-rules.ts:155  arithmetic: - becomes +. exit 1
+  killed    src/lib/evidence-rules.ts:162  number: 1024 becomes 1025. exit 1
+  killed    src/lib/evidence-rules.ts:170  number: 1 becomes 0. exit 1
+  killed    src/lib/evidence-rules.ts:171  compare: < becomes <=. exit 1
+  killed    src/lib/evidence-rules.ts:173  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:173  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:173  number: 7 becomes 8. exit 1
+  killed    src/lib/evidence-rules.ts:173  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:173  number: 7 becomes 8. exit 1
+  killed    src/lib/evidence-rules.ts:175  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:177  arithmetic: / becomes *. exit 1

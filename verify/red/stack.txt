@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: node --test verify/model.test.mjs
+# defect: src/components/signal/model.ts:145 compare: < becomes <=
+# exit: 1
+# digest: a5d10daa35d1cf8a
+FAIL  stack. a planted defect made the check fail at src/components/signal/model.ts:145: compare: < becomes <= (exit 1)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+<project>\src\components\signal\model.ts:145
+ */
+export function stackOf(units: Unit[], languages: Record<=string, string[]>, madeWith: string[]): Tech[] {
+                                                         ^
+  const found = new Map<string, Tech>();
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
+    at parseTypeScript (node:internal/modules/typescript:72:36)
+    at processTypeScriptCode (node:internal/modules/typescript:146:42)
+    at stripTypeScriptModuleTypes (node:internal/modules/typescript:215:22)
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:206:26)
+    at defaultGetFormat (node:internal/modules/esm/get_format:283:36)
+    at defaultLoadSync (node:internal/modules/esm/load:161:16)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:806:12)
+    at #loadSync (node:internal/modules/esm/loader:838:53)
+    at ModuleLoader.load (node:internal/modules/esm/loader:787:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:498:31) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v24.22.1
+✖ verify\model.test.mjs (215.5819ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.9745
+
+✖ failing tests:
+
+test at verify\model.test.mjs:1:1
+✖ verify\model.test.mjs (215.5819ms)
+  'test failed'

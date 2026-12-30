@@ -85,10 +85,10 @@ export default async function ProjectPage({
                 <h1>{unit.title}</h1>
                 {unit.text && <p className="sg-lead">{unit.text}</p>}
                 {unit.tech.length > 0 && <p className="sg-dim">{unit.tech.join(", ")}</p>}
-                <p className="sg-actions">
+                {(unit.url || unit.repo) && <p className="sg-actions">
                   {unit.url && <a href={unit.url} target="_blank" rel="noopener noreferrer" className="sg-button sg-main">{linkLabel(unit.url)}</a>}
                   {unit.repo && <Link href={`/${hashOf({ place: "projects", unit: unit.id })}`} className="sg-button">See its files and commits</Link>}
-                </p>
+                </p>}
               </div>
               {screens.length > 0 && <Shots title={unit.title} shots={screens} part="first" />}
             </header>

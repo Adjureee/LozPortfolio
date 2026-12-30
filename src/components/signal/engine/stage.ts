@@ -14,9 +14,9 @@ type Ready = { scene: Scene; loaded: Loaded };
  */
 export class Stage {
   readonly look: Look = {
-    p: 1, soft: 0, mode: 0, lamp: 0, time: 0, flat: 0, veil: 0, fog: 0, blur: 0, sharp: 200, most: 1, replay: 1, played: 1, mask: 0, open: 0, settled: 1, glow: 0.6, split: 0, maskKind: 0,
+    p: 1, soft: 0, mode: 0, lamp: 0, time: 0, flat: 0, fog: 0, blur: 0, sharp: 200, most: 1, replay: 1, played: 1, mask: 0, open: 0, rest: [1, 1], settled: 1, glow: 0.6, split: 0, maskKind: 0,
     mouse: [9, 9], light: [0, 0], sweep: [0, 0], pick: [-9, 0], ring: [0, 0, 9], focus: [0, 0, 0], lit: new Uint32Array(24),
-    spin: new Float32Array(RINGS * 2), units: new Float32Array(UNITS * 4)
+    spin: new Float32Array(RINGS * 2), units: new Float32Array(UNITS * 4), ways: null
   };
   readonly cam: Camera = { t: [0, 0, 0], dist: 300, yaw: 0, pitch: 0, f: LENS, aspect: 1, ox: 0, oy: 0 };
 
@@ -38,8 +38,13 @@ export class Stage {
   /** What is pointed at: a file or commit in the picture, and a group from the text. */
   picked = -9;
   group: { kind: 1 | 2; ids?: number[] } | null = null;
-  /** The camera goes in on this point before the picture changes. */
+  /** The camera goes in on this point before the picture changes, all the way (1) or as far as a hand has drawn it. */
   lead: Vec3 | null = null;
+  /** A part of the picture is in the hand, or about to be: the pointer does not bend it. */
+  steady = false;
+  lean = 1;
+  /** How much of a history is lit while someone goes through it by date. Null plays it to its end. */
+  until: number | null = null;
 
   scene: Scene | null = null;
   onFrame: (() => void) | null = null;
@@ -105,7 +110,8 @@ export class Stage {
   /** Turns the picture into another one. The next change waits until the running one is done. */
   show(scene: Scene, at?: Vec3) {
     if (this.b && this.look.p < 1) { this.waiting = scene; return; }
-    if (this.b?.scene === scene) return;
+    /* someone who comes back before the next picture was drawn stands before the whole of this one again */
+    if (this.b?.scene === scene) { this.lead = null; return; }
     const old = this.b, known = this.kept.get(scene.key);
     if (known && known.scene !== scene) { this.gl.free(known.loaded); this.kept.delete(scene.key); }
     this.waiting = null;
@@ -125,7 +131,9 @@ export class Stage {
     this.arrival = this.still ? 1 : 0;
     this.picked = -9;
     this.group = null;
-    this.lead = null;
+    this.lead = this.until = null;
+    this.steady = false;
+    this.lean = 1;
     this.apart = 0;
     Object.assign(this.turn, { yaw: 0, pitch: 0, vyaw: 0, vpitch: 0, used: false });
     if (!old || this.still) this.snap();
@@ -164,10 +172,10 @@ export class Stage {
       const { target, ...v } = s.walk.view(), room = Math.max(s.h / 2 / (free.h / height), s.w / 2 / ((width / height) * (free.w / width)));
       return { t: target, dist: v.dist, yaw: v.yaw, pitch: v.pitch, f: s.walk.dist / room, aspect: width / height, ox, oy };
     }
-    const tall = s.h + open * (s.taller ?? 0), lead = this.lead, near = lead ? 0.74 : 1;
+    const tall = s.h + open * (s.taller ?? 0), lead = this.lead, near = lead ? mix(1, 0.74, this.lean) : 1, over = 0.7 * this.lean;
     const dist = LENS * Math.max(tall / 2 / (free.h / height), s.w / 2 / ((width / height) * (free.w / width)));
     return {
-      t: lead ? [mix(s.target[0], lead[0], 0.7), mix(s.target[1], lead[1], 0.7), mix(s.target[2], lead[2], 0.7)] : [s.target[0], s.target[1] + (open * (s.taller ?? 0)) / 2, s.target[2]], dist: dist * near, yaw: s.yaw + this.turn.yaw, pitch: s.pitch + this.turn.pitch, f: LENS, aspect: width / height, ox, oy
+      t: lead ? [mix(s.target[0], lead[0], over), mix(s.target[1], lead[1], over), mix(s.target[2], lead[2], over)] : [s.target[0], s.target[1] + (open * (s.taller ?? 0)) / 2, s.target[2]], dist: dist * near, yaw: s.yaw + this.turn.yaw, pitch: s.pitch + this.turn.pitch, f: LENS, aspect: width / height, ox, oy
     };
   }
   private snap() {
@@ -220,7 +228,8 @@ export class Stage {
     this.ripple(this.free.x + this.free.w / 2, this.free.y + this.free.h / 2);
   }
 
-  ripple(x: number, y: number) { this.look.ring = [(x / this.width) * 2 - 1, 1 - ((y - this.top) / this.height) * 2, 0]; }
+  /** A press sends out one ring of light. */
+  ripple(x: number, y: number) { if (!this.still) this.look.ring = [(x / this.width) * 2 - 1, 1 - ((y - this.top) / this.height) * 2, 0]; }
 
   run() {
     this.last = performance.now();
@@ -261,7 +270,7 @@ export class Stage {
     /* one sweep of light when a face or a picture arrives, and the commits light up in order */
     if (s.p === 1) {
       this.arrival = Math.min(1, this.arrival + dt / 0.8);
-      s.replay = Math.min(1, s.replay + dt / 2.6);
+      s.replay = this.until === null ? Math.min(1, s.replay + dt / 2.6) : damp(s.replay, this.until, this.still ? 99 : 18, dt);
     }
     const half = (scene.plane?.[0] ?? 104) * 0.62, k = this.arrival * this.arrival * (3 - 2 * this.arrival);
     s.sweep = (scene.plane || scene.lamp) && this.arrival < 1 && s.p === 1 ? [mix(-half, half, k), Math.sin(this.arrival * Math.PI) ** 0.5] : [0, 0];
@@ -273,21 +282,18 @@ export class Stage {
     /* a picture that is still on screen while it turns into something else keeps moving too, with its own numbers */
     const old = this.a !== this.b ? this.a!.scene.moves : undefined, now = scene.moves;
     if (old !== now) old?.step(dt, this.still, true);
-    old?.write(s.spin.subarray(0, RINGS), s.units.subarray(0, UNITS * 2));
     now?.step(dt, this.still, s.p > 0.75);
-    now?.write(s.spin.subarray(RINGS), s.units.subarray(UNITS * 2));
 
     s.open = damp(s.open, this.apart * 6.5, this.still ? 99 : 4, dt);
     s.flat = damp(s.flat, this.flat ? 1 : 0, this.still ? 99 : 7, dt);
-    s.veil = scene.lamp ? s.flat : 0;
     s.glow = damp(s.glow, scene.glow * (1 - s.flat * 0.7), 3, dt);
     s.fog = damp(s.fog, scene.fog ?? 0, 3, dt);
     s.blur = damp(s.blur, (scene.blur ?? 0) * (1 - s.flat), 3, dt);
-    s.most = damp(s.most, scene.walk ? 0.0075 : 1, this.still ? 99 : 5, dt);
+    s.most = damp(s.most, scene.walk ? 0.0095 : 1, this.still ? 99 : 5, dt);
     s.lamp = damp(s.lamp, scene.lamp ? Math.max(0, s.p * 1.5 - 0.5) * (1 - s.flat) : 0, 4, dt);
     const at: [number, number] = [this.pointer.x * 2 - 1, 1 - this.pointer.y * 2], over = this.pointer.over;
     s.light = [damp(s.light[0], over ? at[0] : c.ox + Math.sin(s.time * 0.5) * 0.55, 5, dt), damp(s.light[1], over ? at[1] : c.oy + 0.25 + Math.cos(s.time * 0.37) * 0.3, 5, dt)];
-    s.mouse = over && scene.orbit !== true && !scene.like ? at : [9, 9]; // words that are edited are not pushed aside
+    s.mouse = over && scene.orbit !== true && !scene.like && !this.lead && !this.steady ? at : [9, 9]; // words that are edited are not pushed aside, nor what is in the hand
     if (this.picked >= 0) s.pick[0] = this.picked;
     s.pick[1] = damp(s.pick[1], this.picked >= 0 ? 1 : 0, 14, dt);
     if (this.group) {
@@ -303,7 +309,7 @@ export class Stage {
       t.pitch = this.tilted(t.pitch + t.vpitch * dt);
       t.vyaw = damp(t.vyaw, 0, 2.2, dt);
       t.vpitch = damp(t.vpitch, 0, 4, dt);
-      if (scene.orbit === true && !t.used && !this.still && this.picked < 0 && !this.group) t.yaw += dt * 0.07; // turns slowly until someone takes hold of it
+      if (scene.orbit === true && !t.used && !this.still && this.picked < 0 && !this.group && this.until === null && s.rest[1] === 1) t.yaw += dt * 0.07; // turns slowly until someone takes hold of it
     }
 
     const g = this.aim(), ease = this.still ? 99 : s.p < 1 && !s.soft ? 2.2 : scene.walk ? 16 : scene.orbit ? 12 : 3, quiet = this.still || scene.orbit === true || this.flat, sway = scene.walk?.view().sway ?? scene.sway;
@@ -316,7 +322,12 @@ export class Stage {
     c.f = damp(c.f, g.f, ease, dt);
     c.ox = damp(c.ox, g.ox, ease, dt);
     c.oy = damp(c.oy, g.oy, ease, dt);
-    s.sharp = damp(s.sharp, c.dist - (scene.front ?? 0), this.still ? 99 : 6, dt);
+    s.sharp = damp(s.sharp, c.dist - (now?.front ?? scene.front ?? 0), this.still ? 99 : now?.front ? 14 : 6, dt);
+    /* where they are is told last, because some of them stand before the camera, wherever it is */
+    if (old !== now) old?.write(s.spin.subarray(0, RINGS), s.units.subarray(0, UNITS * 2), this);
+    now?.write(s.spin.subarray(RINGS), s.units.subarray(UNITS * 2), this);
+    s.rest = [this.a!.scene.moves?.others ?? 1, now?.others ?? 1];
+    s.ways = scene.ways ?? this.a!.scene.ways ?? null;
     this.gl.draw(this.a!.loaded, B.loaded, this.capacity, c, s);
     this.onFrame?.();
   }

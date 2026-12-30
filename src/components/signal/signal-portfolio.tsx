@@ -1,39 +1,47 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { NOTICE } from "@/components/public/contact-form";
 import type { Repo } from "@/lib/github";
-import { languagesOf, layersOf, type FileLayer, type RepoFiles, type RepoHistory, type SourceFile } from "@/lib/evidence-rules";
+import { languagesOf, layersOf, shareOf, talliesOf, type FileLayer, type RepoFiles, type RepoHistory, type SourceFile } from "@/lib/evidence-rules";
 import type { PortfolioData } from "@/lib/types";
 import { Bar } from "./bar";
-import { clamp, fitted, type Scene } from "./engine/cloud";
+import { clamp, fitted, type Scene, unhurried } from "./engine/cloud";
+import { Letters } from "./engine/letters";
+import { MOST, WIDE } from "./engine/pass";
 import { Stage } from "./engine/stage";
 import { Inspector } from "./inspector";
-import { BENCH, hashOf, HOME, newestFirst, partsOf, PLACES, placesOf, routeOf, unitsOf, type Place, type Route, type Unit } from "./model";
+import { BENCH, hashOf, HOME, newestFirst, partsOf, PLACES, placesOf, routeOf, small, stackOf, unitsOf, type Place, type Route, type Unit } from "./model";
 import { EXAMPLES } from "./bench";
 import { BenchPanel, edit, type Caret, type Fields } from "./bench-panel";
-import { BenchOverlay, CoreOverlay, FieldOverlay, LockersOverlay, PhotoOverlay, StreetOverlay, TurnOverlay, VaultOverlay, type Overlay } from "./overlay";
+import { BenchOverlay, CoreOverlay, FieldOverlay, LockersOverlay, PassOverlay, PhotoOverlay, StreetOverlay, TurnOverlay, VaultOverlay, type Hold, type Overlay, type Shown } from "./overlay";
 import { nameIn } from "./engine/bank";
 import { LONG } from "./engine/walk";
-import { About, Achievements, Contact, Experience, Plain, Projects, recordsOf, rowLine, Work, type Pointed, type View } from "./panels";
+import { About, Achievements, Contact, Experience, onCard, Plain, Projects, recordsOf, rowLine, Uses, Work, type Pointed, type View } from "./panels";
 import { bench, Reader, type Bench } from "./scenes/bench";
-import { core, tintOf, type Core } from "./scenes/core";
+import { core, playedTo, tintOf, type Core } from "./scenes/core";
 import { history } from "./scenes/history";
 import { lockers, type Lockers } from "./scenes/lockers";
 import { picture, quiet } from "./scenes/picture";
 import { hand, isTraced } from "./scenes/hand";
-import { portrait } from "./scenes/portrait";
+import { card, type Card } from "./scenes/pass";
 import { street, type Street } from "./scenes/street";
 import { vault, type Vault } from "./scenes/vault";
 import "./signal.css";
 
 const FIRST: View = { side: "Inside", shot: 0 };
 const TRY: View = { side: "Try it", shot: 0 };
+const NONE: Shown = { out: false, at: null, held: false };
 /** The picture is above the text. The same words are in signal.css. */
 const STACKED = "(max-width: 900px) and (orientation: portrait), (max-width: 640px)";
 /** Set once the opening has been seen or skipped. */
 const SEEN = "signal-opening";
 
 type Opened = { unit: string; core: Core; files: SourceFile[]; layers: FileLayer[]; repo: RepoFiles | null };
+
+/** How many lights a picture is drawn with. The street is the largest of them, and takes all that the stage has. */
+const LIGHTS = 180_000, STAGE = 230_000, PHONE = 100_000;
 
 /** A photo the browser lets us read point by point. */
 async function photoFrom(url: string): Promise<HTMLImageElement> {
@@ -44,10 +52,9 @@ async function photoFrom(url: string): Promise<HTMLImageElement> {
   return img;
 }
 
-/** The cover of a project, small enough to be drawn in dots. Our own image route makes the small copy; without it the original is used. */
+/** A picture small enough to be drawn in dots, read beside the page so that nothing on it has to wait. Our own image route makes the small copy; without it the original is used. */
 async function coverFrom(url: string, wide = 220): Promise<ImageBitmap> {
-  const small = url.startsWith("https://res.cloudinary.com/") ? [`/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`] : [];
-  for (const from of [...small, url]) {
+  for (const from of new Set([small(url, 640), url])) {
     const answer = await fetch(from, { signal: AbortSignal.timeout(6000) }).catch(() => null);
     if (answer?.ok) return createImageBitmap(await answer.blob(), { resizeWidth: wide, resizeQuality: "high" });
   }
@@ -72,9 +79,10 @@ function comesIn(): boolean {
 }
 
 /** The home page: one picture made of light, and beside it the text that says what it shows. */
-export function SignalPortfolio({ data, repos, histories }: { data: PortfolioData; repos: Repo[]; histories: Record<string, RepoHistory> }) {
+export function SignalPortfolio({ data, repos, histories, languages, madeWith }: { data: PortfolioData; repos: Repo[]; histories: Record<string, RepoHistory>; /** What each repository is mostly written in. */ languages: Record<string, string[]>; /** What this site is made with. */ madeWith: string[] }) {
   const { config, contacts, experiences, achievements } = data, name = config?.display_name?.trim() || "John Lyold Lozada";
   const units = useMemo(() => unitsOf(data.projects, repos), [data.projects, repos]);
+  const stack = useMemo(() => stackOf(units, languages, madeWith), [units, languages, madeWith]);
   const awards = useMemo(() => newestFirst(achievements, (a) => a.date), [achievements]);
   const records = useMemo(() => recordsOf(experiences), [experiences]);
   const places = useMemo(() => placesOf(data, repos), [data, repos]);
@@ -87,17 +95,23 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
   const [files, setFiles] = useState<Record<string, RepoFiles | null>>({});
   const [apart, setApart] = useState(0);
   const [pointed, setPointed] = useState<Pointed>(null);
+  /** The folder that is lifted out of an opened project, and the step of its ring up to which the commits are shown. */
+  const [lifted, setLifted] = useState<number | null>(null), [when, setWhen] = useState<number | null>(null), found = useRef(false);
+  const putBack = useCallback(() => { setLifted(null); setWhen(null); }, []);
   /** The calendar of all commits: played as the opening, or kept open to read. */
   const [turned, setCalendar] = useState<"opening" | "open" | null>(null);
   /** The project or door pointed at, in the picture or in the list. */
   const [touched, setTouched] = useState<number | null>(null), chosen = useRef<number | null>(null);
-  /** The locker that stands open. */
-  const [door, setDoor] = useState(0), [bank, setBank] = useState<Lockers | null>(null);
+  /** The locker that stands open, or the last one that did. What a hand at the lockers can do right now. */
+  const [door, setDoor] = useState(0), [shut, setShut] = useState(false), [bank, setBank] = useState<Lockers | null>(null), [tip, setTip] = useState<string | null>(null);
   /** The record it belongs to, and its first door. */
   const job = Math.max(0, records.findIndex((r) => door < r.from + r.points.length)), first = records[job]?.from ?? 0;
   /** Which street, and the board in it that the visitor goes to or stands at: 0 is the whole street. */
   const [spot, setSpot] = useState({ street: 0, at: 0 }), spotted = useRef(spot), [road, setRoad] = useState<Street | null>(null), posters = useRef<Promise<(ImageBitmap | null)[]> | null>(null);
-  const [face, setFace] = useState({ shown: false, held: false });
+  /** The owner's card, what is out around it, and whether letting go of it now would count. */
+  const [badge, setBadge] = useState<Card | null>(null), [shown, setShown] = useState(NONE), [far, setFar] = useState<boolean | null>(null), threw = useRef(false);
+  /** What is written in the contact form, as lights in the open hand. */
+  const [letters] = useState(() => new Letters());
   const [inspecting, setInspecting] = useState<{ title: string; shots: Unit["media"]; at: number } | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   /** The tool definition that mcp-bench checks, and its page of lights. */
@@ -112,8 +126,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
   const inside = unit !== null && view.side === "Inside", repoFiles = unit?.repo ? files[unit.repo] : null, waiting = Boolean(inside && unit?.repo && repoFiles === undefined);
   const shots = unit?.media.filter((m) => m.group === view.side) ?? [], shot = shots[view.shot] ?? null;
   /** The photo that the picture is made of right now. */
-  const photo = route.place === "about" ? config?.avatar_url ?? null
-    : route.place === "contact" ? config?.hover_avatar_url ?? config?.avatar_url ?? null
+  const photo = route.place === "contact" ? config?.hover_avatar_url ?? config?.avatar_url ?? null
     : unit ? shot?.url ?? null : null;
 
   const read = useMemo(() => Object.values(histories).filter((h) => !h.partial && h.commits.length > 0), [histories]);
@@ -128,7 +141,8 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       setRoute((old) => { const now = routeOf(location.hash, units); return now.place === old.place && now.unit === old.unit ? old : now; });
       setPointed(null);
       setApart(0);
-      setFace({ shown: false, held: false });
+      putBack();
+      setShown((s) => (s.out ? { ...NONE, out: true } : NONE));
       setTouched(null);
       chosen.current = null;
       setSpot({ street: 0, at: 0 });
@@ -137,7 +151,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     const leave = () => { read(); setCalendar(null); };
     window.addEventListener("hashchange", leave);
     return () => window.removeEventListener("hashchange", leave);
-  }, [units]);
+  }, [units, putBack]);
 
   /* ── the picture ── */
   /* after the first paint: starting the graphics can take a while, and the words should not wait for it */
@@ -157,7 +171,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       setState("off");
     };
     try {
-      s = new Stage(canvas.current!, stacked.matches && window.innerWidth < 760 ? 80_000 : 180_000);
+      s = new Stage(canvas.current!, stacked.matches && window.innerWidth < 760 ? PHONE : STAGE);
     } catch (error) {
       fail(error);
       return;
@@ -171,7 +185,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       if (room) page.dataset.typing = room[1] < 420 ? "short" : "";
       else delete page.dataset.typing;
       const { width: w, height: h, top: from } = page.getBoundingClientRect(), top = bar.current!.getBoundingClientRect().bottom - from, box = words.current!.getBoundingClientRect();
-      const free = stacked.matches ? { x: 0, y: top, w, h: Math.max(140, box.top - from - top - 18) } : { x: box.right + 12, y: top + 4, w: Math.max(200, w - box.right - 28), h: Math.max(160, h - top - (h > 560 ? 46 : 8)) };
+      const free = stacked.matches ? { x: 0, y: top, w, h: Math.max(140, box.top - from - top - 18) } : { x: box.right + 12, y: top + 4, w: Math.max(200, w - box.right - 28), h: Math.max(160, h - top - 46) };
       s.still = still.matches;
       s.stacked = stacked.matches;
       s.top = from;
@@ -189,6 +203,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       from.current = [e.clientX / s.width, (e.clientY - s.top) / s.height];
       s.pointer = { x: from.current[0], y: from.current[1], over: e.pointerType === "mouse" };
     };
+    const lifted = (e: PointerEvent) => { if (e.pointerType !== "mouse") s.pointer.over = false; };
     const away = () => { s.pointer.over = false; };
     fit();
     setStage(s);
@@ -203,6 +218,8 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     view?.addEventListener("scroll", moved);
     window.addEventListener("pointermove", look, { passive: true });
     window.addEventListener("pointerdown", look, { passive: true });
+    window.addEventListener("pointerup", lifted);
+    window.addEventListener("pointercancel", lifted);
     document.documentElement.addEventListener("pointerleave", away);
     still.addEventListener("change", fit);
     document.body.dataset.signal = "1";
@@ -213,6 +230,8 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       view?.removeEventListener("scroll", moved);
       window.removeEventListener("pointermove", look);
       window.removeEventListener("pointerdown", look);
+      window.removeEventListener("pointerup", lifted);
+      window.removeEventListener("pointercancel", lifted);
       document.documentElement.removeEventListener("pointerleave", away);
       still.removeEventListener("change", fit);
       delete document.body.dataset.signal;
@@ -244,7 +263,8 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
   }, [calendar]);
 
   /** The covers for the vault. What does not come in time is left out, and the unit shows its name. */
-  const coversOf = useCallback(() => (covers.current ??= Promise.all(units.map((u) => drawable(u.media.find((m) => m.group === "Screens")?.url)))), [units]);
+  const fronts = useMemo(() => units.map((u) => u.media.find((m) => m.group === "Screens")?.url ?? null), [units]);
+  const coversOf = useCallback(() => (covers.current ??= Promise.all(fronts.map((url) => drawable(url)))), [fronts]);
   const postersOf = useCallback(() => (posters.current ??= Promise.all(awards.map((a) => drawable(a.image_url, 360)))), [awards]);
   const idle = state === "on" && calendar === null;
   useEffect(() => {
@@ -277,6 +297,7 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     if (unit && store && stage.scene === store.scene && pulled.current.unit !== unit.id) {
       const at = units.indexOf(unit);
       stage.lead = store.front(at);
+      stage.lean = 1;
       stage.picked = -9;
       pulled.current = { unit: unit.id, out: store.rack.pull(at) };
     }
@@ -299,12 +320,13 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     setOpened(null);
     if (route.place === "projects" && !unit && units.length > 0) {
       pulled.current.unit = "";
-      Promise.all([coversOf(), fontOf(canvas.current!)]).then(([found, family]) => {
+      Promise.all([coversOf(), fontOf(canvas.current!)]).then(async ([found, family]) => {
         if (gone) return;
         const key = `vault ${found.filter(Boolean).length} ${stage.width < 760}`;
         let v = store;
         if (v?.scene.key !== key) {
-          v = vault(key, units.map((u, i) => ({ title: u.title, ring: u.ring, cover: found[i], commits: (u.repo && histories[u.repo]?.commits) || [] })), name, family, stage.capacity, Math.round(Math.max(54, Math.min(96, fine * 0.093))), stage.width < 760);
+          v = await unhurried(vault(key, units.map((u, i) => ({ title: u.title, ring: u.ring, cover: found[i], commits: (u.repo && histories[u.repo]?.commits) || [] })), name, family, Math.min(stage.capacity, LIGHTS), Math.round(Math.max(54, Math.min(96, fine * 0.093))), stage.width < 760));
+          if (gone) return;
           if (!stage.still) v.rack.deal();
           setStore(v);
         }
@@ -316,21 +338,23 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     if (trying) {
       /* while the page is still taking in the last change, someone is typing: the next one waits for a pause */
       const pause = new Promise((go) => setTimeout(go, stage.look.p < 1 && stage.scene?.like ? 130 : 0));
-      Promise.all([fontOf(canvas.current!, "--font-sans"), fontOf(canvas.current!), out, pause]).then(([sans, display]) => {
+      Promise.all([fontOf(canvas.current!, "--font-sans"), fontOf(canvas.current!), out, pause]).then(async ([sans, display]) => {
         if (gone) return;
-        const made = fitted(stage.capacity, (q) => bench(`bench ${++version.current}`, draft, { sans, display }, reader, q));
+        const made = await unhurried(fitted(Math.min(stage.capacity, LIGHTS), function* (q) { return bench(`bench ${++version.current}`, draft, { sans, display }, reader, q); }));
+        if (gone) return;
         setPage(made);
         show(stage, made.scene);
       });
       return () => { gone = true; };
     }
     if (route.place === "experience" && records.length > 0) {
-      fontOf(canvas.current!).then((family) => {
+      fontOf(canvas.current!).then(async (family) => {
         if (gone) return;
         const key = `lockers ${job} ${stage.width < 760}`;
         let l = bank;
         if (l?.scene.key !== key) {
-          l = lockers(key, records.map(({ job, points }) => ({ title: job.title, dates: job.date_range ?? "", doors: points.map(nameIn) })), job, family, stage.capacity, stage.width < 760);
+          l = await unhurried(lockers(key, records.map(({ job, points }) => ({ title: job.title, dates: job.date_range ?? "", doors: points.map(nameIn) })), job, family, Math.min(stage.capacity, LIGHTS), stage.width < 760));
+          if (gone) return;
           setBank(l);
         }
         show(stage, l.scene);
@@ -338,12 +362,13 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       return () => { gone = true; };
     }
     if (route.place === "achievements" && awards.length > 0) {
-      Promise.all([postersOf(), fontOf(canvas.current!)]).then(([found, family]) => {
+      Promise.all([postersOf(), fontOf(canvas.current!)]).then(async ([found, family]) => {
         if (gone) return;
         const from = spot.street * LONG, key = `street ${spot.street} ${found.filter(Boolean).length} ${stage.width < 760}`;
         let r = road;
         if (r?.scene.key !== key) {
-          r = street(key, awards.slice(from, from + LONG).map((a, i) => ({ title: a.title, date: a.date, photo: found[from + i] })), family, stage.capacity, stage.width < 760);
+          r = await unhurried(street(key, awards.slice(from, from + LONG).map((a, i) => ({ title: a.title, date: a.date, photo: found[from + i] })), family, stage.capacity, stage.width < 760));
+          if (gone) return;
           r.walk.go(spotted.current.at);
           setRoad(r);
         }
@@ -351,20 +376,41 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       });
       return () => { gone = true; };
     }
+    if (route.place === "about") {
+      Promise.all([fontOf(canvas.current!), import("./logos").then((m) => m.LOGOS).catch((): Record<string, undefined> => ({}))]).then(([family, logos]) => {
+        if (gone) return;
+        /* a low window gives the card more of its height */
+        const little = stage.stacked || stage.free.h < 520, tall = little ? 66 : Math.max(100, stage.free.h / 9.2), marks = stack.slice(0, MOST).map((t) => ({ name: t.name, ...logos[t.name] })), key = `card ${little} ${marks.map((m) => m.name).join()}`;
+        let c = badge;
+        if (c?.scene.key !== key) {
+          c = card(key, marks, family, Math.round(clamp(((stage.free.h / tall) * WIDE * Math.min(window.devicePixelRatio || 1, 2)) / 1.55, 30, 60)), little, tall);
+          setBadge(c);
+        }
+        /* the card falls in anew, and logos that were out come out of it again */
+        if (stage.scene !== c.scene) { c.pass.drop(); c.pass.throw(threw.current); }
+        show(stage, c.scene);
+      });
+      return () => { gone = true; };
+    }
     if (!photo) { show(stage, keep("quiet", quiet)); return; }
-    const isFace = route.place === "about" || route.place === "contact";
-    Promise.all([photoFrom(photo), out]).then(([img]) => {
+    Promise.all([route.place === "contact" ? coverFrom(photo, 640).then((p) => (isTraced(p) ? p : null)) : null, out]).then(async ([open]) => {
       if (gone) return;
-      const across = isFace ? Math.round(Math.max(140, Math.min(260, fine / 3.5))) : stage.width < 760 ? 170 : 250;
-      if (route.place === "contact" && isTraced(img)) show(stage, keep(`hand ${photo}`, () => ({ ...hand(img, across), key: `hand ${photo}` })));
-      else show(stage, keep(`${isFace ? "face" : "sheet"} ${photo}`, () => (isFace ? { ...portrait(img, across), key: `face ${photo}` } : picture(`sheet ${photo}`, img, across))));
+      /* as many lights as the screen can show apart from each other, and as the device can draw */
+      const across = (apart: number, most: number) => Math.round(Math.max(140, Math.min(most, fine / apart)));
+      if (open) {
+        const key = `hand ${photo}`, made = kept.current.get(key) ?? { ...await unhurried(hand(open, across(3.5, 260), letters)), key };
+        const scene = keep(key, () => made);
+        if (!gone) show(stage, scene);
+        return;
+      }
+      const img = await photoFrom(photo);
+      if (!gone) show(stage, keep(`sheet ${photo}`, () => picture(`sheet ${photo}`, img, stage.width < 760 ? 170 : 250)));
     }).catch((error) => {
       console.warn("This photo could not be read:", photo, error);
       if (!gone) show(stage, keep("quiet", quiet));
     });
     return () => { gone = true; };
-  }, [stage, unit, inside, waiting, repoFiles, photo, route.place, histories, show, field, store, units, name, coversOf, records, bank, job, awards, postersOf, road, spot.street, trying, draft, reader]);
-
+  }, [stage, unit, inside, waiting, repoFiles, photo, route.place, histories, show, field, store, units, name, coversOf, records, bank, job, awards, postersOf, road, spot.street, trying, draft, reader, stack, badge, letters]);
   useEffect(() => {
     if (stage) stage.onFrame = () => {
       overlay.current?.place();
@@ -372,11 +418,27 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       if (calendar === "opening" && stage.scene === field?.scene && stage.look.replay === 1) setCalendar(null);
     };
   }, [stage, calendar, field]);
+  useEffect(() => { threw.current = shown.out; badge?.pass.throw(shown.out); }, [badge, shown.out]);
   const atVault = route.place === "projects" && !unit, atBank = route.place === "experience";
-  useEffect(() => { if (stage && (atVault || atBank)) stage.picked = touched === null ? -9 : atBank ? touched - first : touched; }, [stage, atVault, atBank, touched, first, scene]);
-  useEffect(() => { bank?.bank.open(door - first); }, [bank, door, first]);
+  useEffect(() => { if (stage && (atVault || atBank)) stage.picked = touched === null || (atBank && !shut && touched === door) ? -9 : atBank ? touched - first : touched; }, [stage, atVault, atBank, touched, first, scene, shut, door]);
+  useEffect(() => { bank?.bank.open(shut ? null : door - first); }, [bank, door, first, shut]);
+  const openDoor = (at: number, open: boolean) => { if (open) { setDoor(at); setShut(false); } else if (at === door) setShut(true); };
+  /** The card was read: the next door opens, after the last one the first. */
+  const doors = records.reduce((n, r) => n + r.points.length, 0), nextDoor = () => { if (doors > 0) openDoor(shut ? door : (door + 1) % doors, shut || doors > 1); };
   useEffect(() => { bank?.bank.touch(atBank && touched !== null ? touched - first : null); }, [bank, atBank, touched, first]);
   useEffect(() => { if (stage) stage.apart = apart; }, [stage, apart, opened]);
+  /* the folder in the hand, and the day that its commits are shown up to */
+  const past = unit?.repo ? histories[unit.repo] : undefined, tallies = useMemo(() => (past && !past.partial ? talliesOf(past.commits) : []), [past]);
+  useEffect(() => {
+    const lifts = opened?.core.lifts;
+    lifts?.lift(lifted);
+    /* what was lifted in the picture is read in the text */
+    if (lifted !== null && found.current) words.current?.querySelector(".sg-folders")?.scrollIntoView({ block: stage?.stacked ? "start" : "nearest", behavior: stage?.still ? "auto" : "smooth" });
+    found.current = false;
+    return () => lifts?.lift(null);
+  }, [opened, lifted, stage]);
+  useEffect(() => { if (stage) stage.until = when === null || !tallies[when] ? null : playedTo(tallies[when].total, tallies.at(-1)!.total); }, [stage, when, tallies, opened]);
+  const hold: Hold = { lifted, onLift: setLifted, when, onWhen: setWhen, tallies, whose: shareOf(past) !== null };
   useEffect(() => { if (stage) stage.group = pointed && { kind: pointed.kind, ids: pointed.kind === 1 ? pointed.ids : undefined }; }, [stage, pointed, opened]);
 
   /* ── the street ── */
@@ -425,11 +487,13 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     before.current = route.unit;
     if (state === "off") return;
     el.scrollTo(0, 0);
-    if (state === "html" || (has !== document.body && has !== el)) return;
+    if (state === "html" || (has !== document.body && has !== el && !has?.closest("[hidden]"))) return;
     const row = left && [...el.querySelectorAll<HTMLElement>(".sg-rows a")].find((a) => a.getAttribute("href") === left);
     if (row) row.focus();
     else el.focus({ preventScroll: true });
   }, [route, state]);
+  /* in Contact the form itself says what became of the message */
+  useEffect(() => { if (route.place === "contact") toast.dismiss(NOTICE); }, [route.place]);
   useEffect(() => {
     if (route.place === "about") return;
     const old = document.title;
@@ -441,43 +505,53 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
     const key = (e: KeyboardEvent) => {
       typed.current = true;
       if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
-      setFace((f) => (f.shown ? { shown: false, held: false } : f));
-      if (routeOf(location.hash, units).unit) go({ place: "projects", unit: null });
+      if (lifted !== null || when !== null) { putBack(); return; }
+      const now = routeOf(location.hash, units);
+      if (now.unit) go({ place: "projects", unit: null });
+      else if (now.place === "about") setShown((s) => (s.at !== null ? { ...s, at: null, held: false } : s.out ? NONE : s));
     };
     window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", press);
     return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", press); };
-  }, [go, units]);
+  }, [go, units, lifted, when, putBack]);
 
   const all = state === "html" || state === "off", drawn = state === "on" && !!stage && scene !== null;
-  const faceOn = face.shown || face.held;
-  const setView = (v: View) => unit && setViews((old) => ({ ...old, [unit.id]: v }));
+  const setView = (v: View) => { putBack(); if (unit) setViews((old) => ({ ...old, [unit.id]: v })); };
   const tool = <BenchPanel draft={draft} fields={fields} onDraft={setDraft} onCaret={setCaret} onPoint={setPointed} />;
   const panel: Record<Place, ReactNode> = {
-    about: <About config={config} contacts={contacts} name={name} histories={histories} photo={face.shown} onPhoto={config?.avatar_url && !all ? () => { setCalendar(null); setFace((f) => ({ ...f, shown: !f.shown })); } : undefined} projects={units.length > 0} calendar={calendar === "open"} onCalendar={all ? undefined : () => { setFace({ shown: false, held: false }); setCalendar((c) => (c === "open" ? null : "open")); }} onGo={all ? undefined : go} />,
+    about: <About config={config} contacts={contacts} name={name} histories={histories} stack={stack} units={units} shown={shown} onShown={all ? undefined : (next) => { setCalendar(null); setShown(next); }} calendar={calendar === "open"} onCalendar={all ? undefined : () => { setShown(NONE); setCalendar((c) => (c === "open" ? null : "open")); }} onGo={all ? undefined : go} />,
     projects: unit && !all ? (
       <Work
-        unit={unit} owner={name} history={unit.repo ? histories[unit.repo] : undefined} waiting={unit.repo !== null && opened?.unit !== unit.id} view={view} apart={apart > 0.5} tool={unit.repo === BENCH ? tool : undefined}
+        unit={unit} owner={name} history={unit.repo ? histories[unit.repo] : undefined} waiting={unit.repo !== null && opened?.unit !== unit.id} view={view} apart={apart > 0.5} tool={unit.repo === BENCH ? tool : undefined} hold={hold}
         inside={opened?.unit === unit.id && opened.repo ? {
-          layers: opened.layers, shown: opened.files.length, total: opened.repo.total, asOf: opened.repo.asOf,
+          repo: opened.repo.repo, files: opened.files, layers: opened.layers, shown: opened.files.length, total: opened.repo.total, asOf: opened.repo.asOf,
           languages: languagesOf(opened.files).map((l) => ({ ...l, colour: `rgb(${tintOf(l.name).map((v) => Math.round(v * 255)).join(" ")})` }))
         } : null}
         onView={setView} onGo={go} onApart={() => setApart((a) => (a > 0.5 ? 0 : 1))} onPoint={setPointed} onOpen={(at) => setInspecting({ title: unit.title, shots, at })}
       />
     ) : <><Projects units={units} histories={histories} onGo={all ? undefined : go} at={touched} onPreview={(at) => { setTouched(at); chosen.current = at; store?.rack.choose(at); }} />{all && units.map((u) => <Plain key={u.id} unit={u} tool={u.repo === BENCH && state === "off" ? tool : undefined} />)}</>,
-    experience: <Experience records={records} open={door} at={touched} onOpen={all ? undefined : setDoor} onPoint={setTouched} />,
+    experience: <Experience records={records} open={shut ? -1 : door} at={touched} onOpen={all ? undefined : (at) => openDoor(at, shut || at !== door)} onPoint={setTouched} />,
     achievements: <Achievements awards={awards} at={spot.at ? from_ + spot.at - 1 : -1} onAt={all ? undefined : walkTo} />,
-    contact: <Contact contacts={contacts} onSent={() => stage?.thank()} />
+    contact: (
+      <Contact
+        contacts={contacts} onSending={(on) => letters.hold(on)} onSuccess={() => { letters.send(); if (!scene?.ways) stage?.thank(); }}
+        /* they come out of the side of the field that is next to the hand */
+        onLetters={(n, field) => letters.type(n, stage?.stacked ? [field.x + field.width / 2, field.y] : [field.right, field.y + field.height / 2])}
+      />
+    )
   };
   /** What a mouse can do here, and what a finger can. */
   const hint = trying ? ["Click a word to change it, drag to turn the page", "Tap a word to change it, drag to turn the page"]
-    : inside ? ["Drag to turn, scroll to pull apart, click a light to open it on GitHub", "Drag to turn, spread to pull apart, tap a light"]
-    : atVault && units.length > 0 ? ["Drag a ring to turn it, click a project to open it", "Drag a ring to turn it, tap a project to open it"]
+    : inside && lifted !== null ? [opened?.repo ? "Click a file to open it on GitHub, click beside it to put the folder back" : "Click beside it to put it back", "Tap a file to read it, tap beside it to put the folder back"]
+    : inside ? [`Click a folder to lift it out, ${tallies.length > 1 ? "drag the ring to go back in time, " : ""}scroll to pull apart`, `Tap a folder to lift it out${tallies.length > 1 ? ", drag the ring to go back in time" : ", drag to turn"}`]
+    : atVault && units.length > 0 ? ["Drag sideways to turn a ring, pull a project down to open it", "Swipe to turn a ring, pull a project down to open it"]
     : calendar === "opening" ? ["Any key skips this", "Tap to skip this"]
-    : atBank && records.some((r) => r.points.length) ? ["Click a door to open it, drag to look around", "Tap a door to open it, drag to look around"]
-    : atStreet && awards.length ? ["Scroll to walk down the street, click a screen to stop at it", "Swipe up to walk, tap a screen to stop at it"]
+    : atBank && records.some((r) => r.points.length) ? tip ? [tip, tip] : doors > 1 ? ["Pull the card down to open the next door, or pull a door by hand", "Pull the card down, or pull a door by hand"] : ["Pull the card down, or pull the door by hand", "Pull the card down, or pull the door by hand"]
+    : atStreet && awards.length ? ["Scroll to walk, drag to look around, click a screen to stop at it", "Swipe up to walk, sideways to look around"]
     : field ? ["Drag to turn, click a light to open it on GitHub", "Drag to turn, tap a light to read it"]
-    : route.place === "about" && photo ? faceOn ? null : ["Move the light with your pointer, hold to see the photo", "Hold to see the photo"]
+    : route.place === "about" && stack.length > 0 ? far !== null ? Array(2).fill(!far ? "Pull further" : shown.out ? "Let go to drop the logos" : "Let go")
+      : shown.out ? ["Point at a logo to see where I used it, or pull again to let them fall", "Tap a logo to see where I used it, or pull again"] : ["Pull the card down and let go", "Pull the card down and let go"]
+    : route.place === "contact" && scene?.ways ? Array(2).fill("Every letter you write is a light in my hand")
     : unit && shot ? ["Point to see the photo, click to open it", "Slide over it to see the photo, tap to open it"] : null;
 
   return (
@@ -489,26 +563,30 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
 
       {drawn && opened && inside && scene === opened.core.scene && (
         <CoreOverlay
-          key={opened.unit} ref={overlay} stage={stage} core={opened.core} files={opened.files} repo={opened.repo?.repo ?? null} label="The files and commits of this project."
+          key={opened.unit} ref={overlay} stage={stage} core={opened.core} files={opened.files} repo={opened.repo?.repo ?? null} label="The files and commits of this project." hold={{ ...hold, onLift: (at) => { found.current = true; setLifted(at); } }}
           layers={opened.layers.map((l) => ({ name: l.name, count: opened.repo ? l.files.length : null }))} onApart={(by) => setApart((a) => Math.max(0, Math.min(1, a + by)))}
         />
       )}
       {drawn && trying && page && scene.like === page.scene.like && <BenchOverlay ref={overlay} stage={stage} bench={page} caret={caret} onPick={(part, index) => edit(fields.current, draft, part, index)} />}
       {drawn && field && scene === field.scene && <FieldOverlay ref={overlay} stage={stage} field={field} open={calendar === "open"} />}
-      {drawn && atVault && store && scene === store.scene && <VaultOverlay ref={overlay} stage={stage} vault={store} names={names} onTouch={setTouched} onOpen={(at) => go({ place: "projects", unit: units[at].id })} />}
-      {drawn && atBank && bank && scene === bank.scene && <LockersOverlay ref={overlay} stage={stage} lockers={bank} over={touched} onTouch={(at) => setTouched(at === null ? null : at + first)} onOpen={(at) => setDoor(at + first)} />}
+      {drawn && route.place === "projects" && store && scene === store.scene && <VaultOverlay ref={overlay} stage={stage} vault={store} names={names} covers={fronts} busy={!atVault} onTouch={setTouched} onOpen={(at) => go({ place: "projects", unit: units[at].id })} />}
+      {drawn && atBank && bank && scene === bank.scene && <LockersOverlay ref={overlay} stage={stage} lockers={bank} photo={config?.avatar_url || null} onTouch={(at) => setTouched(at === null ? null : at + first)} onOpen={(at, open) => openDoor(at + first, open)} onNext={nextDoor} onTip={setTip} />}
       {drawn && atStreet && road && scene === road.scene && (
         <StreetOverlay
           key={scene.key} ref={overlay} stage={stage} street={road} photos={awards.slice(from_, from_ + LONG).map((a, i) => (road.boards[i]?.photo ? a.image_url || null : null))} onAt={setAt}
           onPick={(board) => { const a = awards[from_ + board]; if (road.walk.stop === board && road.boards[board].photo && a.image_url) setInspecting({ title: a.title, shots: [{ url: a.image_url, label: a.date, group: "Screens" }], at: 0 }); else walkTo(from_ + board); }}
         />
       )}
-      {drawn && scene.key.startsWith("hand ") && <TurnOverlay stage={stage} label={`${name} holding up an open hand.`} />}
+      {drawn && route.place === "about" && badge && scene === badge.scene && (
+        <PassOverlay
+          key={scene.key} ref={overlay} stage={stage} made={badge} photos={[config?.avatar_url, config?.hover_avatar_url].filter((url, i, all): url is string => !!url && all.indexOf(url) === i)}
+          name={name} line={stage.stacked || stage.free.h < 520 ? null : onCard(config?.about_me)} stack={stack} shown={shown} uses={(tech, links) => <Uses tech={tech} units={units} links={links} onGo={go} />} onShown={setShown} onFar={setFar}
+        />
+      )}
+      {drawn && scene.key.startsWith("hand ") && <TurnOverlay stage={stage} label={`${name} holding up an open hand. Every letter written in the form is a light in it.`} />}
       {drawn && !field && photo && scene.plane && scene.key.endsWith(photo) && (
         <PhotoOverlay
-          key={photo} ref={overlay} stage={stage} src={photo} alt={route.place === "about" || route.place === "contact" ? name : unit ? `${unit.title}, ${shot?.label}` : ""}
-          whole={route.place === "about" && faceOn} portrait={route.place === "about" || route.place === "contact"}
-          onHold={route.place === "about" ? (held) => setFace((f) => (f.held === held ? f : { ...f, held })) : undefined}
+          key={photo} ref={overlay} stage={stage} src={photo} alt={unit ? `${unit.title}, ${shot?.label}` : name}
           onOpen={unit && shot ? () => setInspecting({ title: unit.title, shots, at: view.shot }) : undefined}
         />
       )}
@@ -516,8 +594,9 @@ export function SignalPortfolio({ data, repos, histories }: { data: PortfolioDat
       <Bar ref={bar} name={name} places={places} at={all ? undefined : route.place} onGo={all ? undefined : go} />
 
       <main ref={words} id="words" className="sg-words" tabIndex={-1} aria-label={all ? undefined : label} data-lenis-prevent>
-        {places.filter((p) => all || p.place === route.place).map((p) => (
-          <div key={p.place + (all ? "" : route.unit ?? "")} id={all ? p.anchor : undefined} className="sg-place">{panel[p.place]}</div>
+        {/* the form is always there: what was written, and what became of it, are still in it when one comes back */}
+        {places.filter((p) => all || p.place === route.place || p.place === "contact").map((p) => (
+          <div key={p.place === "contact" ? p.place : p.place + (all ? "" : route.unit ?? "")} id={all ? p.anchor : undefined} hidden={!all && p.place !== route.place} className="sg-place">{panel[p.place]}</div>
         ))}
       </main>
       {hint && !all && <p className="sg-hint" aria-hidden><span>{hint[0]}</span><span>{hint[1]}</span></p>}

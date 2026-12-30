@@ -3,8 +3,9 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Repo } from "@/lib/github";
 import type { PortfolioData } from "@/lib/types";
-import { historyOf, repoOf, sourceFiles, type RepoFiles, type RepoHistory } from "@/lib/evidence-rules";
+import { historyOf, mainLanguages, repoOf, sourceFiles, type RepoFiles, type RepoHistory } from "@/lib/evidence-rules";
 import saved from "@/data/evidence.json";
+import site from "../../package.json";
 
 const DAY = 60 * 60 * 24;
 const MOST_PAGES = 10;
@@ -59,6 +60,16 @@ export async function getHistories(data: PortfolioData, repos: Repo[]): Promise<
   }));
   return Object.fromEntries(found.filter((f): f is [string, RepoHistory] => Boolean(f[1])));
 }
+
+/** What each repository is mostly written in. One whose files cannot be read is left out. */
+export async function getLanguages(data: PortfolioData, repos: Repo[]): Promise<Record<string, string[]>> {
+  const found = await Promise.all(linkedRepos(data, repos).map(async (repo) => [repo, mainLanguages((await getFiles(repo))?.files ?? [])] as const));
+  return Object.fromEntries(found.filter(([, names]) => names.length > 0));
+}
+
+const PACKAGES = { react: "React", next: "Next.js", "@supabase/supabase-js": "Supabase", typescript: "TypeScript", tailwindcss: "Tailwind CSS" };
+/** The technologies this site is made with, as far as its own list of packages has them. */
+export const siteStack = Object.entries(PACKAGES).filter(([name]) => name in site.dependencies || name in site.devDependencies).map(([, tech]) => tech);
 
 export async function getFiles(repo: string): Promise<RepoFiles | null> {
   try {

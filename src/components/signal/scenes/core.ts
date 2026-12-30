@@ -1,10 +1,17 @@
 import { AMBER, clamp, Cloud, KIND, MINE, pack, rnd, TEAM, type Colour, type Scene, type Vec3 } from "../engine/cloud";
+import { Lifts } from "../engine/lifts";
 import { binsOf, languageOf, monthsOf, type Commit, type FileLayer, type SourceFile } from "@/lib/evidence-rules";
 
 /** Something in the picture that can be pointed at. */
 export type Box = [min: Vec3, max: Vec3];
 export type Spot = { id: number; at: Vec3; layer: number; file?: number; commit?: Commit; /** When the picture holds more than one repository. */ repo?: string; box?: Box };
-export type Core = { scene: Scene; spots: Spot[]; boards: { layer: number; box: Box }[]; /** Where the name of each layer goes. */ names: { layer: number; at: Vec3 }[]; /** The start of each month on the dial. */ months: { text: string; at: Vec3 }[] };
+export type Core = { scene: Scene; spots: Spot[]; boards: { layer: number; box: Box }[]; /** Where the name of each layer goes. */ names: { layer: number; at: Vec3 }[]; /** The start of each month on the dial. */ months: { text: string; at: Vec3 }[]; /** The boards as they are moved by hand. */ lifts?: Lifts; dial?: Dial; /** How far the files stand apart. */ pitch?: number };
+/** The ring of commits: its radius and height, where its first step begins, and how wide and how many the steps are. */
+export type Dial = { r: number; y: number; start: number; one: number; steps: number };
+/** How much of the history has to be lit for the first `count` of `all` commits to show. The shader lights them one after another. */
+export const playedTo = (count: number, all: number) => (count >= all ? 1 : (count - 0.5) / Math.max(1, all - 1) / 1.12);
+/** What is part of layer `n` for the boxes that hide things. */
+const ON = (n: number) => -300 - n;
 
 /** Steel and lamp light: a language is a shade between cold and warm, never a toy colour. */
 const TINTS: Record<string, Colour> = {
@@ -41,7 +48,7 @@ export function core(key: string, files: SourceFile[], layers: FileLayer[], comm
       const x = (col - (used - 1) / 2) * pitch, z = (row - (rows - 1) / 2) * pitch;
       block(cloud, kind, file, [x, y, z], w, h, step, cell, pack(tintOf(languageOf(path))));
       const box: Box = [[x - w / 2 + 0.06, y, z - w / 2 + 0.06], [x + w / 2 - 0.06, y + h - 0.06, z + w / 2 - 0.06]];
-      cloud.solid(...box, L);
+      cloud.solid(...box, ON(L));
       spots.push({ id: file, at: [x, y + h * 0.6, z], layer: L, file, box });
       /* each file is wired to the lane in front of it. Files of one folder share an unbroken lane; a new folder starts at a ring */
       const lane = z + pitch / 2, folder = path.slice(0, path.lastIndexOf("/") + 1), same = (j: number) => j >= 0 && j < layer.files.length && Math.floor(j / c) === row && files[layer.files[j]][0].slice(0, folder.length) === folder && !files[layer.files[j]][0].slice(folder.length).includes("/");
@@ -61,13 +68,14 @@ export function core(key: string, files: SourceFile[], layers: FileLayer[], comm
     cloud.line([sx * (inner.x - 1.1), 0, sz * (inner.z - 2.2) + k * 0.5], [sx * (inner.x - 1.1), top, sz * (inner.z - 2.2) + k * 0.5], 0.5 * q, 0.34 * q, 0.85, KIND.cable, -10 - i, i % 3 ? 0 : AMBER);
   }
 
-  const months = dial(cloud, spots, commits, radius, q);
+  const lifts = new Lifts(sizes.map(({ x, z }, L) => ({ x, z, y: L * STEP })));
+  const [months, ring] = dial(cloud, spots, commits, radius, q);
   for (let i = 0; i < 1100 / q; i++) cloud.add((rnd(i) - 0.5) * 230, -8 + rnd(i, 2) * 110, (rnd(i, 3) - 0.5) * 200, 0.3 + rnd(i, 6) * 0.2, 0.08 + rnd(i, 4) ** 3 * 0.4, KIND.dust);
 
   const height = top + 7;
   return {
-    spots, names, boards, months,
-    scene: { key, cloud, w: radius * 2 + 9, h: height * 0.94 + radius * 0.98 + 14, taller: Math.max(0, layers.length - 1) * 0.86, target: [0, height / 2 - 12, 0], yaw: 0.52, pitch: 0.42, mode: 1, glow: 0.62, sway: 0, orbit: true, blur: 0.3, fog: 0.004 }
+    spots, names, boards, months, lifts, dial: ring, pitch,
+    scene: { moves: lifts, key, cloud, w: radius * 2 + 9, h: height * 0.94 + radius * 0.98 + 14, taller: Math.max(0, layers.length - 1) * 0.86, target: [0, height / 2 - 12, 0], yaw: 0.52, pitch: 0.42, mode: 1, glow: 0.62, sway: 0, orbit: true, blur: 0.3, fog: 0.004 }
   };
 }
 
@@ -84,7 +92,7 @@ function board(cloud: Cloud, kind: number, y: number, X: number, Z: number, q: n
   ring(-1.3, 0.36 * q, 0.42, 0.5 * q);
   for (let x = -X + 3; x < X - 3; x += 0.62 * q) if (Math.floor((x + X) / 5.4) % 2) for (let d = 0; d < 1.5; d += 0.42 * q) at(x, y + 0.02, Z - 0.5 - d, 0.3 * q, 0.66);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 0; i < 14; i++) { const t = (i / 14) * Math.PI * 2; at(sx * (X - 1.3) + Math.sin(t) * 0.62, y + 0.05, sz * (Z - 1.3) + Math.cos(t) * 0.62, 0.3 * q, 0.7); }
-  cloud.solid([-X, y - 1.3, -Z], [X, y - 0.05, Z], layer);
+  cloud.solid([-X, y - 1.3, -Z], [X, y - 0.05, Z], ON(layer));
 }
 
 /** A place with no file in it: only the outline of the pad. */
@@ -123,7 +131,7 @@ function block(cloud: Cloud, kind: number, id: number, [cx, y, cz]: Vec3, w: num
 }
 
 /** The commits around the project, clockwise from the first day to the last. */
-function dial(cloud: Cloud, spots: Spot[], commits: Commit[], R: number, q: number): Core["months"] {
+function dial(cloud: Cloud, spots: Spot[], commits: Commit[], R: number, q: number): [Core["months"], Dial] {
   const round = (r: number, y: number, step: number, cell: number, tone: number, kind = 0, hue = 0) => {
     const n = Math.round((r * Math.PI * 2) / step);
     for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; cloud.add(Math.sin(t) * r, y, Math.cos(t) * r, cell, tone, kind, -1, hue); }
@@ -156,5 +164,5 @@ function dial(cloud: Cloud, spots: Spot[], commits: Commit[], R: number, q: numb
       order++;
     });
   });
-  return months.length > 8 ? months.filter((_, i) => i % Math.ceil(months.length / 8) === 0) : months;
+  return [months.length > 8 ? months.filter((_, i) => i % Math.ceil(months.length / 8) === 0) : months, { r: R, y: DIAL, start, one, steps: bins.length }];
 }

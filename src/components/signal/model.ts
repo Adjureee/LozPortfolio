@@ -135,6 +135,26 @@ export function partsOf(tech: string[]): { name: string; parts: string[] }[] {
   return LAYERS.map((layer) => ({ name: layer === "Other" ? "Also used" : layer, parts: known.filter((t) => t.layer === layer).map((t) => t.name) })).filter((l) => l.parts.length > 0);
 }
 
+/** `units` are the places of the projects that use it, `here` whether this site does. */
+export type Tech = { name: string; units: number[]; here: boolean };
+
+/**
+ * Every technology with the projects that use it, the most used first: what the CMS lists, what a repository is mostly
+ * written in, and what this site is made with. Different spellings of a known name count as one.
+ */
+export function stackOf(units: Unit[], languages: Record<string, string[]>, madeWith: string[]): Tech[] {
+  const found = new Map<string, Tech>();
+  const at = (raw: string) => { const { name } = techOf(raw), key = keyOf(name) || name.toLowerCase(); if (!found.has(key)) found.set(key, { name, units: [], here: false }); return found.get(key)!; };
+  units.forEach((unit, i) => {
+    /* a repository also holds kinds of files that are no technology by themselves */
+    const written = (unit.repo && languages[unit.repo]) || [];
+    for (const raw of [...unit.tech, ...written.filter((name) => KNOWN.has(keyOf(name)))]) { const tech = at(raw); if (!tech.units.includes(i)) tech.units.push(i); }
+  });
+  madeWith.forEach((raw) => { at(raw).here = true; });
+  const uses = (t: Tech) => t.units.length + Number(t.here), layer = (t: Tech) => LAYERS.indexOf(techOf(t.name).layer);
+  return [...found.values()].sort((a, b) => uses(b) - uses(a) || layer(a) - layer(b) || a.name.localeCompare(b.name));
+}
+
 /* ── Records ──────────────────────────────────────────────────────── */
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -162,3 +182,9 @@ export function joinPoints(points: string[]): string[] {
   }
   return out;
 }
+
+/** A picture of the CMS as a small copy from our own image route, `wide` points wide. Only for pictures that the route may read. */
+export const small = (url: string, wide: 640 | 1080) => (url.startsWith("https://res.cloudinary.com/") ? `/_next/image?url=${encodeURIComponent(url)}&w=${wide}&q=75` : url);
+
+/** Where a file can be read on GitHub. */
+export const sourceOf = (repo: string, path: string) => `https://github.com/${repo}/blob/HEAD/${path.split("/").map(encodeURIComponent).join("/")}`;

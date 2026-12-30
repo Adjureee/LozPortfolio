@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
 registerHooks({ resolve: (id, context, next) => next(id.startsWith("@/") ? new URL(`../src/${id.slice(2)}.ts`, import.meta.url).href : id, context) });
-const { byYear, calm, hashOf, HOME, joinPoints, linkLabel, mediaOf, monthOf, newestFirst, OPEN_SOURCE, ownPhoto, partsOf, PLACES, placesOf, routeOf, techOf, unitsOf } = await import("../src/components/signal/model.ts");
+const { byYear, calm, hashOf, HOME, joinPoints, linkLabel, mediaOf, monthOf, newestFirst, OPEN_SOURCE, ownPhoto, partsOf, PLACES, placesOf, routeOf, stackOf, techOf, unitsOf } = await import("../src/components/signal/model.ts");
 
 let seed = 7;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -102,6 +102,23 @@ test("a link is called what it is, and technologies are named and layered once",
   const layers = { Interface: ["HTML5", "CSS3", "JavaScript", "TypeScript", "Tailwind CSS", "React", "Next.js", "Flutter"], Application: ["PHP", "Laravel", "Java", "Python", "FastAPI", "Django", "Node.js", "Apache"], Data: ["MySQL", "PostgreSQL", "Supabase", "Firebase", "SQLite"], Tools: ["PostCSS", "Git", "Figma", "Docker", "Vite"] };
   for (const [layer, names] of Object.entries(layers)) for (const name of names) for (const raw of [name, name.toLowerCase(), name.replace(/[ .]/g, "")]) assert.deepEqual(techOf(raw), { name, layer });
   assert.deepEqual([calm("HELLO THERE"), calm("As written"), calm("")], ["Hello there", "As written", ""]);
+});
+
+test("every technology belongs to a project that is shown, or to this site, once and most used first", () => {
+  const unit = (id, tech, repo) => ({ id, tech, repo });
+  const stack = stackOf([unit("a", ["PHP", "Javascript", "HTML"], "one"), unit("b", ["JavaScript", "php", "html5", "Laravel", " Rust "], null), unit("c", [], "two")], { one: ["PHP", "Blade"], two: ["TypeScript", "Dockerfile"], gone: ["Java"] }, ["React", "TypeScript"]);
+  assert.deepEqual(stack.map((t) => [t.name, t.units.join(), t.here]), [
+    ["HTML5", "0,1", false], ["JavaScript", "0,1", false], ["TypeScript", "2", true], ["PHP", "0,1", false], ["React", "", true], ["Laravel", "1", false], ["Rust", "1", false]]);
+  assert.deepEqual(stackOf([unit("a", ["日本", "Ωmega"], null), unit("b", ["日本"], null)], {}, []).map((t) => [t.name, t.units.length]), [["日本", 2], ["Ωmega", 1]], "a name in other letters is a name too");
+  assert.deepEqual(stackOf([], {}, []), []);
+  for (let n = 0; n < 300; n++) {
+    const units = unitsOf(some(9, project), some(5, (i) => repo(`r${i}`))), files = Object.fromEntries(units.filter((u) => u.repo).map((u) => [u.repo, some(3, () => pick(["PHP", "Blade", "Java", "Python", "HTML"]))]));
+    const made = stackOf(units, files, ["React"]), uses = made.map((t) => t.units.length + Number(t.here));
+    assert.ok(uses.every((v, i) => v > 0 && (i === 0 || v <= uses[i - 1])), "each has a use, the most used first");
+    assert.equal(new Set(made.map((t) => t.name.toLowerCase().replace(/[^a-z0-9+#]/g, ""))).size, made.length, "none twice");
+    for (const t of made) { assert.equal(new Set(t.units).size, t.units.length); for (const at of t.units) assert.ok([...units[at].tech, ...(files[units[at].repo] ?? [])].some((raw) => techOf(raw).name === t.name), `${units[at].title} does use ${t.name}`); }
+    units.forEach((u, i) => u.tech.forEach((raw) => assert.ok(made.some((t) => t.name === techOf(raw).name && t.units.includes(i)), `${raw} is not lost`)));
+  }
 });
 
 test("records run from what is still going on to the oldest, undated ones last, none lost", () => {

@@ -6,7 +6,7 @@ export type Dot = (u: number, v: number, out: number, cell: number, tone: number
 
 /** The outline of a panel that stands on v0 and is 2w wide. */
 export const edge = (dot: Dot, w: number, v0: number, v1: number, out: number, step: number, cell: number, tone: number, hue = 0) => {
-  const nu = Math.round((w * 2) / step), nv = Math.round((v1 - v0) / step);
+  const nu = Math.max(1, Math.round((w * 2) / step)), nv = Math.max(1, Math.round((v1 - v0) / step));
   for (let i = 0; i <= nu; i++) { const u = -w + (w * 2 * i) / nu; dot(u, v0, out, cell, tone, hue); dot(u, v1, out, cell, tone, hue); }
   for (let j = 1; j < nv; j++) { const v = v0 + ((v1 - v0) * j) / nv; dot(-w, v, out, cell, tone, hue); dot(w, v, out, cell, tone, hue); }
 };

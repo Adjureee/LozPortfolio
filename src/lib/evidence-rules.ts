@@ -93,6 +93,9 @@ export function languagesOf(files: SourceFile[]): { name: string; files: number[
   return [...found].map(([name, list]) => ({ name, files: list })).sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
 }
 
+/** What a project is mostly written in: every language with at least a quarter of its files. */
+export const mainLanguages = (files: SourceFile[]): string[] => languagesOf(files).filter((l) => l.files.length * 4 >= files.length).map((l) => l.name);
+
 export type FileLayer = { name: string; /** Places in the file list, in path order. */ files: number[] };
 const MOST_LAYERS = 7;
 
@@ -143,6 +146,21 @@ export function binsOf(commits: Commit[], most = 96): { days: number; bins: Comm
   for (const c of commits) bins[Math.max(0, Math.floor((c[1] - first) / days))].push(c);
   return { days, bins };
 }
+
+export type Tally = { day: number; total: number; mine: number };
+/** How far the work had come at the end of each of those steps: the day, and how many commits there were by then. */
+export function talliesOf(commits: Commit[]): Tally[] {
+  const { days, bins } = binsOf(commits);
+  let total = 0, mine = 0;
+  return bins.map((bin, b) => {
+    total += bin.length;
+    mine += bin.filter((c) => c[2]).length;
+    return { day: Math.min(commits[0][1] + (b + 1) * days, commits.at(-1)![1] + 1) - 1, total, mine };
+  });
+}
+
+/** The same in words. Whose they are is only said where the numbers can carry it. */
+export const tallyLine = (t: Tally, whose: boolean) => `${t.total} commit${t.total === 1 ? "" : "s"}${whose ? `, ${t.mine} mine` : ""}`;
 
 export const bytesOf = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 

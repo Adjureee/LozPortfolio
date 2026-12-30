@@ -1,26 +1,19 @@
 $ node --test verify/rack.test.mjs
 mutate vault
 files src/components/signal/engine/rack.ts
-planted 40 of 146 possible edits (sampled, seed 1, at most 40).
-killed    27. The check failed on a planted defect.
-survived  13. The check passed with the defect in place.
+planted 24 of 200 possible edits (sampled, seed 1, at most 24).
+killed    18. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     27 of 40 caught of the defects that ran, 67.5%.
+score     18 of 24 caught of the defects that ran, 75%.
 
 survivors. Each is a defect the check did not notice.
-  src/components/signal/engine/rack.ts:6  arithmetic: * becomes /
-  src/components/signal/engine/rack.ts:27  number: 1 becomes 0
-  src/components/signal/engine/rack.ts:59  number: 1.5 becomes 2.5
-  src/components/signal/engine/rack.ts:59  number: 0.45 becomes 1.45
-  src/components/signal/engine/rack.ts:59  number: 0 becomes 1
-  src/components/signal/engine/rack.ts:77  arithmetic: / becomes *
-  src/components/signal/engine/rack.ts:77  arithmetic: * becomes /
-  src/components/signal/engine/rack.ts:77  number: 0.5 becomes 1.5
-  src/components/signal/engine/rack.ts:91  condition: still becomes true
-  src/components/signal/engine/rack.ts:96  compare: > becomes >=
-  src/components/signal/engine/rack.ts:101  number: 2 becomes 3
-  src/components/signal/engine/rack.ts:101  arithmetic: + becomes -
-  src/components/signal/engine/rack.ts:101  number: 1 becomes 0
+  src/components/signal/engine/rack.ts:19  number: 4 becomes 5
+  src/components/signal/engine/rack.ts:48  number: 0 becomes 1
+  src/components/signal/engine/rack.ts:107  arithmetic: * becomes /
+  src/components/signal/engine/rack.ts:120  number: 30 becomes 31
+  src/components/signal/engine/rack.ts:123  number: 6 becomes 7
+  src/components/signal/engine/rack.ts:124  compare: > becomes >=
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -30,43 +23,27 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  survived  src/components/signal/engine/rack.ts:6  arithmetic: * becomes /
-  killed    src/components/signal/engine/rack.ts:6  number: 2 becomes 3. exit 1
-  killed    src/components/signal/engine/rack.ts:25  number: 0 becomes 1. exit 1
-  killed    src/components/signal/engine/rack.ts:25  number: 1 becomes 0. exit 1
-  survived  src/components/signal/engine/rack.ts:27  number: 1 becomes 0
-  killed    src/components/signal/engine/rack.ts:32  arithmetic: * becomes /. exit 1
-  killed    src/components/signal/engine/rack.ts:32  arithmetic: * becomes /. exit 1
-  killed    src/components/signal/engine/rack.ts:42  number: 1 becomes 0. exit 1
-  killed    src/components/signal/engine/rack.ts:56  arithmetic: + becomes -. exit 1
-  killed    src/components/signal/engine/rack.ts:59  number: 1 becomes 0. exit 1
-  killed    src/components/signal/engine/rack.ts:59  number: 1 becomes 0. exit 1
-  survived  src/components/signal/engine/rack.ts:59  number: 1.5 becomes 2.5
-  killed    src/components/signal/engine/rack.ts:59  arithmetic: + becomes -. exit 1
-  survived  src/components/signal/engine/rack.ts:59  number: 0.45 becomes 1.45
-  killed    src/components/signal/engine/rack.ts:59  arithmetic: * becomes /. exit 1
-  survived  src/components/signal/engine/rack.ts:59  number: 0 becomes 1
-  killed    src/components/signal/engine/rack.ts:63  compare: === becomes !==. exit 1
-  killed    src/components/signal/engine/rack.ts:64  compare: !== becomes ===. exit 1
-  killed    src/components/signal/engine/rack.ts:64  arithmetic: + becomes -. exit 1
-  killed    src/components/signal/engine/rack.ts:67  compare: !== becomes ===. exit 1
-  killed    src/components/signal/engine/rack.ts:67  arithmetic: - becomes +. exit 1
-  killed    src/components/signal/engine/rack.ts:70  compare: > becomes >=. exit 1
-  survived  src/components/signal/engine/rack.ts:77  arithmetic: / becomes *
-  survived  src/components/signal/engine/rack.ts:77  arithmetic: * becomes /
-  survived  src/components/signal/engine/rack.ts:77  number: 0.5 becomes 1.5
-  killed    src/components/signal/engine/rack.ts:83  number: 2 becomes 3. exit 1
-  killed    src/components/signal/engine/rack.ts:84  arithmetic: - becomes +. exit 1
-  killed    src/components/signal/engine/rack.ts:88  boolean: true becomes false. exit 1
-  killed    src/components/signal/engine/rack.ts:90  condition: j === this.held becomes false. exit 1
-  survived  src/components/signal/engine/rack.ts:91  condition: still becomes true
-  killed    src/components/signal/engine/rack.ts:92  arithmetic: * becomes /. exit 1
-  killed    src/components/signal/engine/rack.ts:95  arithmetic: + becomes -. exit 1
-  killed    src/components/signal/engine/rack.ts:95  number: 1 becomes 0. exit 1
-  killed    src/components/signal/engine/rack.ts:95  arithmetic: - becomes +. exit 1
-  killed    src/components/signal/engine/rack.ts:96  operand: delete this.whenOut &&. exit 1
-  killed    src/components/signal/engine/rack.ts:96  logic: && becomes ||. exit 1
-  survived  src/components/signal/engine/rack.ts:96  compare: > becomes >=
-  survived  src/components/signal/engine/rack.ts:101  number: 2 becomes 3
-  survived  src/components/signal/engine/rack.ts:101  arithmetic: + becomes -
-  survived  src/components/signal/engine/rack.ts:101  number: 1 becomes 0
+  killed    src/components/signal/engine/rack.ts:6  arithmetic: / becomes *. exit 1
+  survived  src/components/signal/engine/rack.ts:19  number: 4 becomes 5
+  killed    src/components/signal/engine/rack.ts:31  arithmetic: * becomes /. exit 1
+  killed    src/components/signal/engine/rack.ts:36  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/rack.ts:48  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/rack.ts:48  number: 0 becomes 1
+  killed    src/components/signal/engine/rack.ts:58  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/rack.ts:73  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/rack.ts:76  compare: < becomes <=. exit 1
+  killed    src/components/signal/engine/rack.ts:81  compare: < becomes <=. exit 1
+  killed    src/components/signal/engine/rack.ts:83  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/rack.ts:89  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/rack.ts:89  arithmetic: * becomes /. exit 1
+  killed    src/components/signal/engine/rack.ts:104  compare: < becomes <=. exit 1
+  killed    src/components/signal/engine/rack.ts:105  number: 0.05 becomes 1.05. exit 1
+  killed    src/components/signal/engine/rack.ts:107  arithmetic: + becomes -. exit 1
+  survived  src/components/signal/engine/rack.ts:107  arithmetic: * becomes /
+  killed    src/components/signal/engine/rack.ts:112  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/rack.ts:112  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/rack.ts:120  number: 30 becomes 31
+  killed    src/components/signal/engine/rack.ts:120  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/rack.ts:123  compare: === becomes !==. exit 1
+  survived  src/components/signal/engine/rack.ts:123  number: 6 becomes 7
+  survived  src/components/signal/engine/rack.ts:124  compare: > becomes >=

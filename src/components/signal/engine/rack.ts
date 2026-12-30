@@ -13,6 +13,10 @@ export const AIM = -0.42;
 export const REACH = 15;
 /** How far out a unit comes when the pointer is on it, as a part of that. */
 const PEEK = 0.2;
+/** Drawn out further than this by hand it opens. Let go before, and it slides back. */
+export const HALF = 0.5;
+/** The parts of a unit that do not simply go along with it. The number of the unit plus this many times UNITS is their id. */
+export const PART = { clamp: 1, bolt: 2, rail: 3, inside: 4 };
 
 export type Seat = { ring: number; angle: number };
 export type Layout = { rings: { name: string; units: number[] }[]; seats: Seat[] };
@@ -40,6 +44,8 @@ export class Rack implements Moves {
   /** Where each ring was left by hand. It goes back there when nothing on it is chosen. */
   private rest: number[];
   private held = -1;
+  /** The unit that a hand draws out: how far it was out, where its ring stood, and how far that has to turn to show it. */
+  private drawn = { unit: -1, out: 0, spin: 0, way: 0 };
   private chosen = -1;
   private touched = -1;
   private whenOut: (() => void) | null = null;
@@ -85,6 +91,28 @@ export class Rack implements Moves {
     this.held = -1;
   }
 
+  /** A hand takes hold of a unit to draw it out. */
+  take(unit: number) {
+    const { ring } = this.layout.seats[unit];
+    this.held = ring;
+    this.speed[ring] = 0;
+    this.drawn = { unit, out: this.out[unit], spin: this.spin[ring], way: short(AIM - this.angleOf(unit)) };
+  }
+  /** Draws it out by this much, counted from where it was taken. Its ring turns with it, so that its side comes into view. At the end of the rails it hardly gives. */
+  draw(by: number) {
+    const { unit, out, spin, way } = this.drawn;
+    if (unit < 0) return;
+    const to = Math.max(0, out + by), at = to < 1 ? to : 1 + 0.05 * (1 - Math.exp(1 - to)), k = Math.max(0, Math.min(1, (at - out) / Math.max(0.05, 1 - out)));
+    this.out[unit] = at;
+    this.spin[this.held] = spin + way * k * k * (3 - 2 * k);
+  }
+  /** Lets go of it. True when it was drawn out far enough to open, else it slides back and its ring returns. */
+  drop(): boolean {
+    const { unit } = this.drawn, opens = unit >= 0 && this.out[unit] > HALF;
+    if (unit >= 0) this.held = this.drawn.unit = -1;
+    return opens;
+  }
+
   step(dt: number, still: boolean, slide = true) {
     this.spin.forEach((_, j) => {
       if (j === this.held) return;
@@ -92,7 +120,7 @@ export class Rack implements Moves {
       this.speed[j] += ((this.goal[j] - this.spin[j]) * 30 - this.speed[j] * 11) * dt;
       this.spin[j] += this.speed[j] * dt;
     });
-    if (slide) this.out.forEach((v, u) => { this.out[u] = v + ((u === this.chosen ? 1 : u === this.touched ? PEEK : 0) - v) * (still ? 1 : 1 - Math.exp(-6 * dt)); });
+    if (slide) this.out.forEach((v, u) => { if (u !== this.drawn.unit) this.out[u] = v + ((u === this.chosen ? 1 : u === this.touched ? PEEK : 0) - v) * (still ? 1 : 1 - Math.exp(-6 * dt)); });
     if (this.whenOut && this.out[this.chosen] > 0.95) { this.whenOut(); this.whenOut = null; }
   }
 

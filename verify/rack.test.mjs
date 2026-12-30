@@ -1,7 +1,7 @@
 // node --test verify/rack.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AIM, layoutOf, Rack, SLOTS, TURN } from "../src/components/signal/engine/rack.ts";
+import { AIM, HALF, layoutOf, PART, Rack, REACH, RINGS, SLOTS, TURN, UNITS } from "../src/components/signal/engine/rack.ts";
 
 const YEARS = ["First Year", "First Year", "Second Year", "Second Year", "Open source", "Open source", "Open source", "Open source"];
 const busy = [...Array(23).fill("First Year"), ...Array(9).fill("Third Year"), "Fourth Year"];
@@ -137,4 +137,73 @@ test("a ring goes back to where a hand left it once nothing on it is chosen", ()
   rack.choose(null);
   settle(rack);
   assert.ok(near(rack.spin[1], 0), "back to the front");
+});
+
+test("a unit follows the hand that draws it, and nothing else moves", () => {
+  for (const still of [false, true]) {
+    const rack = new Rack(layoutOf(YEARS)), others = rack.spin.map((v) => v), ring = rack.layout.seats[3].ring;
+    rack.touch(3); // the pointer is on it, so it is out a little already
+    for (let i = 0; i < 90; i++) rack.step(1 / 60, still);
+    const from = rack.out[3];
+    rack.take(3);
+    let last = from;
+    for (const by of [0, 0.1, 0.3, 0.2, 0.5, 0.7]) {
+      rack.draw(by);
+      for (let i = 0; i < 30; i++) rack.step(1 / 60, still); // a hand that holds still keeps it where it is
+      assert.ok(Math.abs(rack.out[3] - (from + by)) < 1e-9, `drawn by ${by} it is out by ${rack.out[3]}`);
+      last = rack.out[3];
+    }
+    assert.ok(last > 0.8);
+    rack.out.forEach((v, u) => { if (u !== 3) assert.ok(v < 1e-6, `${u} stays in`); });
+    rack.spin.forEach((v, j) => { if (j !== ring) assert.ok(Math.abs(v - others[j]) < 1e-6, "the other rings stand still"); });
+  }
+});
+
+test("a unit cannot be pushed in too far or torn off its rails, and is turned to the front when it is all the way out", () => {
+  for (let u = 0; u < busy.length; u += 3) {
+    const rack = new Rack(layoutOf(busy));
+    rack.take(u);
+    rack.draw(-3);
+    assert.equal(rack.out[u], 0);
+    rack.draw(1);
+    assert.ok(near(rack.angleOf(u), AIM, 1e-6), `${u} stands in front`);
+    for (const by of [1.2, 2, 50]) { rack.draw(by); assert.ok(rack.out[u] >= 1 && rack.out[u] <= 1.05 + 1e-9, `${by}: ${rack.out[u]}`); }
+  }
+});
+
+test("let go past half way it opens, before that it slides back and its ring returns", () => {
+  for (const by of [0, 0.2, HALF - 0.01, HALF + 0.01, 0.8, 1.4]) for (const u of [0, 3, 7]) {
+    const rack = new Rack(layoutOf(YEARS)), { ring } = rack.layout.seats[u], from = rack.spin[ring];
+    rack.take(u);
+    rack.draw(by);
+    assert.equal(rack.drop(), by > HALF, `drawn out by ${by}`);
+    assert.equal(rack.drop(), false, "nothing is held any more");
+    settle(rack);
+    assert.ok(rack.out[u] < 0.01, "nobody opened it, so it is back in");
+    assert.ok(near(rack.spin[ring], from), "the ring is where it was");
+  }
+});
+
+test("a unit that was drawn out goes on from there when it opens", async () => {
+  const rack = new Rack(layoutOf(YEARS));
+  rack.take(5);
+  rack.draw(0.6);
+  assert.ok(rack.drop());
+  let out = false, least = 1;
+  rack.pull(5).then(() => { out = true; });
+  for (let i = 0; i < 120; i++) { rack.step(1 / 60, false); least = Math.min(least, rack.out[5]); }
+  await null;
+  assert.ok(out, "it tells that it is out");
+  assert.ok(least > 0.6, "it never goes back on the way");
+});
+
+test("the parts of a unit have numbers of their own, that no unit and no part shares", () => {
+  const seen = new Set(Array.from({ length: UNITS }, (_, u) => u));
+  for (const part of Object.values(PART)) for (let u = 0; u < UNITS; u++) { const id = u + part * UNITS; assert.ok(!seen.has(id)); seen.add(id); }
+  /* what the graphics card is told is where the unit is, for as many as it has room for */
+  const many = Array(80).fill(0).map((_, i) => `${i % 14}`), rack = new Rack(layoutOf(many)), spin = new Float32Array(RINGS), units = new Float32Array(UNITS * 2);
+  rack.take(2);
+  rack.draw(0.5);
+  rack.write(spin, units);
+  assert.ok(Math.abs(units[5] - 0.5 * REACH) < 1e-4 && Math.abs(units[4] - rack.angleOf(2)) < 1e-4);
 });

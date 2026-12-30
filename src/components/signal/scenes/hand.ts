@@ -1,5 +1,6 @@
-import { clamp, Cloud, facing, KIND, mix, rnd, type Scene } from "../engine/cloud";
-import { crisp, personIn, read, sample, soften } from "../engine/photo";
+import { clamp, Cloud, type Drawing, facing, KIND, mix, pack, rnd, type Scene } from "../engine/cloud";
+import { CUP, type Letters, MOST, seat } from "../engine/letters";
+import { crisp, looksLike, personIn, read, sample, soften } from "../engine/photo";
 
 /** Traced on the owner's photo, which is counted as 900 wide: the middle of each finger from the tip down as x, y, half its width, and how far it comes forward. */
 const FINGERS = [
@@ -16,12 +17,8 @@ const MOUNDS = [[410, 660, 74, 34], [205, 610, 74, 24], [232, 455, 34, 12], [318
 /** How bright that photo is in 8 by 8 fields. A photo that differs has another hand in another place. */
 const LOOK = "89667376998dc4869bgifb98aekhh9babiijdababkkmiia7njhimquimdppnrut";
 
-/** Whether this is the photo that the hand was traced on, at any size or quality. */
-export function isTraced(photo: HTMLImageElement): boolean {
-  if (Math.abs(photo.width / photo.height - 1) > 0.02) return false;
-  const { tone } = sample(photo, 8, 8);
-  return tone.reduce((sum, v, i) => sum + Math.abs(v - parseInt(LOOK[i], 36) / 35), 0) / 64 < 0.045;
-}
+/** Whether this is the photo that the hand was traced on. */
+export const isTraced = (photo: ImageBitmap) => looksLike(photo, LOOK);
 
 /** How far a place on the photo stands out, or null beside the hand. */
 function heightAt(x: number, y: number): number | null {
@@ -44,20 +41,21 @@ function heightAt(x: number, y: number): number | null {
 
 const W = 104, AHEAD = 20;
 
-/** The raised hand of the photo, round and in front, with the lines of the palm. Whoever holds it up is only a shadow behind. */
-export function hand(photo: HTMLImageElement, across: number): Scene {
+/** The raised hand of the photo, round and in front, with the lines of the palm, and a place in it for each letter of a message. Whoever holds it up is only a shadow behind. */
+export function* hand(photo: ImageBitmap, across: number, letters: Letters): Drawing<Scene> {
   const cloud = new Cloud(), n = Math.round(across * 1.12), s = W / n, unit = W / 900, { tone, rgb } = sample(photo, n, n);
   const on = new Float32Array(n * n), raw = new Float32Array(n * n);
-  for (let i = 0; i < on.length; i++) { const h = heightAt((((i % n) + 0.5) / n) * 900, ((Math.floor(i / n) + 0.5) / n) * 900); /* skin is never white: that is the shirt */ if (h !== null && rgb[i * 3] - rgb[i * 3 + 2] > 0.1) { on[i] = 1; raw[i] = h; } }
+  for (let i = 0; i < on.length; i++) { if (i % n === 0) yield; const h = heightAt((((i % n) + 0.5) / n) * 900, ((Math.floor(i / n) + 0.5) / n) * 900); /* skin is never white: that is the shirt */ if (h !== null && rgb[i * 3] - rgb[i * 3 + 2] > 0.1) { on[i] = 1; raw[i] = h; } }
   /* the parts grow into each other */
   let high = raw;
-  for (const r of [Math.round(n / 70), Math.round(n / 110)]) { const w = soften(on, n, n, r); high = soften(high.map((v, i) => v * on[i]), n, n, r).map((v, i) => v / Math.max(w[i], 1e-3)); }
+  for (const r of [Math.round(n / 70), Math.round(n / 110)]) { yield; const w = soften(on, n, n, r); high = soften(high.map((v, i) => v * on[i]), n, n, r).map((v, i) => v / Math.max(w[i], 1e-3)); }
+  yield;
   const skin = crisp(tone, n, n, Math.round(n / 26), 0), mean = soften(tone.map((v, i) => v * on[i]), n, n, Math.round(n / 26)), full = soften(on, n, n, Math.round(n / 26));
   /* what is darker than the skin around it is a line in the palm or a joint */
   const line = skin.map((v, i) => (on[i] ? clamp(v - mean[i] / Math.max(full[i], 1e-3), -0.3, 0.05) : 0));
   const at = (x: number, y: number, or: number) => { const i = clamp(y, 0, n - 1) * n + clamp(x, 0, n - 1); return on[i] ? high[i] + line[i] * 46 : or; };
 
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+  for (let y = 0; y < n; y++) { yield; for (let x = 0; x < n; x++) {
     const i = y * n + x;
     if (!on[i]) continue;
     const u = (x + 0.5) / n, v = (y + 0.5) / n, h = at(x, y, 0), step = 900 / n;
@@ -68,15 +66,22 @@ export function hand(photo: HTMLImageElement, across: number): Scene {
     /* the side of it, seen when it is turned */
     if (Math.hypot(dx, dy) > 0.95 && !(on[i - 1] && on[i + 1] && on[i - n] && on[i + n]))
       for (let k = 1; k < 6; k++) cloud.add((u - 0.5) * W, (0.5 - v) * W, AHEAD + h * unit - k * s * 1.3, s, 0.5 * arm * (1 - k * 0.14), KIND.still, -1, facing((-dx / len) * 1.2, (dy / len) * 1.2));
-  }
+  } }
+
+  /* the letters, on their page over the palm */
+  for (let i = 0; i < MOST; i++) { const [x, y] = seat(i); cloud.add(CUP[0] + x, CUP[1] + y, CUP[2], 0.68, 1, KIND.letter, i, pack([1, mix(0.8, 0.92, rnd(i, 11)), mix(0.5, 0.74, rnd(i, 11))])); }
 
   /* the person, far behind and almost dark */
-  const m = Math.round(across * 0.62), d = W / m, { tone: far } = sample(photo, m, m), { size, mask } = personIn(photo);
+  yield;
+  const m = Math.round(across * 0.62), d = W / m, { tone: far } = sample(photo, m, m);
+  yield;
+  const { size, mask } = personIn(photo);
+  yield;
   for (let i = 0; i < m * m; i++) {
     const u = ((i % m) + 0.5) / m, v = (Math.floor(i / m) + 0.5) / m, who = read(mask, size, size, u, v), side = clamp(Math.min(u, 1 - u) * 6, 0, 1) * clamp((1 - v) * 6, 0, 1) * clamp(v * 8, 0, 1);
     const t = (0.05 + 0.2 * far[i]) * side * (0.25 + 0.75 * who);
     if (t > 0.02) cloud.add((u - 0.5) * W, (0.5 - v) * W, -16 + who * 6 - (1 - who) * 12 * rnd(i, 8), (d * 0.62) / Math.sqrt(Math.max(t, 0.05)), t);
   }
   for (let i = 0; i < across * 4; i++) cloud.add((rnd(i) - 0.5) * 200, (rnd(i, 2) - 0.5) * 130, -60 + rnd(i, 3) * 130, 0.36 + rnd(i, 6) * 0.24, 0.1 + rnd(i, 4) ** 3 * 0.5, KIND.dust);
-  return { key: "hand", cloud, w: 92, h: 96, target: [-6, 0, 8], yaw: 0, pitch: 0, mode: 0, glow: 0.34, sway: 1.6, lamp: true, blur: 0.5, orbit: 0.62 };
+  return { key: "hand", cloud, w: 92, h: 96, target: [-6, 0, 8], yaw: 0, pitch: 0, mode: 0, glow: 0.34, sway: 1.6, lamp: true, blur: 0.5, orbit: 0.62, moves: letters, ways: letters.ways };
 }

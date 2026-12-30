@@ -1,5 +1,5 @@
 /* The way down the street: where the camera, the walker and the car are. No drawing here. */
-import type { Moves, Vec3, View } from "./cloud";
+import { clamp, damp, type Moves, type Vec3, type View } from "./cloud";
 
 /** The street: the fronts of the houses, the kerb, and the distance from one board to the next. */
 export const EDGE = 44, KERB = 25, GAP = 80;
@@ -9,13 +9,17 @@ export const BOARD = 44, LEAN = 0.3, ASIDE = 22.5, HIGH = 36;
 export const STAND = 52;
 /** More boards than this go into another street, so that each can be drawn finely. */
 export const LONG = 3;
-/** What a board is called when it is pointed at. The numbers before it belong to what moves. */
+/** What a board is called when it is pointed at, and the pair of numbers that says how far it is switched on. The numbers before it belong to what moves. */
 export const SCREEN = 8;
 /** The numbers of what drives and walks: three pairs each, for the place, the turn and the step. */
 export const CAR = 0, WALKER = 3;
 /** Someone who walks stays this far ahead of the camera. */
 const AHEAD = 48;
 const PACE = 19, DRIVE = 62, WAIT = 9;
+/** How far one can look to each side of the street, up, and down on the road. */
+export const SIDE = 1.05, UP = 0.72, DOWN = 0.42;
+/** A screen switches on when one is this near to its stop, off again a little further away, and takes this many seconds for it. */
+const NEAR = 0.66, LEFT = 0.9, WAKE = 1.2, SLEEP = 0.5;
 
 /** Boards hang left and right in turn, the first one on the right, away from the text. */
 export const sideOf = (board: number) => (board % 2 ? -1 : 1);
@@ -31,6 +35,14 @@ export class Walk implements Moves {
   /** Where the camera is and where it is going: 0 is the whole street, then one for each board. */
   at = 0;
   goal = 0;
+  /** How far each screen is switched on, 0 to 1. */
+  readonly power: number[];
+  private on: boolean[];
+  /** How far the head is turned away from where the walk looks. It stays so until one walks on, unless a hand still holds it. */
+  readonly look = { yaw: 0, pitch: 0 };
+  private spin = { yaw: 0, pitch: 0 };
+  private held = false;
+  private ahead = true;
   readonly walker = { x: 9, z: -16, turn: 0, step: 0, stride: 0 };
   car = 0;
   private last = 0;
@@ -41,6 +53,8 @@ export class Walk implements Moves {
 
   constructor(boards: number) {
     this.boards = boards;
+    this.power = Array(boards).fill(0);
+    this.on = Array(boards).fill(false);
     this.car = this.end;
     this.knots.push({ eye: [2, 20, 62], to: [5, 28, -50], sway: 0.7 });
     for (let k = 0; k < boards; k++) {
@@ -58,12 +72,33 @@ export class Walk implements Moves {
   go(stop: number) {
     this.goal = this.last = Math.max(0, Math.min(this.boards, Math.round(stop)));
     this.quiet = 1;
+    this.ahead = true;
+  }
+
+  /* ── looking around ── */
+  hold() { this.held = true; this.ahead = false; this.spin.yaw = this.spin.pitch = 0; }
+  /** Turns the head by this much, in `dt` seconds. */
+  turn(yaw: number, pitch: number, dt: number) {
+    const { look, spin } = this, was = { ...look }, k = Math.max(dt, 0.004);
+    this.ahead = false;
+    look.yaw += yaw;
+    look.pitch += pitch;
+    this.within();
+    spin.yaw += ((look.yaw - was.yaw) / k - spin.yaw) * 0.5;
+    spin.pitch += ((look.pitch - was.pitch) / k - spin.pitch) * 0.5;
+  }
+  let() { this.held = false; }
+  private within() {
+    const { yaw, pitch } = this.way(), l = this.look;
+    l.yaw = clamp(l.yaw, -SIDE - yaw, SIDE - yaw);
+    l.pitch = clamp(l.pitch, -UP - pitch, DOWN - pitch);
   }
   /** Walks on by hand. False when there is nowhere further to go that way. */
   scroll(by: number): boolean {
     if ((by > 0 && this.goal >= this.boards) || (by < 0 && this.goal <= 0)) return Math.abs(this.at - this.goal) > 0.012; // first arrive, then leave
     this.goal = Math.max(0, Math.min(this.boards, this.goal + by));
     this.quiet = 0;
+    this.ahead = true;
     return true;
   }
   /** The board the camera stands in front of, or -1 on the way and at the start. */
@@ -78,8 +113,13 @@ export class Walk implements Moves {
       this.last = this.goal;
     }
     const w = this.walker, to = this.stand(this.goal);
+    const { look, spin } = this;
     if (still) {
       this.at = this.goal;
+      if (this.ahead) look.yaw = look.pitch = 0;
+      spin.yaw = spin.pitch = 0;
+      this.within();
+      this.switch(0, here, true);
       this.speed = 0;
       Object.assign(w, { x: to[0], z: to[1], turn: 0, stride: 0 });
       this.car = 8;
@@ -87,6 +127,14 @@ export class Walk implements Moves {
     }
     this.speed += ((this.goal - this.at) * 9.6 - this.speed * 6.2) * dt;
     this.at += this.speed * dt;
+
+    /* a head that was let go of turns on a little, and whoever walks on looks ahead again */
+    if (!this.held) for (const way of ["yaw", "pitch"] as const) {
+      look[way] = damp(look[way] + spin[way] * dt, 0, this.ahead ? 3.4 : 0, dt);
+      spin[way] = damp(spin[way], 0, this.ahead ? 12 : 4.5, dt);
+    }
+    this.within();
+    this.switch(dt, here, false);
 
     /* the walker goes at a walking pace, hurries when left far behind, and is never overtaken */
     const dx = to[0] - w.x, dz = to[1] - w.z, far = Math.hypot(dx, dz), go = Math.min(far * 1.6, Math.max(PACE, far / 4)) * dt, z0 = w.z;
@@ -105,6 +153,15 @@ export class Walk implements Moves {
     }
   }
 
+  /** Switches the screens on that are near, and those off that are left behind on the way back. */
+  private switch(dt: number, here: boolean, still: boolean) {
+    this.power.forEach((v, k) => {
+      const away = k + 1 - this.at;
+      if (here) this.on[k] = k === 0 || away < (this.on[k] ? LEFT : NEAR);
+      this.power[k] = still ? Number(this.on[k]) : clamp(v + (this.on[k] ? dt / WAKE : -dt / SLEEP), 0, 1);
+    });
+  }
+
   /** Where someone stands who looks at the same board: under it, a little further on. */
   private stand(stop: number): [number, number] {
     if (stop < 1) return [9, -16];
@@ -120,15 +177,27 @@ export class Walk implements Moves {
   /** Where the camera is right now. */
   eye(): Vec3 { return this.knot(this.at).eye; }
 
-  view(): View {
+  /** Which way the walk looks by itself. */
+  private way() {
     const { eye, to, sway } = this.knot(this.at), x = eye[0] - to[0], y = eye[1] - to[1], z = eye[2] - to[2], flat = Math.hypot(x, z);
-    return { target: to, yaw: -Math.atan2(x, z), pitch: Math.atan2(y, flat), dist: Math.hypot(flat, y), sway };
+    return { eye, yaw: -Math.atan2(x, z), pitch: Math.atan2(y, flat), dist: Math.hypot(flat, y), sway };
+  }
+  /** What the lens is focused on: what is ahead, or the houses at the side for someone who turned to them. */
+  get front() {
+    const { eye, yaw, dist } = this.way(), to = yaw + this.look.yaw, side = Math.abs(Math.sin(to));
+    return Math.max(0, dist - (EDGE - Math.sign(to) * eye[0]) / Math.max(side, 0.01)) * clamp((Math.abs(this.look.yaw) - 0.12) * 5, 0, 1);
+  }
+  /** The head turns, the feet stay: what is looked at moves round the eye. */
+  view(): View {
+    const w = this.way(), yaw = w.yaw + this.look.yaw, pitch = w.pitch + this.look.pitch, flat = w.dist * Math.cos(pitch);
+    return { target: [w.eye[0] + flat * Math.sin(yaw), w.eye[1] - w.dist * Math.sin(pitch), w.eye[2] - flat * Math.cos(yaw)], yaw, pitch, dist: w.dist, sway: w.sway };
   }
 
   write(_: Float32Array, units: Float32Array) {
     const w = this.walker;
     units.set([-12.5, this.car, 0, 0, 0, 0], CAR * 2);
     units.set([w.x, w.z, w.turn, w.step, w.stride, 0], WALKER * 2);
+    for (let k = 0; k < Math.min(this.boards, LONG); k++) units[(SCREEN + k) * 2] = this.power[k];
   }
 }
 

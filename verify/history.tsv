@@ -214,3 +214,80 @@ ts	id	event	commit	hash	note	result
 2026-12-29T20:14:22Z	waived-src-components-signal-signal-portfolio-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
 2026-12-29T20:14:22Z	waived-src-lib-evidence-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
 2026-12-29T20:14:22Z	waived-src-lib-github-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-30T03:08:24Z	portrait	add	663d59f	ea1805b2805ca0f1	Seen from the front every dot of the traced portrait lands within half a dot of its place in the photo, the whole head is covered, the drawing stays under the light limit, and another photo still gets a portrait	unchecked
+2026-12-30T03:08:56Z	portrait	mutate	663d59f	ea1805b2805ca0f1	killed 2, survived 14, invalid 0. 16 planted of 1102 possible, seed 1. Report in verify/mutation/portrait.txt	killed 2 of 16
+2026-12-30T03:10:56Z	portrait	run	663d59f	ea1805b2805ca0f1	exit 0, 3.5 s	holds
+2026-12-30T03:11:08Z	waived-src-components-signal-scenes-portrait-ts	retire	663d59f		Has a property of its own now: portrait	retired
+2026-12-30T04:05:11Z	lifts	add	663d59f	a1ee5d6d777e607a	Every folder of every real project stands whole and in reading order in front of the visitor when it is lifted out, and goes back exactly to its place; the lit commits are as many as the date says	unchecked
+2026-12-30T04:05:11Z	dates	add	663d59f	4c72d04edaf01a5f	The commits by a date, and mine among them, are counted from the real list, never go down with time and end at the whole	unchecked
+2026-12-30T04:05:21Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 2, survived 14, invalid 0. 16 planted of 1194 possible, seed 1. Report in verify/mutation/lifts.txt	killed 2 of 16
+2026-12-30T04:05:27Z	vault	amend	663d59f	c56074449041f3ec	was {"property":"Every project has its own unit in the vault, a ring always comes to rest facing the visitor, and a chosen unit slides out","covers":"src/components/signal/engine/rack.ts","command":"node --test verify/rack.test.mjs","level":"bounded"} evidence: Step 2 of the plan of 2026-12-30: a unit is now also drawn out by hand	unchecked
+2026-12-30T04:05:39Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 16, survived 8, invalid 0. 24 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 16 of 24
+2026-12-30T04:05:50Z	dates	mutate	663d59f	4c72d04edaf01a5f	killed 16, survived 0, invalid 0. 16 planted of 57 possible, seed 1. Report in verify/mutation/dates.txt	killed 16 of 16
+2026-12-30T04:05:59Z	vault	mutate	663d59f	c56074449041f3ec	killed 18, survived 6, invalid 0. 24 planted of 200 possible, seed 1. Report in verify/mutation/vault.txt	killed 18 of 24
+2026-12-30T04:06:44Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 30, survived 10, invalid 0. 40 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 30 of 40
+2026-12-30T04:07:29Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 33, survived 7, invalid 0. 40 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 33 of 40
+2026-12-30T04:07:29Z	cms-order	run	663d59f	0575a3a8184d5dae	exit 0, 0.5 s	holds
+2026-12-30T04:07:30Z	evidence	run	663d59f	4c72d04edaf01a5f	exit 0, 0.4 s	holds
+2026-12-30T04:07:30Z	bench-same	run	663d59f	9b0c61450ae9cd91	exit 0, 0.9 s	holds
+2026-12-30T04:07:31Z	pace	run	663d59f	89fec02c28091ac6	exit 0, 0.3 s	holds
+2026-12-30T04:07:31Z	vault	run	663d59f	c56074449041f3ec	exit 0, 0.6 s	holds
+2026-12-30T04:07:32Z	street-lockers	run	663d59f	ccd1981b0d8e01d9	exit 0, 0.8 s	holds
+2026-12-30T04:07:33Z	portrait	run	663d59f	ea1805b2805ca0f1	exit 0, 2.2 s	holds
+2026-12-30T04:07:35Z	lifts	run	663d59f	a1ee5d6d777e607a	exit 0, 1 s	holds
+2026-12-30T04:07:36Z	dates	run	663d59f	4c72d04edaf01a5f	exit 0, 0.9 s	holds
+2026-12-30T04:09:54Z	cms-order	sync	663d59f	0575a3a8184d5dae	Only functions were added (talliesOf, tallyLine; small, sourceOf); nothing that this property covers was changed. Tests pass.	holds
+2026-12-30T04:09:55Z	evidence	sync	663d59f	4c72d04edaf01a5f	Only functions were added (talliesOf, tallyLine; small, sourceOf); nothing that this property covers was changed. Tests pass.	holds
+2026-12-30T05:13:41Z	portrait	retire	663d59f		The dot portrait left the site: the owner found it uncanny. A small normal photo on a card replaces it; the files are kept in .100x/backup-face	retired
+2026-12-30T05:13:42Z	pass	add	663d59f	5aaad7bf1131e608	The card always comes to rest straight under its strap, the strap never tears however it is pulled or however slow the frames are, only a long pull counts, and every logo ends in a place of its own beside the card and inside the picture	unchecked
+2026-12-30T05:13:42Z	stack	add	663d59f	03971aabea25932b	Every technology shown belongs to a project that uses it or to this site, stands there once whatever its spelling, most used first, and none that the CMS names is lost	unchecked
+2026-12-30T05:13:43Z	waived-src-components-signal-scenes-pass-ts	waive	663d59f		Drawing and picture data; seen in the browser checks of the card (desktop, phone, five more sizes, reduced motion, keyboard, new CMS data)	waived
+2026-12-30T05:13:43Z	waived-src-components-signal-logos-ts	waive	663d59f		Drawing and picture data; seen in the browser checks of the card (desktop, phone, five more sizes, reduced motion, keyboard, new CMS data)	waived
+2026-12-30T05:14:53Z	pass	mutate	663d59f	5aaad7bf1131e608	killed 18, survived 12, invalid 0. 30 planted of 918 possible, seed 1. Report in verify/mutation/pass.txt	killed 18 of 30
+2026-12-30T05:16:40Z	pass	mutate	663d59f	5aaad7bf1131e608	killed 20, survived 10, invalid 0. 30 planted of 918 possible, seed 1. Report in verify/mutation/pass.txt	killed 20 of 30
+2026-12-30T05:16:49Z	stack	mutate	663d59f	03971aabea25932b	killed 17, survived 1, invalid 0. 18 planted. Report in verify/mutation/stack.txt	killed 17 of 18
+2026-12-30T05:17:28Z	pass	run	663d59f	5aaad7bf1131e608	exit 0, 5.4 s	holds
+2026-12-30T05:17:34Z	stack	run	663d59f	03971aabea25932b	exit 0, 0.8 s	holds
+2026-12-30T05:17:36Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:17:38Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.5 s	holds
+2026-12-30T05:17:39Z	dates	run	663d59f	4488664eae7532cd	exit 0, 0.9 s	holds
+2026-12-30T05:25:50Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:25:51Z	cms-order	sync	663d59f	03971aabea25932b	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:52Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.5 s	holds
+2026-12-30T05:25:53Z	evidence	sync	663d59f	4488664eae7532cd	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:53Z	dates	run	663d59f	4488664eae7532cd	exit 0, 0.9 s	holds
+2026-12-30T05:25:55Z	dates	sync	663d59f	4488664eae7532cd	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:55Z	pass	run	663d59f	83327968aac9203f	exit 0, 5.4 s	holds
+2026-12-30T05:26:01Z	pass	sync	663d59f	83327968aac9203f	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:44:16Z	street-lockers	retire	663d59f		Split in two on 2026-12-30: the lockers got their own rules and test file when doors and card became movable by hand, the walk down the street keeps its tests	retired
+2026-12-30T05:44:17Z	street	add	663d59f	85c3630c8ac05782	The walk down the street stops at every screen, goes through nothing on its way and always comes to rest	unchecked
+2026-12-30T05:44:17Z	lockers	add	663d59f	7a6b4128783a9351	One pull of the card reads it once and opens the door that was asked for, a door follows the hand and stays open only past half way, at most one door is left open, and doors, card and plates never leave their place and always come to rest	unchecked
+2026-12-30T05:44:38Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 23, survived 17, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 23 of 40
+2026-12-30T05:45:52Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 26, survived 14, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 26 of 40
+2026-12-30T05:46:06Z	street	mutate	663d59f	85c3630c8ac05782	killed 17, survived 7, invalid 0. 24 planted of 342 possible, seed 1. Report in verify/mutation/street.txt	killed 17 of 24
+2026-12-30T05:59:04Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.6 s	holds
+2026-12-30T05:59:04Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.6 s	holds
+2026-12-30T05:59:05Z	bench-same	run	663d59f	9b0c61450ae9cd91	exit 0, 1.8 s	holds
+2026-12-30T05:59:07Z	pace	run	663d59f	89fec02c28091ac6	exit 0, 0.4 s	holds
+2026-12-30T05:59:07Z	vault	run	663d59f	c56074449041f3ec	exit 0, 0.6 s	holds
+2026-12-30T05:59:08Z	lifts	run	663d59f	a1ee5d6d777e607a	exit 0, 0.9 s	holds
+2026-12-30T05:59:09Z	dates	run	663d59f	4488664eae7532cd	exit 0, 1.1 s	holds
+2026-12-30T05:59:10Z	pass	run	663d59f	83327968aac9203f	exit 0, 5.8 s	holds
+2026-12-30T05:59:15Z	stack	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:59:16Z	street	run	663d59f	85c3630c8ac05782	exit 0, 0.7 s	holds
+2026-12-30T05:59:17Z	lockers	run	663d59f	7a6b4128783a9351	exit 0, 0.7 s	holds
+2026-12-30T05:59:38Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 27, survived 13, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 27 of 40
+2026-12-30T06:29:19Z	street	mutate	663d59f	6c0b1face8c5042e	killed 23 (1 by a timeout), survived 17, invalid 0. 40 planted of 456 possible, seed 1. Report in verify/mutation/street.txt	killed 23 of 40
+2026-12-30T07:00:40Z	street	mutate	663d59f	6c0b1face8c5042e	killed 26 (2 by a timeout), survived 14, invalid 0. 40 planted of 456 possible, seed 1. Report in verify/mutation/street.txt	killed 26 of 40
+2026-12-30T07:01:00Z	street	run	663d59f	6c0b1face8c5042e	exit 0, 1.6 s	holds
+2026-12-30T07:01:02Z	street	sync	663d59f	6c0b1face8c5042e	Step 3 of the plan: head, screens and their mirror; 25 tests, 26 of 40 planted defects caught, the rest are positions and feel	holds
+2026-12-30T07:01:03Z	waived-src-components-signal-scenes-houses-ts	waive	663d59f		Drawing: houses, doors, shops and pavement as points; its budget, words and numbers are tested in verify/street.test.mjs, its look in the browser checks of the street (nine sizes, mouse, touch, keyboard, reduced motion, no 3D, no scripts, other CMS data)	waived
+2026-12-30T07:02:35Z	street	amend	663d59f	6c0b1face8c5042e	was {"property":"The walk down the street stops at every screen, goes through nothing on its way and always comes to rest","covers":"src/components/signal/engine/walk.ts","command":"node --test verify/street.test.mjs","level":"sampled"} evidence: The user asked to look around while walking and to have screens switch on, so the promise covers the head and the screens too; all of it is tested in verify/street.test.mjs	unchecked
+2026-12-30T07:02:35Z	street	run	663d59f	6c0b1face8c5042e	exit 0, 1.8 s	holds
+2026-12-30T07:45:40Z	letters	add	663d59f	bf2c912694ff6077	There is one light in the hand for each letter in the form, and no light flies off before the server has said yes; then every one of them leaves once, in the order it was written.	unchecked
+2026-12-30T07:45:41Z	letters	run	663d59f	bf2c912694ff6077	exit 0, 1.6 s	holds
+2026-12-30T07:46:49Z	letters	mutate	663d59f	bf2c912694ff6077	killed 27 (1 by a timeout), survived 13, invalid 0. 40 planted of 199 possible, seed 1. Report in verify/mutation/letters.txt	killed 27 of 40
+2026-12-30T07:49:12Z	letters	run	663d59f	a416b023405f824f	exit 0, 2.2 s	holds
+2026-12-30T07:51:12Z	letters	mutate	663d59f	a416b023405f824f	killed 31 (3 by a timeout), survived 9, invalid 0. 40 planted of 185 possible, seed 1. Report in verify/mutation/letters.txt	killed 31 of 40
+2026-12-30T07:51:27Z	letters	sync	663d59f	a416b023405f824f	send() only takes letters that stand in the form; the 9 defects that were not noticed are a pace, a private start value or a border where both sides give the same	holds
+2026-12-30T07:51:28Z	letters	run	663d59f	a416b023405f824f	exit 0, 2.4 s	holds

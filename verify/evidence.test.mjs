@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calendarOf, binsOf, bytesOf, dateOf, dayOf, historyOf, isSource, languageOf, languagesOf, layersOf, monthsOf, repoOf, shareOf, sourceFiles, starredOf } from "../src/lib/evidence-rules.ts";
+import { calendarOf, binsOf, bytesOf, dateOf, dayOf, historyOf, isSource, languageOf, languagesOf, layersOf, mainLanguages, monthsOf, repoOf, shareOf, sourceFiles, starredOf } from "../src/lib/evidence-rules.ts";
 
 const commit = (sha, date, login) => ({ sha: sha.padEnd(40, "0"), author: login ? { login } : null, commit: { author: { date } } });
 const files = (...paths) => paths.map((p, i) => [p, 100 + i]);
@@ -71,6 +71,12 @@ test("every file is in exactly one layer and one language, whatever the project 
     assert.ok(split.every((l) => l.files.length > 0 && l.name));
   }
   for (const list of cases) assert.ok(layersOf(list).length <= 7);
+});
+
+test("a project is written in what at least a quarter of its files are", () => {
+  assert.deepEqual(mainLanguages(files("a.php", "b.php", "c.php", "d.py")), ["PHP", "Python"]);
+  assert.deepEqual(mainLanguages(files("a.php", "b.php", "c.php", "d.php", "e.py")), ["PHP"]);
+  assert.deepEqual(mainLanguages([]), []);
 });
 
 test("every commit is on the dial once, on its own day or step", () => {

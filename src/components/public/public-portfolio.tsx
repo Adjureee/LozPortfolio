@@ -9,7 +9,7 @@ import { CommandMenu } from "@/components/public/command-menu";
 import { placesOf, unitsOf } from "@/components/signal/model";
 import { SignalPortfolio } from "@/components/signal/signal-portfolio";
 
-export function PublicPortfolio({ data, repos, histories }: { data: PortfolioData; repos: Repo[]; histories: Record<string, RepoHistory> }) {
+export function PublicPortfolio({ data, repos, histories, languages, madeWith }: { data: PortfolioData; repos: Repo[]; histories: Record<string, RepoHistory>; languages: Record<string, string[]>; madeWith: string[] }) {
   const router = useRouter();
 
   // Preserve secret admin triggers: typing "loz" or 5x click in bottom-right corner
@@ -57,7 +57,7 @@ export function PublicPortfolio({ data, repos, histories }: { data: PortfolioDat
 
   return (
     <>
-      <SignalPortfolio data={data} repos={repos} histories={histories} />
+      <SignalPortfolio data={data} repos={repos} histories={histories} languages={languages} madeWith={madeWith} />
       <CommandMenu projects={unitsOf(data.projects, repos)} contacts={data.contacts} places={placesOf(data, repos)} />
     </>
   );

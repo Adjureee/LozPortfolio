@@ -1,7 +1,7 @@
 import type { Commit } from "@/lib/evidence-rules";
-import { AMBER, clamp, Cloud, KIND, mix, pack, rnd, type Scene, type Vec3 } from "../engine/cloud";
+import { AMBER, clamp, Cloud, type Drawing, KIND, mix, pack, rnd, type Scene, type Vec3 } from "../engine/cloud";
 import { crisp, lettering, sample, stretch } from "../engine/photo";
-import { AIM, layoutOf, Rack, RINGS, SLOTS, TURN, UNITS } from "../engine/rack";
+import { AIM, layoutOf, PART, Rack, REACH, RINGS, SLOTS, TURN, UNITS } from "../engine/rack";
 import type { Box } from "./core";
 import { circle, edge, type Dot } from "./parts";
 
@@ -17,12 +17,20 @@ export type Vault = {
   wall: number; rim: number;
   /** Where the front of a unit is when it has been turned and slid out. */
   front: (unit: number) => Vec3;
+  /** How much wider that picture is than it is high. */
+  shape: number;
+  /** The corners of the picture on a unit wherever it is right now: top left, top right, bottom right, bottom left. Null when the unit has none. */
+  cover: (unit: number) => Vec3[] | null;
 };
 
 /** The wall, the front of a shut door, and the front of a unit, from the middle of the tower. */
 const WALL = 38.2, DOOR = 39.2, FRONT = 40.6;
 const W = 21, H = 14, RING = 19.4, BODY = 16.8, RIM = 41.8;
 const FLOOR = -9;
+/** The picture on the front of a unit, and how high it begins. */
+const COVER = { w: W - 1.7, h: H - 4.1, foot: 3.3 };
+/** With lights to spare everything is drawn finer, up to this. */
+const FINEST = 0.78;
 /** One light for each commit fits on a label up to this many. */
 const LABEL = 300;
 
@@ -31,15 +39,15 @@ const LABEL = 300;
  * A cover is `across` dots wide. On a narrow screen the tower stands to the left, so the names of the rings fit beside it.
  * More years need more lights than there are, so everything is drawn a little coarser until it fits in `most`.
  */
-export function vault(key: string, faces: Face[], sign: string, font: string, most: number, across: number, narrow: boolean): Vault {
+export function* vault(key: string, faces: Face[], sign: string, font: string, most: number, across: number, narrow: boolean): Drawing<Vault> {
   /* how many lights it takes at full detail, measured on towers of 1 to 10 rings; a coarser one takes fewer, but not in proportion */
   const coarser = (count: number) => (count / most) ** 1.25;
-  let q = Math.max(1, coarser((43_000 + 20_000 * layoutOf(faces.map((f) => f.ring)).rings.length + 2500 * faces.length) * 1.06)), v = build(key, faces, sign, font, q, across / q ** 0.4, narrow);
-  for (let i = 0; i < 3 && v.scene.cloud.count > most; i++) v = build(key, faces, sign, font, (q *= coarser(v.scene.cloud.count) * 1.02), across / q ** 0.4, narrow);
+  let q = Math.max(FINEST, coarser((43_000 + 20_000 * layoutOf(faces.map((f) => f.ring)).rings.length + 2500 * faces.length) * 1.06)), v = yield* build(key, faces, sign, font, q, across / q ** 0.4, narrow);
+  for (let i = 0; i < 3 && v.scene.cloud.count > most; i++) v = yield* build(key, faces, sign, font, (q *= coarser(v.scene.cloud.count) * 1.02), across / q ** 0.4, narrow);
   return v;
 }
 
-function build(key: string, faces: Face[], sign: string, font: string, q: number, across: number, narrow: boolean): Vault {
+function* build(key: string, faces: Face[], sign: string, font: string, q: number, across: number, narrow: boolean): Drawing<Vault> {
   const cloud = new Cloud(), layout = layoutOf(faces.map((f) => f.ring)), rack = new Rack(layout), boxes: Box[] = [], rings: Vault["rings"] = [];
   const top = layout.rings.length * RING, full = Math.max(1, faces.length / 9);
 
@@ -58,7 +66,8 @@ function build(key: string, faces: Face[], sign: string, font: string, q: number
     return (u, v, out, cell, tone, hue = 0) => { const x = u * c + (r + out) * s, z = (r + out) * c - u * s; put(Math.atan2(x, z), Math.hypot(x, z), y + v, cell, tone, kind, id, hue); };
   };
 
-  layout.rings.forEach(({ name, units }, n) => {
+  for (const [n, { name, units }] of layout.rings.entries()) {
+    yield;
     const kind = KIND.ring + (n % RINGS), ball = KIND.ball + (n % RINGS), y = n * RING, face = y + 1.4;
     rings.push({ name, bottom: y, top: y + BODY });
     cylinder(cloud, WALL, y, y + BODY);
@@ -74,13 +83,20 @@ function build(key: string, faces: Face[], sign: string, font: string, q: number
 
     const phase = units.length % 2 ? 0 : 0.5;
     for (let k = 0; k < SLOTS; k++) {
+      yield;
       const angle = (k - SLOTS / 2 + phase) * TURN, unit = units.find((u) => Math.abs(layout.seats[u].angle - angle) < 0.01);
       post(flat(angle + TURN / 2, face, RIM - 1.1, kind, -1), q);
       if (unit === undefined) door(flat(angle, face, DOOR, kind, -1), n * SLOTS + k, q);
       else {
-        front(flat(angle, face, FRONT, kind, unit), faces[unit], font, q, Math.round(across / Math.min(1.7, Math.sqrt(full))));
-        drawer(flat(angle, face, FRONT, kind, unit), faces[unit], q);
+        /* a part that answers when the unit is drawn out. Past the last unit that can move there is nothing to answer to */
+        const part = (what: number, r: number) => flat(angle, face, r, kind, unit < UNITS ? unit + what * UNITS : -1), body = flat(angle, face, FRONT, kind, unit < UNITS ? unit : -1);
+        front(body, faces[unit], font, q, Math.round(across / Math.min(1.7, Math.sqrt(full))));
+        drawer(body, faces[unit], q);
         slot(flat(angle, face, DOOR, kind, -1), q);
+        clamps(part(PART.clamp, FRONT), q);
+        bolts(part(PART.bolt, FRONT), q);
+        rails(part(PART.rail, FRONT), q);
+        if (unit < UNITS) inside(part(PART.inside, DOOR), q);
       }
     }
     units.forEach((u) => {
@@ -88,16 +104,26 @@ function build(key: string, faces: Face[], sign: string, font: string, q: number
       if (u < UNITS) cloud.slab([-W / 2 + 0.1, face + 0.1, FRONT - 17], [W / 2 - 0.1, face + H * 0.5, FRONT - 0.7], layout.seats[u].angle, u);
       if (u < UNITS) cloud.slab([-W / 2 + 0.1, face + 0.1, FRONT - 0.9], [W / 2 - 0.1, face + H - 0.1, FRONT - 0.12], layout.seats[u].angle, u);
     });
-  });
+  }
 
   base(cloud, round, q);
+  yield;
   crown(cloud, put, round, top, sign, font, q);
+  yield;
   gantry(cloud, top, q);
+  yield;
   shaft(cloud, top, q);
+  yield;
   far(cloud, q);
   const height = top + 9;
   return {
     rack, boxes, rings, wall: WALL, rim: RIM,
+    shape: COVER.w / COVER.h,
+    cover: (unit) => {
+      if (!faces[unit].cover) return null;
+      const a = rack.angleOf(unit), r = FRONT + rack.out[unit] * REACH, y = layout.seats[unit].ring * RING + 1.4 + COVER.foot;
+      return [[-1, 1], [1, 1], [1, 0], [-1, 0]].map(([s, up]) => { const u = (s * COVER.w) / 2; return [Math.sin(a) * r + Math.cos(a) * u, y + up * COVER.h, Math.cos(a) * r - Math.sin(a) * u]; });
+    },
     front: (unit) => [Math.sin(AIM) * (FRONT + 8), layout.seats[unit].ring * RING + 1.4 + H / 2, Math.cos(AIM) * (FRONT + 8)],
     scene: { key, cloud, moves: rack, w: RIM * 2 + 30, h: height + 40, target: [narrow ? 10 : 2, height / 2 - 7.5, 0], yaw: 0, pitch: 0.2, mode: 1, glow: 0.5, sway: 0.7, blur: 0.28, front: 38, fog: 0.004 }
   };
@@ -111,7 +137,7 @@ function cylinder(cloud: Cloud, r: number, y0: number, y1: number) {
 
 /** The front of a unit: its cover in the middle, and under it a label with one light for each commit. */
 function front(dot: Dot, face: Face, font: string, q: number, across: number) {
-  const w = W - 1.7, h = H - 4.1, foot = 3.3, s = w / across, up = Math.round(h / s);
+  const { w, h, foot } = COVER, s = w / across, up = Math.round(h / s);
   edge(dot, W / 2, 0, H, 0, 0.36 * q, 0.32 * q, 0.7);
   edge(dot, W / 2 - 0.45, 0.45, H - 0.45, 0.05, 0.62 * q, 0.26 * q, 0.42);
   if (face.cover) {
@@ -129,11 +155,7 @@ function front(dot: Dot, face: Face, font: string, q: number, across: number) {
       if (t > 0.25 || ground) dot((x + 0.5) * s - w / 2, foot + h - (y + 0.5) * s, 0, s * (t > 0.25 ? 0.95 : 0.8), t > 0.25 ? 0.3 + Math.min(1, t * 1.5) * 0.6 : 0.2);
     }
   }
-  /* corner clamps, a hairline under the picture, a pull and a lamp */
-  for (const a of [-1, 1]) for (const b of [0, 1]) for (let d = 0; d < 2.6; d += 0.3 * q) for (const lift of [0.35, 0.6]) {
-    dot(a * (W / 2 - d), b * H, lift, 0.3 * q, 0.84);
-    dot(a * (W / 2), b * H + (b ? -d : d), lift, 0.3 * q, 0.84);
-  }
+  /* a hairline under the picture, a pull and a lamp */
   for (let u = -w / 2; u <= w / 2; u += 0.42 * q) dot(u, 2.95, 0.04, 0.24 * q, 0.5);
   for (let u = -3.2; u <= 3.2; u += 0.32 * q) for (const [v, out] of [[0.1, 1.3], [-0.3, 1.3], [0.1, 0.9]]) dot(u, v, out, 0.3 * q, 0.86);
   for (const u of [-3.2, 3.2]) for (let out = 0; out < 1.3; out += 0.3) dot(u, 0, out, 0.28 * q, 0.7);
@@ -143,6 +165,44 @@ function front(dot: Dot, face: Face, font: string, q: number, across: number) {
   if (face.commits.length > LABEL) return;
   const row = 60, gap = (w - 2.6) / row;
   face.commits.forEach(([, , mine], i) => dot(-w / 2 + 0.2 + (i % row) * gap, 2.45 - Math.floor(i / row) * 0.42, 0.06, gap * (mine ? 0.92 : 0.8), mine ? 0.94 : 0.4));
+}
+
+/** What holds the front shut: an angle over each corner with a screw in it. They lift off when it is drawn out. */
+function clamps(dot: Dot, q: number) {
+  for (const a of [-1, 1]) for (const b of [0, 1]) {
+    const v = (d: number) => (b ? H - d : d);
+    for (let d = 0; d < 2.6; d += 0.3 * q) for (const lift of [0.35, 0.6]) {
+      dot(a * (W / 2 - d), v(0), lift, 0.3 * q, 0.84);
+      dot(a * (W / 2), v(d), lift, 0.3 * q, 0.84);
+    }
+    for (let d = 0.6; d <= 2.6; d += 0.3 * q) { dot(a * (W / 2 - d), v(0.55), 0.6, 0.26 * q, 0.6); dot(a * (W / 2 - 0.55), v(d), 0.6, 0.26 * q, 0.6); }
+    circle((u, w, out, cell, tone, hue) => dot(a * (W / 2 - 0.3) + u, v(0.3) + w, out, cell, tone, hue), 0, 0, 0.3, 0.7, 0.24 * q, 0.22 * q, 0.95);
+  }
+}
+
+/** Two bolts on each side that reach from the posts over the edge of the front. */
+function bolts(dot: Dot, q: number) {
+  for (const a of [-1, 1]) for (const v of [4.1, H - 4.1]) {
+    for (let u = -0.75; u < 1.5; u += 0.28 * q) for (const [dv, out, tone] of [[-0.3, 0.55, 0.5], [0, 0.8, 0.95], [0.3, 0.55, 0.62]]) dot(a * (W / 2 + u), v + dv, out, 0.3 * q, tone);
+    for (const dv of [-0.3, 0, 0.3]) dot(a * (W / 2 - 0.85), v + dv, 0.55, 0.26 * q, 0.9, AMBER);
+  }
+}
+
+/** The middle one of three rails on each side: it comes half as far as the unit, like the rail of a heavy drawer. */
+function rails(dot: Dot, q: number) {
+  for (const s of [-1, 1]) for (let d = 0.8; d < 16.5; d += 0.36 * q) {
+    for (const v of [1.75, 2.35]) dot(s * (W / 2 + 0.2), v, -d, 0.3 * q, 0.8);
+    if (Math.round(d / (0.36 * q)) % 4 === 0) dot(s * (W / 2 + 0.2), 2.05, -d, 0.26 * q, 0.5, AMBER);
+  }
+}
+
+/** The lit opening behind a unit: lamps along the lip, and the row of contacts that it was plugged into. */
+function inside(dot: Dot, q: number) {
+  const x = W / 2 - 0.8, low = H * 0.56;
+  for (let u = -x; u <= x; u += 0.4 * q) for (const [v, tone] of [[H - 0.5, 1], [H - 1.1, 0.7]]) dot(u, v, -0.4, 0.36 * q, tone, AMBER);
+  for (const s of [-1, 1]) for (let v = low; v < H - 0.5; v += 0.4 * q) dot(s * x, v, -0.4, 0.34 * q, 0.8, AMBER);
+  for (let v = low; v < H - 1.6; v += 0.72 * q) for (let u = -x + 0.8; u < x - 0.6; u += 0.72 * q) dot(u, v, -0.5, 0.3 * q, 0.2 + (0.5 * (v - low)) / (H - low), 0.8);
+  for (let u = -6; u <= 6; u += 0.8) for (const v of [low + 1.2, low + 2]) dot(u, v, -0.35, 0.36 * q, 0.95);
 }
 
 /** What comes out behind the front: rails, side plates, and cards standing in a row. */

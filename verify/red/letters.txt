@@ -1,0 +1,55 @@
+# made by 100x verify mutate
+# command: node --test verify/letters.test.mjs
+# defect: src/components/signal/engine/letters.ts:10 number: 1.72 becomes 2.7199999999999998
+# exit: 1
+# digest: 1e3532b27afb8464
+FAIL  letters. a planted defect made the check fail at src/components/signal/engine/letters.ts:10: number: 1.72 becomes 2.7199999999999998 (exit 1)
+(node:20120) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/letters.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ there is one light for each letter in the form, whatever is typed, deleted or pasted (1120.2547ms)
+✔ a wrong number breaks nothing (33.3294ms)
+✔ a letter sets out at once and is there in under a second, a deleted one is back sooner, and a full form is there in three (27.0163ms)
+✔ a pasted text comes as a stream, in the order it is written (13.9789ms)
+✔ no light jumps, also when one changes one's mind half way (121.3022ms)
+✔ nothing flies off before the server has said yes: not while writing, not while it is on its way, not after a no (105.5091ms)
+✔ after a yes every light of the message flies off once, in the order it was written, and the hand is empty (457.9809ms)
+✔ letters that are still coming in when it is sent arrive first and then leave with the others (22.8236ms)
+✔ a letter that was deleted right before is not sent with the others (21.1299ms)
+✔ a second message does not stop what still flies of the first (9.7608ms)
+✔ the next message can be written while the last one flies off (105.4298ms)
+✔ sending an empty hand does nothing (5.9827ms)
+✔ with less motion the lights are simply there, and simply gone (1.0528ms)
+✔ the first letter turns the hand down, more letters light it more, and it is itself again when they are gone (74.7298ms)
+✖ the page fits over the palm, its letters do not touch, and it stays in the middle however long it gets (85.1226ms)
+✔ letters come out of the field they were written in (15.5534ms)
+✔ the form has room for as many letters as there are lights, and hands on nothing but their number (1.4992ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2563.9684
+
+✖ failing tests:
+
+test at verify\letters.test.mjs:213:1
+✖ the page fits over the palm, its letters do not touch, and it stays in the middle however long it gets (85.1226ms)
+  AssertionError [ERR_ASSERTION]: 854: -30.78, 12.959999465942383
+      at TestContext.<anonymous> (file://<project>/verify/letters.test.mjs:223:38)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

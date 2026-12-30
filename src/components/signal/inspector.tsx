@@ -5,7 +5,7 @@ import type { Media } from "./model";
 
 /** The photo on its own, as large as the screen allows and never larger than the file. */
 export function Inspector({ title, shots, at, onStep, onClose }: { title: string; shots: Media[]; at: number; onStep: (to: number) => void; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null), leave = useRef(onClose), shot = shots[at], caption = `${title}, ${shot.label}`;
+  const dialog = useRef<HTMLDialogElement>(null), leave = useRef(onClose), pressed = useRef(false), shot = shots[at], caption = `${title}, ${shot.label}`;
   const step = (by: number) => shots.length > 1 && onStep((at + by + shots.length) % shots.length);
   useEffect(() => { leave.current = onClose; });
   useEffect(() => {
@@ -19,7 +19,9 @@ export function Inspector({ title, shots, at, onStep, onClose }: { title: string
   return (
     <dialog
       ref={dialog} className="sg-inspector" aria-label={caption} onClose={() => (history.state?.photo ? history.back() : onClose())}
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      /* a press beside the photo closes it, but not the end of the tap that opened it, which a phone still sends as a click */
+      onPointerDown={(e) => { pressed.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (pressed.current && e.target === e.currentTarget) e.currentTarget.close(); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

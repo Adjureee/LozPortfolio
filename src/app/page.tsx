@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getPortfolioData } from "@/lib/data";
-import { getHistories } from "@/lib/evidence";
+import { getHistories, getLanguages, siteStack } from "@/lib/evidence";
 import { getStarredRepos } from "@/lib/github";
 import { getSiteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/json-ld";
@@ -20,7 +20,7 @@ export default async function Home() {
   const data = await getPortfolioData();
   const { config, contacts } = data;
   const repos = await getStarredRepos(contacts?.github_url);
-  const histories = await getHistories(data, repos);
+  const [histories, languages] = await Promise.all([getHistories(data, repos), getLanguages(data, repos)]);
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function Home() {
         }}
       />
       <VisitorTracker />
-      <PublicPortfolio data={data} repos={repos} histories={histories} />
+      <PublicPortfolio data={data} repos={repos} histories={histories} languages={languages} madeWith={siteStack} />
     </>
   );
 }

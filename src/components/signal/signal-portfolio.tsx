@@ -181,6 +181,8 @@ export function SignalPortfolio({ data, repos, histories, languages, madeWith }:
     const above = () => (view && stacked.matches && view.scale < 1.01 && window.innerHeight - view.height > 120 ? [Math.round(view.offsetTop), Math.round(view.height)] as const : null);
     let room = above();
     const fit = () => {
+      /* leaving the page changes its size one last time, before the clean-up below has run */
+      if (!page.isConnected) return;
       page.style.cssText = room ? `top: ${room[0]}px; height: ${room[1]}px` : "";
       if (room) page.dataset.typing = room[1] < 420 ? "short" : "";
       else delete page.dataset.typing;

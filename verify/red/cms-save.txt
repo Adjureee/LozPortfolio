@@ -1,0 +1,112 @@
+# made by 100x verify mutate
+# command: node --test verify/cms.test.mjs
+# defect: src/app/actions/cms.ts:12 word: "string" becomes "crypto"
+# exit: 1
+# digest: dd7d8ebe1bc7679d
+FAIL  cms-save. a planted defect made the check fail at src/app/actions/cms.ts:12: word: "string" becomes "crypto" (exit 1)
+✔ saveSiteConfig, upsert: a write that the database refuses is reported, not shown as saved (58.7131ms)
+✔ saveSiteConfig, upsert: a write that works is stored once and refreshes the site (1.553ms)
+✔ saveProject, upsert: a write that the database refuses is reported, not shown as saved (1.7385ms)
+✔ saveProject, upsert: a write that works is stored once and refreshes the site (0.825ms)
+✔ deleteProject, delete: a write that the database refuses is reported, not shown as saved (1.2706ms)
+✔ deleteProject, delete: a write that works is stored once and refreshes the site (0.7869ms)
+✔ saveAchievement, insert: a write that the database refuses is reported, not shown as saved (0.9602ms)
+✔ saveAchievement, insert: a write that works is stored once and refreshes the site (0.5407ms)
+✔ saveAchievement, update: a write that the database refuses is reported, not shown as saved (0.7482ms)
+✔ saveAchievement, update: a write that works is stored once and refreshes the site (0.6041ms)
+✔ deleteAchievement, delete: a write that the database refuses is reported, not shown as saved (0.5667ms)
+✔ deleteAchievement, delete: a write that works is stored once and refreshes the site (1.9014ms)
+✔ saveExperience, upsert: a write that the database refuses is reported, not shown as saved (1.1902ms)
+✔ saveExperience, upsert: a write that works is stored once and refreshes the site (0.4564ms)
+✔ deleteExperience, delete: a write that the database refuses is reported, not shown as saved (0.5854ms)
+✔ deleteExperience, delete: a write that works is stored once and refreshes the site (1.3555ms)
+✔ saveContacts, upsert: a write that the database refuses is reported, not shown as saved (0.6133ms)
+✔ saveContacts, upsert: a write that works is stored once and refreshes the site (0.4424ms)
+✔ signed out and no answer both write nothing, and say different things (2.0296ms)
+✔ gallery: clearing while choosing new photos removes the old ones and keeps the new ones (1.7384ms)
+✔ gallery: clearing without new photos leaves none (4.4661ms)
+✖ gallery: without clearing, new photos come after the old ones (3.6698ms)
+✔ team photos: clearing while choosing new photos removes the old ones and keeps the new ones (0.9109ms)
+✔ team photos: clearing without new photos leaves none (0.5743ms)
+✖ team photos: without clearing, new photos come after the old ones (1.3439ms)
+✖ clearing one of the two galleries leaves the other alone (1.3573ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 23
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.4785
+
+✖ failing tests:
+
+test at verify\cms.test.mjs:130:3
+✖ gallery: without clearing, new photos come after the old ones (3.6698ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'https://photos.test/old-1.png',
+  -   'https://photos.test/old-2.png',
+      'https://photos.test/new-1.png'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/verify/cms.test.mjs:131:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://photos.test/new-1.png' ],
+    expected: [ 'https://photos.test/old-1.png', 'https://photos.test/old-2.png', 'https://photos.test/new-1.png' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at verify\cms.test.mjs:130:3
+✖ team photos: without clearing, new photos come after the old ones (1.3439ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'https://photos.test/old-1.png',
+  -   'https://photos.test/old-2.png',
+      'https://photos.test/new-1.png'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/verify/cms.test.mjs:131:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://photos.test/new-1.png' ],
+    expected: [ 'https://photos.test/old-1.png', 'https://photos.test/old-2.png', 'https://photos.test/new-1.png' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at verify\cms.test.mjs:135:1
+✖ clearing one of the two galleries leaves the other alone (1.3573ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'https://photos.test/new.png'
+      ],
+  +   null
+  -   [
+  -     'https://photos.test/team.png'
+  -   ]
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/verify/cms.test.mjs:143:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'https://photos.test/new.png' ], null ],
+    expected: [ [ 'https://photos.test/new.png' ], [ 'https://photos.test/team.png' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

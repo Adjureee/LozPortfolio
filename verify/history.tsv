@@ -297,3 +297,21 @@ ts	id	event	commit	hash	note	result
 2026-12-30T10:59:45Z	contact-limit	mutate	7ff8347	4b7e4f8be4b9b750	killed 31, survived 9, invalid 0. 40 planted of 100 possible, seed 1. Report in verify/mutation/contact-limit.txt	killed 31 of 40
 2026-12-30T10:59:58Z	contact-limit	run	7ff8347	4b7e4f8be4b9b750	exit 0, 0.4 s	holds
 2026-12-30T11:00:09Z	contact-limit	mutate	7ff8347	4b7e4f8be4b9b750	killed 40, survived 0, invalid 0. 40 planted of 100 possible, seed 1. Report in verify/mutation/contact-limit.txt	killed 40 of 40
+2026-12-30T12:26:17Z	cms-save	add	204f6e9	1c8eac1aa78a74f3	A dashboard save or delete ends without an error only when the database took the write; a refused one gives the database's reason and refreshes nothing. Clearing a gallery removes its old photos, keeps the ones chosen in the same save and leaves the other gallery alone.	unchecked
+2026-12-30T12:26:17Z	cms-save	run	204f6e9	1c8eac1aa78a74f3	exit 0, 0.5 s	holds
+2026-12-30T12:27:26Z	cms-save	run	204f6e9	1c8eac1aa78a74f3	exit 0, 0.5 s	holds
+2026-12-30T12:28:22Z	cms-save	mutate	204f6e9	1c8eac1aa78a74f3	killed 127, survived 173, invalid 0. 300 planted of 597 possible, seed 1. Report in verify/mutation/cms-save.txt	killed 127 of 300
+2026-12-30T12:28:40Z	cms-save	run	204f6e9	1c8eac1aa78a74f3	exit 0, 0.5 s	holds
+2026-12-30T12:30:49Z	cms-save	mutate	204f6e9	1c8eac1aa78a74f3	killed 265, survived 332, invalid 0. 597 planted. Report in verify/mutation/cms-save.txt	killed 265 of 597
+2026-12-30T12:58:19Z	cms-save	amend	204f6e9	0661da9c35013cef	was {"property":"A dashboard save or delete ends without an error only when the database took the write; a refused one gives the database's reason and refreshes nothing. Clearing a gallery removes its old photos, keeps the ones chosen in the same save and leaves the other gallery alone.","covers":"src/app/actions/cms.ts","command":"node --test verify/cms.test.mjs","level":"sampled"} evidence: The dashboard lost typed text and showed NEXT_REDIRECT when the sign-in could not be checked, so the reason is now the answer of the action instead of a thrown error	unchecked
+2026-12-30T12:58:19Z	sign-in	add	204f6e9	a1fc26cb43b7df26	Only a signed-in admin gets into the dashboard. No sign-in, an ended one and somebody else are told apart from a sign-in service or table that gives no answer, which is an error and never lets anybody in.	unchecked
+2026-12-30T12:58:39Z	cms-save	mutate	204f6e9	0661da9c35013cef	killed 6, survived 0, invalid 0. 6 planted. Report in verify/mutation/cms-save.txt	killed 6 of 6
+2026-12-30T13:00:41Z	cms-save	mutate	204f6e9	0661da9c35013cef	killed 139, survived 161, invalid 0. 300 planted of 601 possible, seed 1. Report in verify/mutation/cms-save.txt	killed 139 of 300
+2026-12-30T13:00:53Z	cms-save	run	204f6e9	0661da9c35013cef	exit 0, 0.5 s	holds
+2026-12-30T13:00:54Z	sign-in	run	204f6e9	a1fc26cb43b7df26	exit 0, 7.5 s	holds
+2026-12-30T13:01:02Z	contact-limit	run	204f6e9	673cc22c8326a089	exit 0, 0.4 s	holds
+2026-12-30T13:01:03Z	contact-limit	sync	204f6e9	673cc22c8326a089	Marking as read and deleting now run through asAdmin and answer with a reason; sending a message, which this row is about, did not change	holds
+2026-12-30T13:01:03Z	waived-src-lib-supabase-server-ts	waive	204f6e9		Glue to cookies, React and the screen; used in Chrome against a stand-in database: no answer, signed out, refused write, pressing again, renewed sign-in, inbox buttons	waived
+2026-12-30T13:01:03Z	waived-src-components-dashboard-action-form-tsx	waive	204f6e9		Glue to cookies, React and the screen; used in Chrome against a stand-in database: no answer, signed out, refused write, pressing again, renewed sign-in, inbox buttons	waived
+2026-12-30T13:01:03Z	waived-src-components-dashboard-inbox-tsx	waive	204f6e9		Glue to cookies, React and the screen; used in Chrome against a stand-in database: no answer, signed out, refused write, pressing again, renewed sign-in, inbox buttons	waived
+2026-12-30T13:01:34Z	sign-in	run	204f6e9	a1fc26cb43b7df26	exit 0, 7.7 s	holds

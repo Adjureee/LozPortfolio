@@ -1,0 +1,480 @@
+$ node --test verify/cms.test.mjs
+mutate cms-save
+files src/app/actions/cms.ts, src/lib/as-admin.ts
+planted 300 of 601 possible edits (sampled, seed 1, at most 300).
+killed    139. The check failed on a planted defect.
+survived  161. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     139 of 300 caught of the defects that ran, 46.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/app/actions/cms.ts:12  operand: delete !value ||
+  src/app/actions/cms.ts:12  operand: delete || typeof value !== "string"
+  src/app/actions/cms.ts:14  compare: > becomes >=
+  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "crypto"
+  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "string"
+  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "hover_avatar"
+  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "existing_hover_avatar_url"
+  src/app/actions/cms.ts:23  condition: avatarFile instanceof File && avatarFile.size > 0 becomes false
+  src/app/actions/cms.ts:23  operand: delete && avatarFile.size > 0
+  src/app/actions/cms.ts:23  compare: > becomes >=
+  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "crypto"
+  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "string"
+  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "id"
+  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "avatar"
+  src/app/actions/cms.ts:28  word: "existing_hover_avatar_url" becomes "string"
+  src/app/actions/cms.ts:28  word: "existing_hover_avatar_url" becomes "avatar"
+  src/app/actions/cms.ts:29  condition: hoverAvatarFile instanceof File && hoverAvatarFile.size > 0 becomes false
+  src/app/actions/cms.ts:29  compare: > becomes >=
+  src/app/actions/cms.ts:35  word: "display_name" becomes "crypto"
+  src/app/actions/cms.ts:35  word: "display_name" becomes "string"
+  src/app/actions/cms.ts:36  word: "title" becomes "string"
+  src/app/actions/cms.ts:36  word: "title" becomes "avatar"
+  src/app/actions/cms.ts:36  word: "title" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:36  word: "title" becomes "hover_avatar"
+  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "crypto"
+  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "string"
+  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "id"
+  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "avatar"
+  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "hover_avatar"
+  src/app/actions/cms.ts:40  word: "about_me" becomes "crypto"
+  src/app/actions/cms.ts:40  word: "about_me" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:52  word: "image" becomes "crypto"
+  src/app/actions/cms.ts:52  word: "image" becomes "string"
+  src/app/actions/cms.ts:52  word: "image" becomes "id"
+  src/app/actions/cms.ts:52  word: "image" becomes "avatar"
+  src/app/actions/cms.ts:52  word: "image" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:53  word: "existing_image_url" becomes "string"
+  src/app/actions/cms.ts:53  word: "existing_image_url" becomes "id"
+  src/app/actions/cms.ts:54  condition: imageFile instanceof File && imageFile.size > 0 becomes false
+  src/app/actions/cms.ts:93  operand: delete file instanceof File &&
+  src/app/actions/cms.ts:93  number: 0 becomes 1
+  src/app/actions/cms.ts:108  compare: < becomes <=
+  src/app/actions/cms.ts:124  compare: === becomes !==
+  src/app/actions/cms.ts:124  word: "true" becomes "string"
+  src/app/actions/cms.ts:124  word: "true" becomes "id"
+  src/app/actions/cms.ts:124  word: "true" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:127  condition: (finalName || finalUrl) && !isDeleted becomes false
+  src/app/actions/cms.ts:127  logic: && becomes ||
+  src/app/actions/cms.ts:137  word: "title" becomes "crypto"
+  src/app/actions/cms.ts:137  word: "title" becomes "string"
+  src/app/actions/cms.ts:137  word: "title" becomes "id"
+  src/app/actions/cms.ts:137  word: "title" becomes "avatar"
+  src/app/actions/cms.ts:137  word: "title" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:137  word: "Untitled" becomes "crypto"
+  src/app/actions/cms.ts:137  word: "Untitled" becomes "id"
+  src/app/actions/cms.ts:137  word: "Untitled" becomes "hover_avatar"
+  src/app/actions/cms.ts:138  word: "description" becomes "crypto"
+  src/app/actions/cms.ts:138  word: "description" becomes "id"
+  src/app/actions/cms.ts:139  word: "content" becomes "crypto"
+  src/app/actions/cms.ts:139  word: "content" becomes "string"
+  src/app/actions/cms.ts:139  word: "content" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:140  word: "tech_stack" becomes "avatar"
+  src/app/actions/cms.ts:140  word: "tech_stack" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:140  word: "tech_stack" becomes "hover_avatar"
+  src/app/actions/cms.ts:141  word: "project_url" becomes "crypto"
+  src/app/actions/cms.ts:141  word: "project_url" becomes "avatar"
+  src/app/actions/cms.ts:141  word: "project_url" becomes "hover_avatar"
+  src/app/actions/cms.ts:142  word: "academic_year" becomes "id"
+  src/app/actions/cms.ts:142  word: "academic_year" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:142  word: "academic_year" becomes "hover_avatar"
+  src/app/actions/cms.ts:146  word: "team_photo_names" becomes "crypto"
+  src/app/actions/cms.ts:146  word: "team_photo_names" becomes "avatar"
+  src/app/actions/cms.ts:153  word: "page" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:153  word: "page" becomes "hover_avatar"
+  src/app/actions/cms.ts:162  word: "page" becomes "crypto"
+  src/app/actions/cms.ts:162  word: "page" becomes "string"
+  src/app/actions/cms.ts:168  word: "title" becomes "crypto"
+  src/app/actions/cms.ts:168  word: "title" becomes "string"
+  src/app/actions/cms.ts:168  word: "title" becomes "avatar"
+  src/app/actions/cms.ts:168  word: "title" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:168  word: "title" becomes "hover_avatar"
+  src/app/actions/cms.ts:169  word: "description" becomes "crypto"
+  src/app/actions/cms.ts:169  word: "description" becomes "avatar"
+  src/app/actions/cms.ts:169  word: "description" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:169  word: "description" becomes "hover_avatar"
+  src/app/actions/cms.ts:170  word: "date" becomes "crypto"
+  src/app/actions/cms.ts:170  word: "date" becomes "string"
+  src/app/actions/cms.ts:170  word: "date" becomes "avatar"
+  src/app/actions/cms.ts:170  word: "date" becomes "hover_avatar"
+  src/app/actions/cms.ts:171  word: "url" becomes "string"
+  src/app/actions/cms.ts:171  word: "url" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "avatar"
+  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "hover_avatar"
+  src/app/actions/cms.ts:174  word: "image" becomes "crypto"
+  src/app/actions/cms.ts:174  word: "image" becomes "avatar"
+  src/app/actions/cms.ts:174  word: "image" becomes "hover_avatar"
+  src/app/actions/cms.ts:175  condition: imageFile && imageFile.size > 0 becomes false
+  src/app/actions/cms.ts:175  compare: > becomes >=
+  src/app/actions/cms.ts:175  number: 0 becomes 1
+  src/app/actions/cms.ts:204  word: "is_current" becomes "crypto"
+  src/app/actions/cms.ts:204  word: "is_current" becomes "string"
+  src/app/actions/cms.ts:204  word: "is_current" becomes "id"
+  src/app/actions/cms.ts:204  word: "is_current" becomes "avatar"
+  src/app/actions/cms.ts:204  word: "is_current" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:204  word: "true" becomes "id"
+  src/app/actions/cms.ts:204  word: "true" becomes "hover_avatar"
+  src/app/actions/cms.ts:205  word: "Jan" becomes "crypto"
+  src/app/actions/cms.ts:205  word: "Jan" becomes "id"
+  src/app/actions/cms.ts:205  word: "Jan" becomes "avatar"
+  src/app/actions/cms.ts:205  word: "Jan" becomes "hover_avatar"
+  src/app/actions/cms.ts:206  word: "start_year" becomes "crypto"
+  src/app/actions/cms.ts:206  word: "start_year" becomes "avatar"
+  src/app/actions/cms.ts:206  word: "start_year" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:206  logic: || becomes &&
+  src/app/actions/cms.ts:206  word: "2024" becomes "id"
+  src/app/actions/cms.ts:206  word: "2024" becomes "avatar"
+  src/app/actions/cms.ts:206  word: "2024" becomes "hover_avatar"
+  src/app/actions/cms.ts:207  word: "end_month" becomes "string"
+  src/app/actions/cms.ts:207  word: "end_month" becomes "id"
+  src/app/actions/cms.ts:207  word: "Jan" becomes "crypto"
+  src/app/actions/cms.ts:207  word: "Jan" becomes "string"
+  src/app/actions/cms.ts:207  word: "Jan" becomes "hover_avatar"
+  src/app/actions/cms.ts:208  word: "end_year" becomes "string"
+  src/app/actions/cms.ts:208  word: "end_year" becomes "avatar"
+  src/app/actions/cms.ts:208  word: "end_year" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:208  word: "end_year" becomes "hover_avatar"
+  src/app/actions/cms.ts:208  word: "2024" becomes "string"
+  src/app/actions/cms.ts:208  word: "2024" becomes "avatar"
+  src/app/actions/cms.ts:208  word: "2024" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:212  word: "Present" becomes "crypto"
+  src/app/actions/cms.ts:212  word: "Present" becomes "id"
+  src/app/actions/cms.ts:212  word: "Present" becomes "avatar"
+  src/app/actions/cms.ts:219  word: "title" becomes "string"
+  src/app/actions/cms.ts:219  word: "title" becomes "id"
+  src/app/actions/cms.ts:219  word: "Untitled" becomes "string"
+  src/app/actions/cms.ts:219  word: "Untitled" becomes "id"
+  src/app/actions/cms.ts:219  word: "Untitled" becomes "avatar"
+  src/app/actions/cms.ts:219  word: "Untitled" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:220  word: "company" becomes "crypto"
+  src/app/actions/cms.ts:220  word: "company" becomes "string"
+  src/app/actions/cms.ts:220  word: "company" becomes "id"
+  src/app/actions/cms.ts:220  word: "company" becomes "avatar"
+  src/app/actions/cms.ts:221  word: "location" becomes "crypto"
+  src/app/actions/cms.ts:221  word: "location" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:221  word: "location" becomes "hover_avatar"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "crypto"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "string"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "id"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "avatar"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "existing_avatar_url"
+  src/app/actions/cms.ts:224  word: "bullet_points" becomes "hover_avatar"
+  src/app/actions/cms.ts:245  word: "linkedin_url" becomes "string"
+  src/app/actions/cms.ts:245  word: "linkedin_url" becomes "hover_avatar"
+  src/app/actions/cms.ts:246  word: "github_url" becomes "crypto"
+  src/app/actions/cms.ts:246  word: "github_url" becomes "id"
+  src/app/actions/cms.ts:247  word: "facebook_url" becomes "string"
+  src/app/actions/cms.ts:247  word: "facebook_url" becomes "hover_avatar"
+  src/app/actions/cms.ts:248  word: "resume_url" becomes "crypto"
+  src/app/actions/cms.ts:248  word: "resume_url" becomes "id"
+  src/app/actions/cms.ts:248  word: "resume_url" becomes "hover_avatar"
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/app/actions/cms.ts:12  operand: delete !value ||
+  survived  src/app/actions/cms.ts:12  operand: delete || typeof value !== "string"
+  killed    src/app/actions/cms.ts:12  word: "string" becomes "crypto". exit 1
+  survived  src/app/actions/cms.ts:14  compare: > becomes >=
+  killed    src/app/actions/cms.ts:19  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:19  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:19  word: "id" becomes "existing_hover_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:19  logic: || becomes &&. exit 1
+  survived  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "crypto"
+  survived  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "string"
+  survived  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:22  word: "existing_avatar_url" becomes "existing_hover_avatar_url"
+  survived  src/app/actions/cms.ts:23  condition: avatarFile instanceof File && avatarFile.size > 0 becomes false
+  survived  src/app/actions/cms.ts:23  operand: delete && avatarFile.size > 0
+  killed    src/app/actions/cms.ts:23  logic: && becomes ||. exit 1
+  survived  src/app/actions/cms.ts:23  compare: > becomes >=
+  survived  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "crypto"
+  survived  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "string"
+  survived  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "id"
+  survived  src/app/actions/cms.ts:27  word: "hover_avatar" becomes "avatar"
+  survived  src/app/actions/cms.ts:28  word: "existing_hover_avatar_url" becomes "string"
+  survived  src/app/actions/cms.ts:28  word: "existing_hover_avatar_url" becomes "avatar"
+  survived  src/app/actions/cms.ts:29  condition: hoverAvatarFile instanceof File && hoverAvatarFile.size > 0 becomes false
+  killed    src/app/actions/cms.ts:29  operand: delete hoverAvatarFile instanceof File &&. exit 1
+  killed    src/app/actions/cms.ts:29  logic: && becomes ||. exit 1
+  survived  src/app/actions/cms.ts:29  compare: > becomes >=
+  killed    src/app/actions/cms.ts:33  word: "site_config" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:33  word: "site_config" becomes "hover_avatar". exit 1
+  survived  src/app/actions/cms.ts:35  word: "display_name" becomes "crypto"
+  survived  src/app/actions/cms.ts:35  word: "display_name" becomes "string"
+  survived  src/app/actions/cms.ts:36  word: "title" becomes "string"
+  survived  src/app/actions/cms.ts:36  word: "title" becomes "avatar"
+  survived  src/app/actions/cms.ts:36  word: "title" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:36  word: "title" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "crypto"
+  survived  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "string"
+  survived  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "id"
+  survived  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "avatar"
+  survived  src/app/actions/cms.ts:37  word: "hero_kicker" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:40  word: "about_me" becomes "crypto"
+  survived  src/app/actions/cms.ts:40  word: "about_me" becomes "existing_avatar_url"
+  killed    src/app/actions/cms.ts:42  throw: throw new Error(error.message); becomes return formData;. exit 1
+  killed    src/app/actions/cms.ts:50  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:50  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:50  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:50  word: "id" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:50  word: "id" becomes "existing_hover_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:50  logic: || becomes &&. exit 1
+  survived  src/app/actions/cms.ts:52  word: "image" becomes "crypto"
+  survived  src/app/actions/cms.ts:52  word: "image" becomes "string"
+  survived  src/app/actions/cms.ts:52  word: "image" becomes "id"
+  survived  src/app/actions/cms.ts:52  word: "image" becomes "avatar"
+  survived  src/app/actions/cms.ts:52  word: "image" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:53  word: "existing_image_url" becomes "string"
+  survived  src/app/actions/cms.ts:53  word: "existing_image_url" becomes "id"
+  killed    src/app/actions/cms.ts:54  condition: imageFile instanceof File && imageFile.size > 0 becomes true. exit 1
+  survived  src/app/actions/cms.ts:54  condition: imageFile instanceof File && imageFile.size > 0 becomes false
+  killed    src/app/actions/cms.ts:54  logic: && becomes ||. exit 1
+  killed    src/app/actions/cms.ts:58  word: "gallery" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:58  word: "gallery" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:58  word: "gallery" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:60  word: "existing_gallery_urls" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:61  condition: existingGalleryRaw becomes false. exit 1
+  killed    src/app/actions/cms.ts:69  condition: file instanceof File && file.size > 0 becomes true. exit 1
+  killed    src/app/actions/cms.ts:69  condition: file instanceof File && file.size > 0 becomes false. exit 1
+  killed    src/app/actions/cms.ts:69  logic: && becomes ||. exit 1
+  killed    src/app/actions/cms.ts:75  condition: formData.get("clear_gallery") === "true" becomes false. exit 1
+  killed    src/app/actions/cms.ts:75  word: "clear_gallery" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:75  word: "clear_gallery" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:75  word: "true" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:75  word: "true" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:82  word: "team_photos" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:84  word: "existing_team_photo_urls" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:84  word: "existing_team_photo_urls" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:84  word: "existing_team_photo_urls" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:85  condition: existingTeamPhotosRaw becomes false. exit 1
+  killed    src/app/actions/cms.ts:93  condition: file instanceof File && file.size > 0 becomes false. exit 1
+  survived  src/app/actions/cms.ts:93  operand: delete file instanceof File &&
+  killed    src/app/actions/cms.ts:93  operand: delete && file.size > 0. exit 1
+  killed    src/app/actions/cms.ts:93  compare: > becomes >=. exit 1
+  survived  src/app/actions/cms.ts:93  number: 0 becomes 1
+  killed    src/app/actions/cms.ts:98  condition: formData.get("clear_team_photos") === "true" becomes false. exit 1
+  killed    src/app/actions/cms.ts:98  word: "clear_team_photos" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:98  word: "clear_team_photos" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:98  word: "clear_team_photos" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:98  compare: === becomes !==. exit 1
+  killed    src/app/actions/cms.ts:98  word: "true" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:98  word: "true" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:98  word: "true" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:98  word: "true" becomes "hover_avatar". exit 1
+  survived  src/app/actions/cms.ts:108  compare: < becomes <=
+  killed    src/app/actions/cms.ts:119  condition: newFile instanceof File && newFile.size > 0 becomes true. exit 1
+  killed    src/app/actions/cms.ts:119  logic: && becomes ||. exit 1
+  survived  src/app/actions/cms.ts:124  compare: === becomes !==
+  survived  src/app/actions/cms.ts:124  word: "true" becomes "string"
+  survived  src/app/actions/cms.ts:124  word: "true" becomes "id"
+  survived  src/app/actions/cms.ts:124  word: "true" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:127  condition: (finalName || finalUrl) && !isDeleted becomes false
+  survived  src/app/actions/cms.ts:127  logic: && becomes ||
+  killed    src/app/actions/cms.ts:135  word: "projects" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:135  word: "projects" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:135  word: "projects" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:135  word: "projects" becomes "existing_avatar_url". exit 1
+  survived  src/app/actions/cms.ts:137  word: "title" becomes "crypto"
+  survived  src/app/actions/cms.ts:137  word: "title" becomes "string"
+  survived  src/app/actions/cms.ts:137  word: "title" becomes "id"
+  survived  src/app/actions/cms.ts:137  word: "title" becomes "avatar"
+  survived  src/app/actions/cms.ts:137  word: "title" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:137  word: "Untitled" becomes "crypto"
+  survived  src/app/actions/cms.ts:137  word: "Untitled" becomes "id"
+  survived  src/app/actions/cms.ts:137  word: "Untitled" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:138  word: "description" becomes "crypto"
+  survived  src/app/actions/cms.ts:138  word: "description" becomes "id"
+  survived  src/app/actions/cms.ts:139  word: "content" becomes "crypto"
+  survived  src/app/actions/cms.ts:139  word: "content" becomes "string"
+  survived  src/app/actions/cms.ts:139  word: "content" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:140  word: "tech_stack" becomes "avatar"
+  survived  src/app/actions/cms.ts:140  word: "tech_stack" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:140  word: "tech_stack" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:141  word: "project_url" becomes "crypto"
+  survived  src/app/actions/cms.ts:141  word: "project_url" becomes "avatar"
+  survived  src/app/actions/cms.ts:141  word: "project_url" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:142  word: "academic_year" becomes "id"
+  survived  src/app/actions/cms.ts:142  word: "academic_year" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:142  word: "academic_year" becomes "hover_avatar"
+  killed    src/app/actions/cms.ts:144  compare: > becomes >=. exit 1
+  killed    src/app/actions/cms.ts:145  compare: > becomes >=. exit 1
+  killed    src/app/actions/cms.ts:145  number: 0 becomes 1. exit 1
+  survived  src/app/actions/cms.ts:146  word: "team_photo_names" becomes "crypto"
+  survived  src/app/actions/cms.ts:146  word: "team_photo_names" becomes "avatar"
+  killed    src/app/actions/cms.ts:149  condition: error becomes false. exit 1
+  survived  src/app/actions/cms.ts:153  word: "page" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:153  word: "page" becomes "hover_avatar"
+  killed    src/app/actions/cms.ts:158  word: "projects" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:158  word: "projects" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:158  word: "projects" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:158  word: "projects" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:158  word: "id" becomes "existing_hover_avatar_url". exit 1
+  survived  src/app/actions/cms.ts:162  word: "page" becomes "crypto"
+  survived  src/app/actions/cms.ts:162  word: "page" becomes "string"
+  killed    src/app/actions/cms.ts:167  word: "id" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:167  word: "id" becomes "hover_avatar". exit 1
+  survived  src/app/actions/cms.ts:168  word: "title" becomes "crypto"
+  survived  src/app/actions/cms.ts:168  word: "title" becomes "string"
+  survived  src/app/actions/cms.ts:168  word: "title" becomes "avatar"
+  survived  src/app/actions/cms.ts:168  word: "title" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:168  word: "title" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:169  word: "description" becomes "crypto"
+  survived  src/app/actions/cms.ts:169  word: "description" becomes "avatar"
+  survived  src/app/actions/cms.ts:169  word: "description" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:169  word: "description" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:170  word: "date" becomes "crypto"
+  survived  src/app/actions/cms.ts:170  word: "date" becomes "string"
+  survived  src/app/actions/cms.ts:170  word: "date" becomes "avatar"
+  survived  src/app/actions/cms.ts:170  word: "date" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:171  word: "url" becomes "string"
+  survived  src/app/actions/cms.ts:171  word: "url" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "avatar"
+  survived  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:173  word: "existing_image_url" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:174  word: "image" becomes "crypto"
+  survived  src/app/actions/cms.ts:174  word: "image" becomes "avatar"
+  survived  src/app/actions/cms.ts:174  word: "image" becomes "hover_avatar"
+  killed    src/app/actions/cms.ts:175  condition: imageFile && imageFile.size > 0 becomes true. exit 1
+  survived  src/app/actions/cms.ts:175  condition: imageFile && imageFile.size > 0 becomes false
+  killed    src/app/actions/cms.ts:175  logic: && becomes ||. exit 1
+  survived  src/app/actions/cms.ts:175  compare: > becomes >=
+  survived  src/app/actions/cms.ts:175  number: 0 becomes 1
+  killed    src/app/actions/cms.ts:181  condition: id becomes true. exit 1
+  killed    src/app/actions/cms.ts:181  condition: id becomes false. exit 1
+  killed    src/app/actions/cms.ts:182  word: "achievements" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:182  word: "achievements" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:182  word: "achievements" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:182  word: "achievements" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:182  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:182  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:182  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:182  word: "id" becomes "existing_hover_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:185  word: "achievements" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:185  word: "achievements" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:185  word: "achievements" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:186  throw: delete throw new Error(error.message);. exit 1
+  killed    src/app/actions/cms.ts:186  throw: throw new Error(error.message); becomes return formData;. exit 1
+  killed    src/app/actions/cms.ts:194  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:195  word: "achievements" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:195  word: "achievements" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:195  word: "achievements" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:195  word: "achievements" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:195  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:195  word: "id" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:195  word: "id" becomes "existing_hover_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:196  condition: error becomes true. exit 1
+  killed    src/app/actions/cms.ts:196  condition: error becomes false. exit 1
+  survived  src/app/actions/cms.ts:204  word: "is_current" becomes "crypto"
+  survived  src/app/actions/cms.ts:204  word: "is_current" becomes "string"
+  survived  src/app/actions/cms.ts:204  word: "is_current" becomes "id"
+  survived  src/app/actions/cms.ts:204  word: "is_current" becomes "avatar"
+  survived  src/app/actions/cms.ts:204  word: "is_current" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:204  word: "true" becomes "id"
+  survived  src/app/actions/cms.ts:204  word: "true" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:205  word: "Jan" becomes "crypto"
+  survived  src/app/actions/cms.ts:205  word: "Jan" becomes "id"
+  survived  src/app/actions/cms.ts:205  word: "Jan" becomes "avatar"
+  survived  src/app/actions/cms.ts:205  word: "Jan" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:206  word: "start_year" becomes "crypto"
+  survived  src/app/actions/cms.ts:206  word: "start_year" becomes "avatar"
+  survived  src/app/actions/cms.ts:206  word: "start_year" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:206  logic: || becomes &&
+  survived  src/app/actions/cms.ts:206  word: "2024" becomes "id"
+  survived  src/app/actions/cms.ts:206  word: "2024" becomes "avatar"
+  survived  src/app/actions/cms.ts:206  word: "2024" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:207  word: "end_month" becomes "string"
+  survived  src/app/actions/cms.ts:207  word: "end_month" becomes "id"
+  survived  src/app/actions/cms.ts:207  word: "Jan" becomes "crypto"
+  survived  src/app/actions/cms.ts:207  word: "Jan" becomes "string"
+  survived  src/app/actions/cms.ts:207  word: "Jan" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:208  word: "end_year" becomes "string"
+  survived  src/app/actions/cms.ts:208  word: "end_year" becomes "avatar"
+  survived  src/app/actions/cms.ts:208  word: "end_year" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:208  word: "end_year" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:208  word: "2024" becomes "string"
+  survived  src/app/actions/cms.ts:208  word: "2024" becomes "avatar"
+  survived  src/app/actions/cms.ts:208  word: "2024" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:212  word: "Present" becomes "crypto"
+  survived  src/app/actions/cms.ts:212  word: "Present" becomes "id"
+  survived  src/app/actions/cms.ts:212  word: "Present" becomes "avatar"
+  killed    src/app/actions/cms.ts:217  word: "experiences" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:217  word: "experiences" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:217  word: "experiences" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:217  word: "experiences" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:218  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:218  word: "id" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:218  logic: || becomes &&. exit 1
+  survived  src/app/actions/cms.ts:219  word: "title" becomes "string"
+  survived  src/app/actions/cms.ts:219  word: "title" becomes "id"
+  survived  src/app/actions/cms.ts:219  word: "Untitled" becomes "string"
+  survived  src/app/actions/cms.ts:219  word: "Untitled" becomes "id"
+  survived  src/app/actions/cms.ts:219  word: "Untitled" becomes "avatar"
+  survived  src/app/actions/cms.ts:219  word: "Untitled" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:220  word: "company" becomes "crypto"
+  survived  src/app/actions/cms.ts:220  word: "company" becomes "string"
+  survived  src/app/actions/cms.ts:220  word: "company" becomes "id"
+  survived  src/app/actions/cms.ts:220  word: "company" becomes "avatar"
+  survived  src/app/actions/cms.ts:221  word: "location" becomes "crypto"
+  survived  src/app/actions/cms.ts:221  word: "location" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:221  word: "location" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "crypto"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "string"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "id"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "avatar"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "existing_avatar_url"
+  survived  src/app/actions/cms.ts:224  word: "bullet_points" becomes "hover_avatar"
+  killed    src/app/actions/cms.ts:226  condition: error becomes true. exit 1
+  killed    src/app/actions/cms.ts:226  throw: throw new Error(error.message); becomes return formData;. exit 1
+  killed    src/app/actions/cms.ts:234  word: "experiences" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:234  word: "experiences" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:234  word: "experiences" becomes "id". exit 1
+  killed    src/app/actions/cms.ts:234  word: "experiences" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:234  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:234  word: "id" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:234  word: "id" becomes "avatar". exit 1
+  killed    src/app/actions/cms.ts:234  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:235  condition: error becomes true. exit 1
+  killed    src/app/actions/cms.ts:235  condition: error becomes false. exit 1
+  killed    src/app/actions/cms.ts:235  throw: delete throw new Error(error.message);. exit 1
+  killed    src/app/actions/cms.ts:235  throw: throw new Error(error.message); becomes return formData;. exit 1
+  killed    src/app/actions/cms.ts:243  word: "contact_settings" becomes "string". exit 1
+  killed    src/app/actions/cms.ts:243  word: "contact_settings" becomes "hover_avatar". exit 1
+  killed    src/app/actions/cms.ts:244  word: "id" becomes "crypto". exit 1
+  killed    src/app/actions/cms.ts:244  word: "id" becomes "existing_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:244  word: "id" becomes "existing_hover_avatar_url". exit 1
+  killed    src/app/actions/cms.ts:244  logic: || becomes &&. exit 1
+  survived  src/app/actions/cms.ts:245  word: "linkedin_url" becomes "string"
+  survived  src/app/actions/cms.ts:245  word: "linkedin_url" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:246  word: "github_url" becomes "crypto"
+  survived  src/app/actions/cms.ts:246  word: "github_url" becomes "id"
+  survived  src/app/actions/cms.ts:247  word: "facebook_url" becomes "string"
+  survived  src/app/actions/cms.ts:247  word: "facebook_url" becomes "hover_avatar"
+  survived  src/app/actions/cms.ts:248  word: "resume_url" becomes "crypto"
+  survived  src/app/actions/cms.ts:248  word: "resume_url" becomes "id"
+  survived  src/app/actions/cms.ts:248  word: "resume_url" becomes "hover_avatar"
+  killed    src/app/actions/cms.ts:250  condition: error becomes true. exit 1
+  killed    src/app/actions/cms.ts:250  throw: throw new Error(error.message); becomes return formData;. exit 1
+  killed    src/lib/as-admin.ts:9  compare: < becomes <=. exit 1
+  killed    src/lib/as-admin.ts:9  compare: > becomes >=. exit 1
+  killed    src/lib/as-admin.ts:10  compare: < becomes <=. exit 1
+  killed    src/lib/as-admin.ts:10  compare: > becomes >=. exit 1

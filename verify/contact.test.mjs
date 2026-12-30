@@ -7,7 +7,7 @@ import { beforeEach, mock, test } from "node:test";
 const fakes = {
   "next/cache": "export const revalidatePath = () => {};",
   "next/navigation": "export const redirect = () => { throw new Error('redirect'); };",
-  "@/lib/data": "export const isCurrentUserAdmin = async () => false;",
+  "@/lib/as-admin": "export const asAdmin = (work) => work;",
   "@/lib/supabase/admin": "export const createAdminClient = () => globalThis.fakeSupabase;"
 };
 registerHooks({

@@ -8,7 +8,8 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
-export async function createClient() {
+/** With `asking`, an ended sign-in is only noticed, not cleared: changing cookies in an action reloads the page, and what was typed is gone. The middleware clears it. */
+export async function createClient({ asking = false } = {}) {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -20,6 +21,7 @@ export async function createClient() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet: CookieToSet[]) {
+          if (asking && cookiesToSet.every(({ value }) => !value)) return;
           try {
             cookiesToSet.forEach(({ name, value, options }) => {
               cookieStore.set(name, value, options);

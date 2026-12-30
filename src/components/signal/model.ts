@@ -59,6 +59,13 @@ export function mediaOf(project: Project): Media[] {
   return out;
 }
 
+/** The people of a project in words: the caption of the team photo, then everybody who is named without a photo, each once. */
+export function teamOf(project: Project): string | null {
+  const plain = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ")} `;
+  return (project.contributors_data ?? []).filter((person) => !person.image_url && person.name?.trim())
+    .reduce((team, { name }) => (plain(team).includes(plain(name)) ? team : [team, name.trim()].filter(Boolean).join(", ")), project.team_photo_names?.trim() ?? "") || null;
+}
+
 /** Where the owner is among the people of a project, so a visitor does not take a teammate for the owner. The first photo when there is none of the owner. */
 export function ownPhoto(people: Media[], owner: string): number {
   const words = owner.toLowerCase().split(/\s+/).filter(Boolean);
@@ -91,7 +98,7 @@ export const BENCH = "adjureee/mcp-bench";
 export function unitsOf(projects: Project[], repos: Repo[]): Unit[] {
   const own = byYear(projects).map((p): Unit => ({
     id: p.id, title: p.title, ring: p.academic_year, text: p.description, tech: [...new Set(p.tech_stack.filter((t) => t.trim()).map((t) => techOf(t).name))],
-    url: p.project_url, repo: repoOf(p.project_url), media: mediaOf(p), team: p.team_photo_names, caseStudy: `/project/${p.id}`
+    url: p.project_url, repo: repoOf(p.project_url), media: mediaOf(p), team: teamOf(p), caseStudy: `/project/${p.id}`
   }));
   const open = repos.filter((r) => !own.some((u) => u.repo && u.repo === repoOf(r.url))).map((r): Unit => ({
     id: r.name, title: r.name, ring: OPEN_SOURCE, text: r.description, tech: r.language ? [r.language] : [], url: r.url, repo: repoOf(r.url), media: [], team: null, caseStudy: null

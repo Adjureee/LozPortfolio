@@ -236,7 +236,7 @@ export function IsoGame({ onClose }: { onClose: () => void }) {
   }, [gameState]); // Re-run effect if game state resets
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-4 backdrop-blur-md sm:p-8">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-md sm:p-8">
       <div className="relative flex h-full max-h-[800px] w-full max-w-[1000px] flex-col overflow-hidden border border-line bg-paper shadow-2xl rounded-xl">
         
         {/* Header */}

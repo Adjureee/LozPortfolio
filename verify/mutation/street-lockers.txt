@@ -1,0 +1,78 @@
+$ node --test verify/street.test.mjs
+mutate street-lockers
+files src/components/signal/engine/bank.ts, src/components/signal/engine/walk.ts
+planted 40 of 436 possible edits (sampled, seed 1, at most 40).
+killed    21. The check failed on a planted defect.
+survived  19. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     21 of 40 caught of the defects that ran, 52.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/components/signal/engine/bank.ts:42  number: 1 becomes 0
+  src/components/signal/engine/bank.ts:61  arithmetic: + becomes -
+  src/components/signal/engine/walk.ts:7  number: 22.5 becomes 23.5
+  src/components/signal/engine/walk.ts:45  number: 2 becomes 3
+  src/components/signal/engine/walk.ts:45  number: 5 becomes 6
+  src/components/signal/engine/walk.ts:50  number: 12 becomes 13
+  src/components/signal/engine/walk.ts:50  number: 9 becomes 10
+  src/components/signal/engine/walk.ts:51  number: 0.12 becomes 1.12
+  src/components/signal/engine/walk.ts:95  compare: > becomes >=
+  src/components/signal/engine/walk.ts:95  logic: && becomes ||
+  src/components/signal/engine/walk.ts:95  number: 2 becomes 3
+  src/components/signal/engine/walk.ts:96  arithmetic: + becomes -
+  src/components/signal/engine/walk.ts:96  arithmetic: * becomes /
+  src/components/signal/engine/walk.ts:96  number: 0.42 becomes 1.42
+  src/components/signal/engine/walk.ts:96  arithmetic: * becomes /
+  src/components/signal/engine/walk.ts:98  arithmetic: * becomes /
+  src/components/signal/engine/walk.ts:116  arithmetic: - becomes +
+  src/components/signal/engine/walk.ts:118  arithmetic: + becomes -
+  src/components/signal/engine/walk.ts:139  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/components/signal/engine/bank.ts:42  number: 1 becomes 0
+  killed    src/components/signal/engine/bank.ts:47  number: 1 becomes 0. exit 1
+  killed    src/components/signal/engine/bank.ts:51  arithmetic: * becomes /. exit 1
+  killed    src/components/signal/engine/bank.ts:52  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/bank.ts:54  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/bank.ts:59  number: 2 becomes 3. exit 1
+  survived  src/components/signal/engine/bank.ts:61  arithmetic: + becomes -
+  killed    src/components/signal/engine/bank.ts:75  condition: bare !== word becomes false. exit 1
+  killed    src/components/signal/engine/bank.ts:77  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/walk.ts:7  number: 22.5 becomes 23.5
+  killed    src/components/signal/engine/walk.ts:23  arithmetic: * becomes /. exit 1
+  killed    src/components/signal/engine/walk.ts:23  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/walk.ts:27  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/walk.ts:27  arithmetic: * becomes /. exit 1
+  survived  src/components/signal/engine/walk.ts:45  number: 2 becomes 3
+  survived  src/components/signal/engine/walk.ts:45  number: 5 becomes 6
+  survived  src/components/signal/engine/walk.ts:50  number: 12 becomes 13
+  survived  src/components/signal/engine/walk.ts:50  number: 9 becomes 10
+  survived  src/components/signal/engine/walk.ts:51  number: 0.12 becomes 1.12
+  killed    src/components/signal/engine/walk.ts:70  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/walk.ts:70  compare: === becomes !==. exit 1
+  killed    src/components/signal/engine/walk.ts:70  arithmetic: - becomes +. exit 1
+  killed    src/components/signal/engine/walk.ts:77  number: 0.12 becomes 1.12. exit 1
+  killed    src/components/signal/engine/walk.ts:92  number: 0 becomes 1. exit 1
+  survived  src/components/signal/engine/walk.ts:95  compare: > becomes >=
+  survived  src/components/signal/engine/walk.ts:95  logic: && becomes ||
+  survived  src/components/signal/engine/walk.ts:95  number: 2 becomes 3
+  survived  src/components/signal/engine/walk.ts:96  arithmetic: + becomes -
+  survived  src/components/signal/engine/walk.ts:96  arithmetic: * becomes /
+  survived  src/components/signal/engine/walk.ts:96  number: 0.42 becomes 1.42
+  survived  src/components/signal/engine/walk.ts:96  arithmetic: * becomes /
+  survived  src/components/signal/engine/walk.ts:98  arithmetic: * becomes /
+  survived  src/components/signal/engine/walk.ts:116  arithmetic: - becomes +
+  killed    src/components/signal/engine/walk.ts:117  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/walk.ts:118  arithmetic: + becomes -
+  killed    src/components/signal/engine/walk.ts:124  number: 1 becomes 0. exit 1
+  killed    src/components/signal/engine/walk.ts:138  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/walk.ts:139  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/walk.ts:139  arithmetic: * becomes /. exit 1
+  survived  src/components/signal/engine/walk.ts:139  number: 0 becomes 1

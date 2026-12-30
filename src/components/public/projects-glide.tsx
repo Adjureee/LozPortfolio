@@ -115,21 +115,18 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
     >
       {/* Top Bar — normal flex flow so it never overlaps headings or entry counts */}
       {isPinned && (
-        <div className="hidden md:flex shrink-0 items-center justify-between mx-auto w-full max-w-[1440px] px-10 lg:px-14 pb-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">
-            02 / Selected Work
-          </p>
+        <div className="hidden md:flex shrink-0 items-center justify-end mx-auto w-full max-w-[1440px] px-10 lg:px-14 pb-4">
           <div className="flex items-center gap-1 border border-line bg-surface/80 p-1">
             {grouped.map((g, idx) => (
               <button
                 key={g.year}
                 type="button"
                 onClick={() => jumpToSlide(idx)}
-                className={`px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                className={`px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                   activeSlide === idx ? "bg-ink text-paper" : "text-muted hover:text-ink"
                 }`}
               >
-                {String(idx + 1).padStart(2, "0")} · {g.year}
+                {g.year}
               </button>
             ))}
           </div>
@@ -142,7 +139,7 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
           ref={trackRef}
           className={`flex flex-col md:flex-row w-full ${isPinned ? "md:w-max md:items-center" : ""}`}
         >
-          {grouped.map(({ year, projects: yearProjects }, chapterIdx) => {
+          {grouped.map(({ year, projects: yearProjects }) => {
             const gridCols =
               yearProjects.length === 1
                 ? "grid-cols-1 max-w-2xl"
@@ -159,17 +156,12 @@ export function ProjectsGlide({ projects }: { projects: Project[] }) {
               >
                 <div className="mx-auto w-full max-w-[1440px]">
                   <div className="mb-5 md:mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-line pb-4">
-                    <div>
-                      <p className={`${isPinned ? "md:hidden" : ""} font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-2`}>
-                        02 / Selected Work · {String(chapterIdx + 1).padStart(2, "0")}
-                      </p>
-                      <h2 className="font-display font-semibold text-4xl md:text-5xl leading-[0.98] tracking-[-0.035em] text-ink">
-                        <MaskedReveal text={year} />
-                      </h2>
-                    </div>
-                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted tabular-nums">
+                    <h2 className="font-display font-semibold text-4xl md:text-5xl leading-[0.98] tracking-[-0.035em] text-ink">
+                      <MaskedReveal text={year} />
+                    </h2>
+                    <span className="text-sm text-muted tabular-nums">
                       {String(yearProjects.length).padStart(2, "0")}{" "}
-                      {yearProjects.length === 1 ? "Entry" : "Entries"}
+                      {yearProjects.length === 1 ? "entry" : "entries"}
                     </span>
                   </div>
 

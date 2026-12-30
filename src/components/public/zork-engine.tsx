@@ -251,7 +251,7 @@ export function ZorkEngine({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-md sm:p-8">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md sm:p-8">
       <div className="flex h-full max-h-[800px] w-full max-w-[1000px] flex-col overflow-hidden border border-green-900 bg-black text-green-500 shadow-[0_0_50px_rgba(0,255,0,0.1)] font-mono">
         
         {/* Header */}

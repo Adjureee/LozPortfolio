@@ -1,0 +1,93 @@
+$ node --test verify/model.test.mjs
+mutate cms-order
+files src/components/signal/model.ts
+planted 60 of 948 possible edits (sampled, seed 1, at most 60).
+killed    46. The check failed on a planted defect.
+survived  14. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     46 of 60 caught of the defects that ran, 76.7%.
+
+survivors. Each is a defect the check did not notice.
+  src/components/signal/model.ts:7  word: "about" becomes "home"
+  src/components/signal/model.ts:7  word: "experience" becomes "projects"
+  src/components/signal/model.ts:7  word: "experience" becomes "contact"
+  src/components/signal/model.ts:13  word: "Projects" becomes "contact"
+  src/components/signal/model.ts:14  word: "experience" becomes "home"
+  src/components/signal/model.ts:14  word: "Experience" becomes "about"
+  src/components/signal/model.ts:15  word: "Achievements" becomes "about"
+  src/components/signal/model.ts:105  word: "Interface" becomes "projects"
+  src/components/signal/model.ts:106  word: "React" becomes "experience"
+  src/components/signal/model.ts:108  word: "Vue" becomes "contact"
+  src/components/signal/model.ts:108  word: "Interface" becomes "contact"
+  src/components/signal/model.ts:109  word: "Application" becomes "experience"
+  src/components/signal/model.ts:110  word: "Application" becomes "about"
+  src/components/signal/model.ts:112  word: "Data" becomes "experience"
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/components/signal/model.ts:7  word: "about" becomes "home"
+  survived  src/components/signal/model.ts:7  word: "experience" becomes "projects"
+  survived  src/components/signal/model.ts:7  word: "experience" becomes "contact"
+  survived  src/components/signal/model.ts:13  word: "Projects" becomes "contact"
+  killed    src/components/signal/model.ts:13  word: "projects" becomes "contact". exit 1
+  killed    src/components/signal/model.ts:14  word: "experience" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:14  word: "experience" becomes "contact". exit 1
+  survived  src/components/signal/model.ts:14  word: "experience" becomes "home"
+  survived  src/components/signal/model.ts:14  word: "Experience" becomes "about"
+  killed    src/components/signal/model.ts:15  word: "achievements" becomes "contact". exit 1
+  survived  src/components/signal/model.ts:15  word: "Achievements" becomes "about"
+  killed    src/components/signal/model.ts:40  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/model.ts:40  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/model.ts:51  logic: && becomes ||. exit 1
+  killed    src/components/signal/model.ts:51  compare: === becomes !==. exit 1
+  killed    src/components/signal/model.ts:53  word: "Cover" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:56  word: "Team" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:57  logic: || becomes &&. exit 1
+  killed    src/components/signal/model.ts:57  word: "Contributor" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:101  word: "Interface" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:101  word: "Interface" becomes "achievements". exit 1
+  killed    src/components/signal/model.ts:101  word: "Interface" becomes "contact". exit 1
+  killed    src/components/signal/model.ts:101  word: "Application" becomes "about". exit 1
+  killed    src/components/signal/model.ts:101  word: "Application" becomes "achievements". exit 1
+  killed    src/components/signal/model.ts:104  word: "CSS3" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:105  word: "Interface" becomes "projects". exit 1
+  survived  src/components/signal/model.ts:105  word: "Interface" becomes "projects"
+  killed    src/components/signal/model.ts:105  word: "Interface" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:105  word: "Interface" becomes "achievements". exit 1
+  killed    src/components/signal/model.ts:106  word: "React" becomes "about". exit 1
+  survived  src/components/signal/model.ts:106  word: "React" becomes "experience"
+  survived  src/components/signal/model.ts:108  word: "Vue" becomes "contact"
+  survived  src/components/signal/model.ts:108  word: "Interface" becomes "contact"
+  killed    src/components/signal/model.ts:108  word: "Flutter" becomes "About". exit 1
+  killed    src/components/signal/model.ts:108  word: "Interface" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:109  word: "Laravel" becomes "contact". exit 1
+  survived  src/components/signal/model.ts:109  word: "Application" becomes "experience"
+  killed    src/components/signal/model.ts:110  word: "Django" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:110  word: "FastAPI" becomes "About". exit 1
+  survived  src/components/signal/model.ts:110  word: "Application" becomes "about"
+  killed    src/components/signal/model.ts:111  word: "C" becomes "achievements". exit 1
+  survived  src/components/signal/model.ts:112  word: "Data" becomes "experience"
+  killed    src/components/signal/model.ts:112  word: "Data" becomes "experience". exit 1
+  killed    src/components/signal/model.ts:112  word: "Firebase" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:112  word: "Firebase" becomes "About". exit 1
+  killed    src/components/signal/model.ts:112  word: "SQLite" becomes "about". exit 1
+  killed    src/components/signal/model.ts:113  word: "Git" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:113  word: "PostCSS" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:113  word: "PostCSS" becomes "About". exit 1
+  killed    src/components/signal/model.ts:113  word: "Vite" becomes "about". exit 1
+  killed    src/components/signal/model.ts:118  word: "Other" becomes "achievements". exit 1
+  killed    src/components/signal/model.ts:118  word: "Other" becomes "About". exit 1
+  killed    src/components/signal/model.ts:130  word: "mar" becomes "achievements". exit 1
+  killed    src/components/signal/model.ts:130  word: "apr" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:130  word: "apr" becomes "About". exit 1
+  killed    src/components/signal/model.ts:130  word: "may" becomes "About". exit 1
+  killed    src/components/signal/model.ts:130  word: "jun" becomes "projects". exit 1
+  killed    src/components/signal/model.ts:130  word: "jul" becomes "about". exit 1
+  killed    src/components/signal/model.ts:130  word: "sep" becomes "About". exit 1
+  killed    src/components/signal/model.ts:139  boolean: false becomes true. exit 1

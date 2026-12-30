@@ -1,0 +1,98 @@
+$ node --test verify/evidence.test.mjs
+mutate evidence
+files src/lib/evidence-rules.ts
+planted 60 of 466 possible edits (sampled, seed 1, at most 60).
+killed    41. The check failed on a planted defect.
+survived  19. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     41 of 60 caught of the defects that ran, 68.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/evidence-rules.ts:35  word: "Jan" becomes "Apr"
+  src/lib/evidence-rules.ts:35  word: "Mar" becomes "Jul"
+  src/lib/evidence-rules.ts:35  word: "Aug" becomes "Mar"
+  src/lib/evidence-rules.ts:35  word: "Sep" becomes "Feb"
+  src/lib/evidence-rules.ts:50  logic: && becomes ||
+  src/lib/evidence-rules.ts:80  word: "JavaScript" becomes "Mar"
+  src/lib/evidence-rules.ts:81  word: "Kotlin" becomes "Mar"
+  src/lib/evidence-rules.ts:81  word: "Kotlin" becomes "Apr"
+  src/lib/evidence-rules.ts:81  word: "Go" becomes "Mar"
+  src/lib/evidence-rules.ts:81  word: "Rust" becomes "Jun"
+  src/lib/evidence-rules.ts:81  word: "C" becomes "Feb"
+  src/lib/evidence-rules.ts:81  word: "C" becomes "Mar"
+  src/lib/evidence-rules.ts:82  word: "Config" becomes "May"
+  src/lib/evidence-rules.ts:107  operand: delete || big.name === ""
+  src/lib/evidence-rules.ts:107  compare: < becomes <=
+  src/lib/evidence-rules.ts:109  compare: < becomes <=
+  src/lib/evidence-rules.ts:109  number: 1 becomes 0
+  src/lib/evidence-rules.ts:156  word: "places" becomes "May"
+  src/lib/evidence-rules.ts:156  word: "places" becomes "Jun"
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/evidence-rules.ts:35  word: "Jan" becomes "Apr"
+  killed    src/lib/evidence-rules.ts:35  word: "Mar" becomes "May". exit 1
+  survived  src/lib/evidence-rules.ts:35  word: "Mar" becomes "Jul"
+  survived  src/lib/evidence-rules.ts:35  word: "Aug" becomes "Mar"
+  survived  src/lib/evidence-rules.ts:35  word: "Sep" becomes "Feb"
+  killed    src/lib/evidence-rules.ts:35  word: "Nov" becomes "Mar". exit 1
+  killed    src/lib/evidence-rules.ts:35  word: "Nov" becomes "May". exit 1
+  survived  src/lib/evidence-rules.ts:50  logic: && becomes ||
+  killed    src/lib/evidence-rules.ts:51  number: 1 becomes 0. exit 1
+  killed    src/lib/evidence-rules.ts:62  logic: && becomes ||. exit 1
+  killed    src/lib/evidence-rules.ts:62  compare: > becomes >=. exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "PHP" becomes "Feb". exit 1
+  survived  src/lib/evidence-rules.ts:80  word: "JavaScript" becomes "Mar"
+  killed    src/lib/evidence-rules.ts:80  word: "JavaScript" becomes "May". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "JavaScript" becomes "Jun". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "CSS" becomes "Jan". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "CSS" becomes "May". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "HTML" becomes "Mar". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "HTML" becomes "Apr". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "SQL" becomes "Jan". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "SQL" becomes "Feb". exit 1
+  killed    src/lib/evidence-rules.ts:80  word: "SQL" becomes "May". exit 1
+  killed    src/lib/evidence-rules.ts:81  word: "Dart" becomes "Mar". exit 1
+  survived  src/lib/evidence-rules.ts:81  word: "Kotlin" becomes "Mar"
+  survived  src/lib/evidence-rules.ts:81  word: "Kotlin" becomes "Apr"
+  survived  src/lib/evidence-rules.ts:81  word: "Go" becomes "Mar"
+  survived  src/lib/evidence-rules.ts:81  word: "Rust" becomes "Jun"
+  survived  src/lib/evidence-rules.ts:81  word: "C" becomes "Feb"
+  survived  src/lib/evidence-rules.ts:81  word: "C" becomes "Mar"
+  killed    src/lib/evidence-rules.ts:81  word: "Shell" becomes "Apr". exit 1
+  killed    src/lib/evidence-rules.ts:81  word: "Shell" becomes "Mar". exit 1
+  killed    src/lib/evidence-rules.ts:81  word: "Shell" becomes "May". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Config" becomes "Apr". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Config" becomes "Jun". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Config" becomes "Jun". exit 1
+  survived  src/lib/evidence-rules.ts:82  word: "Config" becomes "May"
+  killed    src/lib/evidence-rules.ts:82  word: "Text" becomes "Feb". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Reports" becomes "Jan". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Reports" becomes "Feb". exit 1
+  killed    src/lib/evidence-rules.ts:82  word: "Reports" becomes "Jun". exit 1
+  killed    src/lib/evidence-rules.ts:86  word: "Other" becomes "Mar". exit 1
+  killed    src/lib/evidence-rules.ts:86  word: "Other" becomes "Apr". exit 1
+  killed    src/lib/evidence-rules.ts:86  word: "Other" becomes "Jun". exit 1
+  survived  src/lib/evidence-rules.ts:107  operand: delete || big.name === ""
+  killed    src/lib/evidence-rules.ts:107  operand: delete || big.files.length < 8. exit 1
+  survived  src/lib/evidence-rules.ts:107  compare: < becomes <=
+  survived  src/lib/evidence-rules.ts:109  compare: < becomes <=
+  survived  src/lib/evidence-rules.ts:109  number: 1 becomes 0
+  killed    src/lib/evidence-rules.ts:112  arithmetic: - becomes +. exit 1
+  killed    src/lib/evidence-rules.ts:113  word: "root" becomes "Jun". exit 1
+  killed    src/lib/evidence-rules.ts:123  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:135  number: 2 becomes 3. exit 1
+  killed    src/lib/evidence-rules.ts:147  number: 1024 becomes 1025. exit 1
+  killed    src/lib/evidence-rules.ts:147  arithmetic: * becomes /. exit 1
+  survived  src/lib/evidence-rules.ts:156  word: "places" becomes "May"
+  survived  src/lib/evidence-rules.ts:156  word: "places" becomes "Jun"
+  killed    src/lib/evidence-rules.ts:156  compare: > becomes >=. exit 1
+  killed    src/lib/evidence-rules.ts:158  arithmetic: + becomes -. exit 1
+  killed    src/lib/evidence-rules.ts:159  number: 1 becomes 0. exit 1
+  killed    src/lib/evidence-rules.ts:160  arithmetic: - becomes +. exit 1

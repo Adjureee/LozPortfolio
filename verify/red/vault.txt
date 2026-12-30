@@ -1,0 +1,114 @@
+# made by 100x verify mutate
+# command: node --test verify/rack.test.mjs
+# defect: src/components/signal/engine/rack.ts:6 arithmetic: / becomes *
+# exit: 1
+# digest: 45f04efc28b2b4cf
+FAIL  vault. a planted defect made the check fail at src/components/signal/engine/rack.ts:6: arithmetic: / becomes * (exit 1)
+(node:1716) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/rack.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ every project hangs once, in the ring of its own year: the real projects (4.1964ms)
+✖ every project hangs once, in the ring of its own year: a busy first year (2.1317ms)
+✖ every project hangs once, in the ring of its own year: one project (0.8881ms)
+✔ every project hangs once, in the ring of its own year: none (0.6976ms)
+✔ every project can be brought to the front, the short way, and only it is out (15.5495ms)
+✔ a ring that is let go stops with a project in front, never with shut doors only, however it is turned (163.6303ms)
+✖ a ring that is let go stops on a door or between two projects, however hard it is thrown (10.5326ms)
+✔ a pointer only draws a unit out a little, and less than a chosen one (1.474ms)
+✔ the dial ends in place, and with reduced motion it never moves on its own (0.9928ms)
+✔ a slow device does not make it swing out of control (0.9416ms)
+✔ pulling a unit out tells once it is really out, and not when another choice came first (0.7347ms)
+✔ a ring goes back to where a hand left it once nothing on it is chosen (1.056ms)
+✔ a unit follows the hand that draws it, and nothing else moves (2.7512ms)
+✔ a unit cannot be pushed in too far or torn off its rails, and is turned to the front when it is all the way out (0.8437ms)
+✔ let go past half way it opens, before that it slides back and its ring returns (5.827ms)
+✔ a unit that was drawn out goes on from there when it opens (0.6914ms)
+✔ the parts of a unit have numbers of their own, that no unit and no part shares (1.24ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 13
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.933
+
+✖ failing tests:
+
+test at verify\rack.test.mjs:12:3
+✖ every project hangs once, in the ring of its own year: the real projects (4.1964ms)
+  AssertionError [ERR_ASSERTION]: no two behind one door
+      at TestContext.<anonymous> (file://<project>/verify/rack.test.mjs:21:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\rack.test.mjs:12:3
+✖ every project hangs once, in the ring of its own year: a busy first year (2.1317ms)
+  AssertionError [ERR_ASSERTION]: no two behind one door
+      at TestContext.<anonymous> (file://<project>/verify/rack.test.mjs:21:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\rack.test.mjs:12:3
+✖ every project hangs once, in the ring of its own year: one project (0.8881ms)
+  AssertionError [ERR_ASSERTION]: no two behind one door
+      at TestContext.<anonymous> (file://<project>/verify/rack.test.mjs:21:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\rack.test.mjs:60:1
+✖ a ring that is let go stops on a door or between two projects, however hard it is thrown (10.5326ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(rack.spin[1] / TURN * 2 - Math.round(rack.spin[1] / TURN * 2)) < 0.02)
+  
+      at TestContext.<anonymous> (file://<project>/verify/rack.test.mjs:69:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

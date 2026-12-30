@@ -157,7 +157,7 @@ export async function saveProject(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/dashboard");
-  revalidatePath(`/project/${id}`);
+  revalidatePath("/project/[id]", "page");
 }
 
 export async function deleteProject(formData: FormData) {
@@ -166,6 +166,7 @@ export async function deleteProject(formData: FormData) {
   await supabase.from("projects").delete().eq("id", String(formData.get("id")));
   revalidatePath("/");
   revalidatePath("/dashboard");
+  revalidatePath("/project/[id]", "page");
 }
 
 export async function saveAchievement(formData: FormData) {

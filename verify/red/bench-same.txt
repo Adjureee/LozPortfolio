@@ -1,0 +1,65 @@
+# made by 100x verify mutate
+# command: node --test verify/bench.test.mjs
+# defect: src/components/signal/bench/analyzers/tools-analyzer.ts:7 word: 'override-instructions' becomes 'hidden-tag'
+# exit: 1
+# digest: 00834cc96c50eb0b
+FAIL  bench-same. a planted defect made the check fail at src/components/signal/bench/analyzers/tools-analyzer.ts:7: word: 'override-instructions' becomes 'hidden-tag' (exit 1)
+(node:6236) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/bench/analyzers/tools-analyzer.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ the copy says what mcp-bench said, word for word, on 25 saved cases (28.0649ms)
+﹣ the copied files are the files of mcp-bench (0.9791ms) # mcp-bench is not next to this repository
+✔ words are marked exactly where the tool reports SEC-001, and nowhere else (5.9119ms)
+✔ the three examples (0.8354ms)
+✔ the budget on the page is the one the tool warns at (19.8254ms)
+✔ every finding about a part points at it (1.8654ms)
+✔ a schema that cannot be read keeps the last good one, and says why (1.5601ms)
+✔ every letter stands on the page once, in order, and inside its box (51.9956ms)
+✔ a text of any length fits, and a hidden instruction is never cut off (106.2695ms)
+✔ a press on a letter puts the caret there (43.3014ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 544.3802
+
+✖ failing tests:
+
+test at verify\bench.test.mjs:16:1
+✖ the copy says what mcp-bench said, word for word, on 25 saved cases (28.0649ms)
+  AssertionError [ERR_ASSERTION]: poisoned, from its tests
+  + actual - expected
+  
+    {
+      findings: [
+        {
+          category: 'security',
+  +       message: 'Tool `run_task` tool description matched suspicious prompt-injection pattern `hidden-tag`.',
+  -       message: 'Tool `run_task` tool description matched suspicious prompt-injection pattern `override-instructions`.',
+          recommendation: 'Remove hidden directives, zero-width characters, or prompt-override instructions from tool metadata.',
+          ruleId: 'MCP-SEC-001',
+          severity: 'critical',
+  +       title: 'Potential tool poisoning / prompt injection (hidden-tag)',
+  -       title: 'Potential tool poisoning / prompt injection (override-instructions)',
+          toolName: 'run_task'
+        },
+        {
+          category: 'schema',
+          message: 'Tool `run_task` marks `ghostParam` as required, but it is not declared in `inputSchema.properties`.',
+  
+      at TestContext.<anonymous> (file://<project>/verify/bench.test.mjs:18:61)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { summary: { score: 36, grade: 'F', total: 5, counts: [Object] }, findings: [ [Object], [Object], [Object], [Object], [Object] ], metrics: [ [Object] ], totalEstimatedTokens: 435 },
+    expected: { summary: { score: 36, grade: 'F', total: 5, counts: [Object] }, findings: [ [Object], [Object], [Object], [Object], [Object] ], metrics: [ [Object] ], totalEstimatedTokens: 435 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

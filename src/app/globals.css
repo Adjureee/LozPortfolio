@@ -3,24 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --ink: 20 19 17;
-  --paper: 245 242 235;
-  --surface: 237 233 224;
-  --muted: 92 94 90;
-  --line: 206 200 188;
-  --accent: 14 116 124;
-  --accent-2: 168 62 72;
+  --ink: 15 15 17;
+  --paper: 244 242 236;
+  --surface: 235 232 224;
+  --muted: 90 90 96;
+  --line: 210 206 196;
+  --accent: 194 46 16;
+  --accent-2: 176 112 18;
   color-scheme: light;
 }
 
 .dark {
-  --ink: 238 235 227;
-  --paper: 14 16 17;
-  --surface: 22 25 27;
-  --muted: 149 154 150;
-  --line: 48 53 56;
-  --accent: 94 202 191;
-  --accent-2: 225 112 118;
+  --ink: 214 216 220;
+  --paper: 9 10 13;
+  --surface: 17 19 24;
+  --muted: 138 144 157;
+  --line: 37 42 52;
+  --accent: 240 104 24;
+  --accent-2: 214 216 220;
   color-scheme: dark;
 }
 
@@ -146,6 +146,59 @@ button:active {
   animation-play-state: paused;
 }
 
+.marquee-paused .animate-marquee-left,
+.marquee-paused .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Pointer-following highlight on repository cards */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(22rem circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(var(--accent) / 0.1), transparent 70%);
+}
+
+@media (hover: hover) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+.command-menu[open] {
+  animation: command-menu-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-menu[open] {
+    animation: none;
+  }
+}
+
+@keyframes command-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+
+/* Case study entrance. Content stays painted throughout, so it never delays LCP */
+.page-enter {
+  animation: page-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes page-enter {
+  from {
+    clip-path: inset(4% 0% 0% 0%);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+
 /* Editorial typographic drop cap & prose */
 .editorial-prose p + p {
   margin-top: 1.5rem;
@@ -180,33 +233,6 @@ body.force-system-cursor {
   overflow: hidden !important;
 }
 
-/* Single consolidated reduced-motion block */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root),
-  ::view-transition-new(root),
-  .dark::view-transition-old(root) {
-    animation-duration: 0.01ms !important;
-  }
-
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none !important;
-  }
-
-  .line-mask {
-    background-size: 100% 100% !important;
-    color: rgb(var(--ink)) !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
 
 /* Easter Egg Animations */
 body.matrix-mode-active {

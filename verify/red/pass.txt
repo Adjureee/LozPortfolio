@@ -1,0 +1,184 @@
+# made by 100x verify mutate
+# command: node --test verify/pass.test.mjs
+# defect: src/components/signal/engine/pass.ts:12 number: 31 becomes 32
+# exit: 1
+# digest: e93ac1586929eba5
+FAIL  pass. a planted defect made the check fail at src/components/signal/engine/pass.ts:12: number: 31 becomes 32 (exit 1)
+(node:10792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/pass.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ the card falls into the picture, and comes to rest straight under its strap (5.0777ms)
+✖ it waits for its photo, but not for ever (0.8254ms)
+✖ the strap never tears or flies apart, however wildly it is pulled and however slow the frames are (0.9438ms)
+✖ the strap gives way less and less, and only a long pull counts (0.822ms)
+✖ a pull bounces once or twice and dies out in seconds, straight under the strap (0.7182ms)
+✖ the hand holds the card where it took hold of it (0.4693ms)
+✖ every logo flies to a place of its own, beside the card and inside the picture, and stays there (0.7347ms)
+✖ pointing at a logo dims the others, and throwing without a hand moves the card too (0.4975ms)
+✖ with less motion everything is simply where it belongs (0.6662ms)
+✖ another window size keeps the strap whole and brings the card back to its place (0.8424ms)
+✖ what is pointed at is the card, its strap, or nothing (0.5629ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.1602
+
+✖ failing tests:
+
+test at verify\pass.test.mjs:31:1
+✖ the card falls into the picture, and comes to rest straight under its strap (5.0777ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:33:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at verify\pass.test.mjs:51:1
+✖ it waits for its photo, but not for ever (0.8254ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:52:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:69:1
+✖ the strap never tears or flies apart, however wildly it is pulled and however slow the frames are (0.9438ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:71:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:92:1
+✖ the strap gives way less and less, and only a long pull counts (0.822ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:94:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:114:1
+✖ a pull bounces once or twice and dies out in seconds, straight under the strap (0.7182ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:116:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:146:1
+✖ the hand holds the card where it took hold of it (0.4693ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:147:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:160:1
+✖ every logo flies to a place of its own, beside the card and inside the picture, and stays there (0.7347ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:162:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:189:1
+✖ pointing at a logo dims the others, and throwing without a hand moves the card too (0.4975ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:190:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:206:1
+✖ with less motion everything is simply where it belongs (0.6662ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:207:38)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:223:1
+✖ another window size keeps the strap whole and brings the card back to its place (0.8424ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:224:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at verify\pass.test.mjs:234:1
+✖ what is pointed at is the card, its strap, or nothing (0.5629ms)
+  RangeError [Error]: offset is out of bounds
+      at Float32Array.set (<anonymous>)
+      at Pass.write (file://<project>/src/components/signal/engine/pass.ts:278:11)
+      at show (file://<project>/verify/pass.test.mjs:19:27)
+      at made (file://<project>/verify/pass.test.mjs:21:3)
+      at TestContext.<anonymous> (file://<project>/verify/pass.test.mjs:235:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)

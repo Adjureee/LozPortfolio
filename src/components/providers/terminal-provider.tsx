@@ -83,6 +83,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
           target.isContentEditable);
 
       if ((e.key === "`" || e.key === "~") && !isEditable) {
+        if (document.body.dataset.signal === "1") return;
         e.preventDefault();
         toggleTerminal();
       }

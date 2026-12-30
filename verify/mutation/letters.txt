@@ -1,0 +1,68 @@
+$ node --test verify/letters.test.mjs
+mutate letters
+files src/components/signal/engine/letters.ts
+planted 40 of 185 possible edits (sampled, seed 1, at most 40).
+killed    31 (3 by a timeout). The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     31 of 40 caught of the defects that ran, 77.5%. Without the 3 that only ran out of time: 28 of 40, 70%.
+
+survivors. Each is a defect the check did not notice.
+  src/components/signal/engine/letters.ts:19  arithmetic: - becomes +
+  src/components/signal/engine/letters.ts:32  number: 0 becomes 1
+  src/components/signal/engine/letters.ts:36  number: 0 becomes 1
+  src/components/signal/engine/letters.ts:68  compare: <= becomes <
+  src/components/signal/engine/letters.ts:70  compare: < becomes <=
+  src/components/signal/engine/letters.ts:84  number: 3.4 becomes 4.4
+  src/components/signal/engine/letters.ts:84  number: 1.8 becomes 2.8
+  src/components/signal/engine/letters.ts:85  number: 5 becomes 6
+  src/components/signal/engine/letters.ts:86  condition: last becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/components/signal/engine/letters.ts:10  number: 1.72 becomes 2.7199999999999998. exit 1
+  survived  src/components/signal/engine/letters.ts:19  arithmetic: - becomes +
+  killed    src/components/signal/engine/letters.ts:19  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/letters.ts:27  arithmetic: * becomes /. exit 1
+  survived  src/components/signal/engine/letters.ts:32  number: 0 becomes 1
+  survived  src/components/signal/engine/letters.ts:36  number: 0 becomes 1
+  killed    src/components/signal/engine/letters.ts:50  number: 0 becomes 1. timed out after 40 s
+  killed    src/components/signal/engine/letters.ts:50  number: 0 becomes 1. timed out after 40 s
+  killed    src/components/signal/engine/letters.ts:51  condition: from becomes false. exit 1
+  killed    src/components/signal/engine/letters.ts:60  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/letters.ts:60  condition: this.leave[i] < 0 && this.ways[i] > 0 becomes false. exit 1
+  killed    src/components/signal/engine/letters.ts:60  operand: delete this.leave[i] < 0 &&. exit 1
+  killed    src/components/signal/engine/letters.ts:60  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/letters.ts:60  logic: && becomes ||. exit 1
+  survived  src/components/signal/engine/letters.ts:68  compare: <= becomes <
+  killed    src/components/signal/engine/letters.ts:68  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/letters.ts:69  number: 0 becomes 1. exit 1
+  survived  src/components/signal/engine/letters.ts:70  compare: < becomes <=
+  killed    src/components/signal/engine/letters.ts:71  condition: leave[i] >= 0 becomes true. exit 1
+  killed    src/components/signal/engine/letters.ts:71  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/letters.ts:73  condition: still becomes true. exit 1
+  killed    src/components/signal/engine/letters.ts:73  number: 2 becomes 3. exit 1
+  killed    src/components/signal/engine/letters.ts:75  compare: > becomes >=. exit 1
+  killed    src/components/signal/engine/letters.ts:75  number: 0 becomes 1. exit 1
+  killed    src/components/signal/engine/letters.ts:76  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/letters.ts:76  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/letters.ts:77  number: 2 becomes 3. exit 1
+  killed    src/components/signal/engine/letters.ts:78  number: 0 becomes 1. timed out after 40 s
+  killed    src/components/signal/engine/letters.ts:81  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/letters.ts:84  number: 1 becomes 0. exit 1
+  survived  src/components/signal/engine/letters.ts:84  number: 3.4 becomes 4.4
+  survived  src/components/signal/engine/letters.ts:84  number: 1.8 becomes 2.8
+  killed    src/components/signal/engine/letters.ts:85  arithmetic: + becomes -. exit 1
+  killed    src/components/signal/engine/letters.ts:85  arithmetic: / becomes *. exit 1
+  survived  src/components/signal/engine/letters.ts:85  number: 5 becomes 6
+  survived  src/components/signal/engine/letters.ts:86  condition: last becomes true
+  killed    src/components/signal/engine/letters.ts:86  number: 1 becomes 0. exit 1
+  killed    src/components/signal/engine/letters.ts:86  arithmetic: / becomes *. exit 1
+  killed    src/components/signal/engine/letters.ts:91  condition: this.want becomes false. exit 1
+  killed    src/components/signal/engine/letters.ts:95  condition: this.from becomes false. exit 1

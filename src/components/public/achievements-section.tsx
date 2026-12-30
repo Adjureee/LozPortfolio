@@ -19,16 +19,11 @@ export function AchievementsSection({
     >
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <div className="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted mb-3">
-              03 / Recognition
-            </p>
-            <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
-              <MaskedReveal text="Recognition" />
-            </h2>
-          </div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted tabular-nums">
-            {String(achievements.length).padStart(2, "0")} Highlights
+          <h2 className="font-display font-semibold text-4xl md:text-6xl tracking-[-0.035em] text-ink">
+            <MaskedReveal text="Recognition" />
+          </h2>
+          <span className="text-sm text-muted tabular-nums">
+            {String(achievements.length).padStart(2, "0")} highlights
           </span>
         </div>
 

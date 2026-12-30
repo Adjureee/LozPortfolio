@@ -1,0 +1,55 @@
+# made by 100x verify mutate
+# command: node --test verify/street.test.mjs
+# defect: src/components/signal/engine/bank.ts:47 number: 1 becomes 0
+# exit: 1
+# digest: b7fe6eb8c1901464
+FAIL  street-lockers. a planted defect made the check fail at src/components/signal/engine/bank.ts:47: number: 1 becomes 0 (exit 1)
+(node:18648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/bank.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ one door is open, the one that was asked for, and only after the card was read (9.9147ms)
+✔ a door that is pointed at stands ajar and shuts again, and never shuts the open one (0.976ms)
+✔ without motion a door is simply open (1.3422ms)
+✔ the numbers for the graphics card stay inside their list (2.1731ms)
+✔ the words on a door are words of the sentence, or there are none (25.1373ms)
+✔ the camera stops straight in front of every board, near enough to fill the screen (60.6001ms)
+✔ on the whole way the camera stays between the houses, above the road, and goes through no board (148.5279ms)
+✔ no board stands between the camera and the board it looks at (0.5834ms)
+✔ letting go between two boards goes on to the next one that way, and it always comes to rest at a stop (23.4087ms)
+✔ a scroll is refused only at the two ends, so the page can go on from there (3.0992ms)
+✔ the walker walks: never overtaken, never through a wall, feet still when standing (105.5038ms)
+✔ the car keeps to its own lane and comes again and again (5.4016ms)
+✔ the same walk at any frame rate (0.7422ms)
+✔ without motion the camera is simply there (0.3116ms)
+✔ a photo is laid exactly over the four corners of its board (0.5531ms)
+✔ boards hang on both sides in turn, clear of the walls and of a walker's head (0.3584ms)
+✔ pointing at a screen lights nothing that moves (0.3217ms)
+✔ a long scroll leaves the street only after the last screen was reached (2.4506ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 654.3074
+
+✖ failing tests:
+
+test at verify\street.test.mjs:12:1
+✖ one door is open, the one that was asked for, and only after the card was read (9.9147ms)
+  AssertionError [ERR_ASSERTION]: all shut, and the card is back
+      at TestContext.<anonymous> (file://<project>/verify/street.test.mjs:27:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

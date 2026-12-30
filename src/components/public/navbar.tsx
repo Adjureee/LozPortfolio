@@ -2,31 +2,38 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
-import { Menu, X, Volume2, VolumeX } from "lucide-react";
+import { Menu, Search, X, Volume2, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { openCommandMenu } from "@/components/public/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useSound } from "@/components/providers/sound-provider";
 
 const links = [
-  { href: "#home", label: "Index", code: "01" },
-  { href: "#projects", label: "Work", code: "02" },
-  { href: "#achievements", label: "Recognition", code: "03" },
-  { href: "#experience", label: "Experience", code: "04" },
-  { href: "#contact", label: "Contact", code: "05" }
+  { href: "#home", label: "Index" },
+  { href: "#projects", label: "Work" },
+  { href: "#achievements", label: "Recognition" },
+  { href: "#experience", label: "Experience" },
+  { href: "#contact", label: "Contact" }
 ];
+
+function getWordmark(displayName?: string | null): string {
+  const parts = displayName?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (parts.length >= 2) {
+    return `${parts[0]} ${parts[parts.length - 1]}`;
+  }
+  if (parts.length === 1) return parts[0];
+  return "John Lozada";
+}
 
 export function Navbar({ displayName }: { displayName?: string | null }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeCode, setActiveCode] = useState("01");
   const [activeHref, setActiveHref] = useState("#home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const { isMuted, toggleMute, playHover, playClick } = useSound();
 
-  const shortBrand = displayName?.trim()
-    ? displayName.trim().split(" ")[0]
-    : "Lozada";
+  const wordmark = getWordmark(displayName);
 
   useEffect(() => {
     const updateScroll = (y: number) => {
@@ -70,10 +77,7 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
         const id = visible[0]?.target.id;
         if (!id) return;
         const matched = links.find((l) => l.href === `#${id}`);
-        if (matched) {
-          setActiveHref(matched.href);
-          setActiveCode(matched.code);
-        }
+        if (matched) setActiveHref(matched.href);
       },
       { rootMargin: "-30% 0px -50% 0px", threshold: [0.05, 0.25, 0.5] }
     );
@@ -118,23 +122,18 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
       <header
         className={`fixed inset-x-0 top-0 z-[100] transition-colors duration-300 ${
           scrolled
-            ? "bg-paper/85 backdrop-blur-md border-b border-line"
+            ? "bg-paper/80 backdrop-blur-xl border-b border-line"
             : "bg-transparent border-b border-transparent"
         }`}
       >
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 md:px-10 lg:px-14 h-16 md:h-20">
-          {/* Left: Wordmark + Live Chapter Index */}
+          {/* Left: Strong Wordmark */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, "#home")}
-            className="flex items-baseline gap-3 group"
+            className="font-display text-xl md:text-2xl font-bold leading-none tracking-[-0.035em] text-ink transition-opacity hover:opacity-80"
           >
-            <span className="font-display text-lg md:text-xl font-semibold leading-none tracking-[-0.03em] text-ink">
-              {shortBrand}
-            </span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-muted tabular-nums">
-              {activeCode} / 05
-            </span>
+            {wordmark}
           </a>
 
           {/* Center: Desktop Navigation with rolling-text micro-interaction */}
@@ -147,16 +146,16 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   onMouseEnter={playHover}
-                  className={`group relative block h-5 leading-5 overflow-hidden text-xs font-medium tracking-[0.04em] transition-colors ${
+                  className={`group relative block h-[22px] leading-[22px] overflow-hidden text-[13px] font-medium transition-colors ${
                     isActive ? "text-accent" : "text-muted hover:text-ink"
                   }`}
                 >
-                  <span className="block h-5 leading-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
+                  <span className="block h-[22px] leading-[22px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
                     {link.label}
                   </span>
                   <span
                     aria-hidden
-                    className="absolute inset-x-0 top-0 block h-5 leading-5 translate-y-full text-ink transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
+                    className="absolute inset-x-0 top-0 block h-[22px] leading-[22px] translate-y-full text-ink transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
                   >
                     {link.label}
                   </span>
@@ -167,6 +166,20 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
 
           {/* Right: Controls */}
           <div className="flex items-center gap-3 md:gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                openCommandMenu();
+              }}
+              onMouseEnter={playHover}
+              aria-label="Open command menu"
+              aria-keyshortcuts="Control+K Meta+K"
+              className="hidden lg:inline-flex items-center gap-2 border border-line bg-paper/60 px-3 py-1.5 text-[13px] text-muted transition-colors hover:border-accent hover:text-ink"
+            >
+              <Search size={14} aria-hidden />
+              <kbd className="font-sans">Ctrl K</kbd>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -218,7 +231,9 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
             className="fixed inset-0 z-[120] flex flex-col justify-between bg-ink text-paper p-6"
           >
             <div className="flex items-center justify-between border-b border-paper/15 pb-5">
-              <span className="font-display text-2xl tracking-tight">{shortBrand}</span>
+              <span className="font-display text-2xl font-bold tracking-[-0.035em]">
+                {wordmark}
+              </span>
               <button
                 type="button"
                 className="p-2 -mr-2 text-paper"
@@ -250,12 +265,11 @@ export function Navbar({ displayName }: { displayName?: string | null }) {
                   >
                     {link.label}
                   </span>
-                  <span className="font-mono text-xs opacity-50 tabular-nums">{link.code}</span>
                 </motion.a>
               ))}
             </nav>
 
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-50">
+            <p className="text-sm opacity-60">
               Philippines · Available for collaborations
             </p>
           </motion.div>

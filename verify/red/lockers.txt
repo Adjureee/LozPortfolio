@@ -1,0 +1,80 @@
+# made by 100x verify mutate
+# command: node --test verify/lockers.test.mjs
+# defect: src/components/signal/engine/bank.ts:23 arithmetic: * becomes /
+# exit: 1
+# digest: 93c60c593224d0f8
+FAIL  lockers. a planted defect made the check fail at src/components/signal/engine/bank.ts:23: arithmetic: * becomes / (exit 1)
+(node:3264) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/src/components/signal/engine/bank.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ one door is open, the one that was asked for, and only after the card was read (25.8004ms)
+✔ nothing goes before the lockers are in the picture (3.1812ms)
+✔ one pull of the card reads it once, and it has to go back up before the next (0.8147ms)
+✔ a card in the hand follows it and never leaves its way, and let go of it hangs still again (4.7577ms)
+✔ a hand that has read the card does not send it down a second time (0.9083ms)
+✔ back at its reel the card swings a little from the knock, never far, and does not bounce down again (11.441ms)
+✔ a pointer that brushes past the card lets it swing a little, and it comes to rest (3.2061ms)
+✔ a door in the hand follows it, stays within its frame, and pulls the next one past nothing (4.127ms)
+✔ let go of past half way it stays open and the other one shuts, before that it falls shut (21.9023ms)
+✔ a door that is thrown goes on by itself, open or shut (2.8913ms)
+✔ the open door pushed shut by hand leaves all of them shut (1.0396ms)
+✔ a door that is pointed at stands ajar and shuts again, and never shuts the open one (1.8502ms)
+✔ whatever hands do, with fast or slow frames, everything stays in its place and comes to rest (199.1614ms)
+✔ without motion a door is simply open, the card stays where it is, and a hand still moves both (0.572ms)
+✖ the light runs from the reader over the doors to the lamp of the right door, then the door opens (4.1038ms)
+✔ the card, its cord and its light are drawn where the card is (1.9486ms)
+✔ a shut door gives a moving plate behind it a place to hang from, each door its own (2.5055ms)
+✖ the same pull at any frame rate (5.5224ms)
+✔ the numbers for the graphics card stay inside their list and do not overlap (1.958ms)
+✔ the words on a door are words of the sentence, or there are none (39.5349ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 18
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 674.9633
+
+✖ failing tests:
+
+test at verify\lockers.test.mjs:234:1
+✖ the light runs from the reader over the doors to the lamp of the right door, then the door opens (4.1038ms)
+  AssertionError [ERR_ASSERTION]: without a jump
+      at file://<project>/verify/lockers.test.mjs:243:44
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lockers.test.mjs:243:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lockers.test.mjs:276:1
+✖ the same pull at any frame rate (5.5224ms)
+  AssertionError [ERR_ASSERTION]: 3: 0.9201642705263857 and 0.5827672610882488
+      at file://<project>/verify/lockers.test.mjs:278:94
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lockers.test.mjs:278:69)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

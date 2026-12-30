@@ -1,136 +1,80 @@
 # LozPortfolio
 
-An interactive developer portfolio built on Next.js 15, featuring a navigable Windows 95 environment rendered inside a Three.js 3D scene. The desktop OS runs as a pre-compiled React application served via an iframe, overlaid onto a WebGL canvas using `@react-three/drei`'s `<Html>` portal.
+The portfolio of John Lyold Lozada: projects, experience and contact details, managed through a private dashboard.
 
-**Live:** [adjureee.github.io/LozPortfolio](https://adjureee.github.io/LozPortfolio)
+**Live:** [johnlozada.is-a.dev](https://johnlozada.is-a.dev)
 
----
+## What's inside
 
-## Interactions
-
-> Replace these placeholders with your recorded GIFs.
-
-**Matter.js Physics — Draggable ID Badge**
-![Physics Badge Interaction](/public/demos/badge-physics.gif)
-
-**Three.js — Camera Fly-to on Hover**
-![Camera Hover Zoom](/public/demos/camera-hover.gif)
-
-**Boot & Shutdown Sequences**
-![OS Boot and Shutdown](/public/demos/boot-shutdown.gif)
-
----
-
-## System Architecture
-
-The application is structured as three distinct rendering layers operating in parallel. The base layer is a `@react-three/fiber` canvas that renders the 3D Commodore 64 scene and drives a camera state machine (`ZOOMED_OUT → AT_SCREEN → BOOTING`) via `camera-controls`. Mounted inside that canvas via a Drei `<Html>` portal is an `<iframe>` that serves the Windows 95 OS — a separately compiled Create React App bundle located at `public/monitor-os/`. Cross-boundary communication between the iframe and the Next.js parent is handled entirely through `window.postMessage`, which triggers events such as shutdown dialogs, OS mute toggles, and tactile SFX. On top of both sits the standard Next.js React tree, which handles scroll-driven animations (GSAP + Lenis), the physics badge (Matter.js), and the Supabase-backed CMS dashboard.
-
-```
-Next.js App (React tree)
-├── Lenis smooth scroll
-├── GSAP ScrollTrigger animations
-├── Matter.js physics canvas (ID badge)
-├── SoundProvider context (3-tier audio)
-│   ├── Tier 1 — Tactile SFX (mechanical clicks, always on)
-│   ├── Tier 2 — OS Media (boot/shutdown video audio)
-│   └── Tier 3 — Global BGM (background music)
-└── Three.js Canvas (@react-three/fiber)
-    ├── CameraControls — state machine (ZOOMED_OUT / AT_SCREEN / BOOTING)
-    ├── Commodore64 — GLTF model + HTML video overlays (startup.mp4 / shutdown.mp4)
-    └── <Html> portal — iframe → public/monitor-os/
-        ├── My Showcase
-        ├── Lozordle (custom Wordle clone)
-        ├── Internet Explorer (iframe browser)
-        └── DOS emulation — DOOM, Scrabble, Oregon Trail (js-dos)
-```
-
----
+- **Public site**: a portfolio drawn with points of light in WebGL2. In an opened project, the source files and commits of its repository are lights that link to GitHub. Every project in the CMS also has a case-study page.
+- **Dashboard** (`/dashboard`): sign in to edit projects, experience, achievements, site settings and messages, and to see visitor analytics.
+- **Numbers from GitHub**: commits and files of the linked public repositories, read once a day, plus original repositories that others have starred. If GitHub does not answer, the page uses the dated copy in `src/data/evidence.json`.
+- **mcp-bench in the browser**: the checks of [mcp-bench](https://github.com/Adjureee/mcp-bench) run on the page, on text the visitor can edit.
+- **Command menu**: press Ctrl K (or ⌘K) to jump to any section or project.
+- **Accessibility**: works with a keyboard, stands still when the visitor's system asks for reduced motion, and becomes a full text page without WebGL2 or JavaScript.
 
 ## Stack
 
-**Core**
-- Next.js 15 (App Router)
-- React 19
-- TypeScript
+| Area | Tools |
+|---|---|
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS |
+| Motion | GSAP ScrollTrigger, Framer Motion, Lenis, WebGL2 |
+| Content and auth | Supabase (Postgres, Auth, Row Level Security) |
+| Images | Cloudinary |
+| Analytics map | Mapbox GL JS |
 
-**3D / Animation**
-- Three.js, React Three Fiber, React Three Drei
-- camera-controls
-- Framer Motion
-- GSAP + ScrollTrigger
-- Lenis
-- Matter.js
+## How it works
 
-**Backend / CMS**
-- Supabase (Postgres, Auth, Row Level Security)
-- Cloudinary (media uploads)
+- Public pages read content with a cookie-free Supabase client (`src/lib/supabase/public.ts`), so they can be cached. They refresh every 5 minutes, and saving in the dashboard refreshes them immediately.
+- If Supabase is unreachable during a refresh, visitors keep seeing the last good version of the page.
+- Dashboard pages are never cached. Access requires a Supabase Auth user listed in `admin_profiles`.
 
-**UI**
-- Tailwind CSS
-- Embla Carousel
-- Lucide React
+```text
+src/app/                  Routes, metadata, server actions
+src/components/signal/    The home page: engine, scenes, panels, mcp-bench checks
+src/components/public/    Contact form, command menu, case-study parts
+src/components/dashboard/ Dashboard UI
+src/lib/                  Data loading, GitHub evidence, Supabase clients, types
+verify/                   Tests of the rules behind the page
+supabase/schema.sql       Database setup (see the note below)
+```
 
----
-
-## Local Development
+## Run it locally
 
 ```bash
 git clone https://github.com/Adjureee/LozPortfolio.git
 cd LozPortfolio
 npm install
-cp .env.example .env.local   # fill in credentials
+cp .env.example .env.local   # then fill in the values
 npm run dev
 ```
 
-### Environment Variables
+| Variable | Used for |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public content and sign-in. Required to run and to build |
+| `SUPABASE_SERVICE_ROLE_KEY` | Dashboard writes and contact messages. Server only |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
+| `NEXT_PUBLIC_SITE_URL` | Canonical links and sitemap |
+| `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` | Visitor map in the dashboard |
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+**Database note:** `supabase/schema.sql` is behind the live database. It does not yet create the `achievements`, `messages` or `visitors` tables, or some newer columns.
+
+## Checks
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+node --test verify/*.test.mjs
 ```
 
-### Database
+Refresh the saved GitHub copy (needs no key):
 
-Execute the SQL files in `supabase/` against your Supabase project. Then insert one row into `admin_profiles` for the Auth user that should have dashboard access.
-
----
+```bash
+node scripts/save-evidence.mjs Adjureee <owner/name> [owner/name ...]
+```
 
 ## Deployment
 
-The project targets Vercel. Set the same environment variables under **Project Settings → Environment Variables** before deploying.
-
----
-
-## Windows 95 OS — Modification Notes
-
-The OS bundle at `public/monitor-os/static/js/main.fe030160.js` is a minified webpack build that has been patched directly (no source available). All custom apps (Lozordle, Internet Explorer) and their icons are injected by:
-
-1. Adding a new module entry to the webpack module map with a base64-encoded PNG.
-2. Registering the module ID in the webpack require context path map (`"./appIcon.png": MODULE_ID`).
-3. Adding the icon key to the `Ge` icon registry object.
-4. Appending an app entry to the `gu` application registry, which the desktop renderer iterates to build shortcuts.
-
-Cross-window communication from the OS to the parent Next.js app uses `window.parent.postMessage(...)`. The parent listens for `TOGGLE_OS_MUTE`, `TRIGGER_SHUTDOWN_DIALOG`, `CLOSE_OS`, `mousedown`, and `mouseup` events.
-
----
-
-<details>
-<summary>Admin Access</summary>
-
-The admin dashboard at `/dashboard` is not linked anywhere in the UI.
-
-**Option A — Keyboard:** Press `L`, `O`, `Z` in sequence on the homepage.
-
-**Option B — Click:** Click the invisible 44×44px element anchored to the bottom-right corner of the page exactly 5 times.
-
-Both routes redirect to `/admin-login`, which uses Supabase Auth. The session is validated server-side via the `@supabase/ssr` cookie adapter.
-
-</details>
-
----
-
-**John Lyold Lozada** — [github.com/Adjureee](https://github.com/Adjureee)
+The site runs on Vercel. Set the same variables in the project settings and make them available at build time.

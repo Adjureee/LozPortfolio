@@ -1,0 +1,293 @@
+ts	id	event	commit	hash	note	result
+2026-12-29T09:10:09Z	scroll	add	6676520	3d84bb67a5735e22	Scrolling on moves one stop at a time, never moves the camera back, hides every change of place in haze, and reaches every stop including the last	unchecked
+2026-12-29T09:10:10Z	project-order	add	6676520	3d84bb67a5735e22	Projects run from first year to fourth, oldest first inside a year, and none is lost	unchecked
+2026-12-29T09:10:10Z	project-media	add	6676520	3d84bb67a5735e22	Every photo of a project appears exactly once, screens before people, with the names the CMS gives	unchecked
+2026-12-29T09:10:11Z	system-parts	add	6676520	3d84bb67a5735e22	The system view and the stack hold only technologies the CMS lists, each once, linked to exactly the projects that use them	unchecked
+2026-12-29T09:10:12Z	timeline-order	add	6676520	3d84bb67a5735e22	Going down the timeline never goes from an older record to a newer one, current roles come first, undated ones last, none lost or repeated	unchecked
+2026-12-29T09:10:12Z	jump-console	add	6676520	3d84bb67a5735e22	The jump console refuses an unknown command or project and never moves the page for it	unchecked
+2026-12-29T09:10:13Z	callouts	add	6676520	3d84bb67a5735e22	Labels of the system view keep their distance, stay inside the picture and never cross	unchecked
+2026-12-29T09:10:13Z	camera-free-area	add	6676520	e3c7652a3ad36bb1	The 3D subject stays centred in the free area and no corner of it goes behind the text panel, at any screen size	unchecked
+2026-12-29T09:10:14Z	scroll	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:14Z	project-order	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:14Z	project-media	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:15Z	system-parts	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:15Z	timeline-order	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:15Z	jump-console	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:16Z	callouts	run	6676520	3d84bb67a5735e22	exit 0, 0.3 s	holds
+2026-12-29T09:10:16Z	camera-free-area	run	6676520	e3c7652a3ad36bb1	exit 0, 0.3 s	holds
+2026-12-29T09:10:31Z	scroll	mutate	6676520	3d84bb67a5735e22	killed 53, survived 6, invalid 0. 59 planted. Report in verify/mutation/scroll.txt	killed 53 of 59
+2026-12-29T09:10:37Z	project-order	mutate	6676520	3d84bb67a5735e22	killed 8, survived 0, invalid 0. 8 planted. Report in verify/mutation/project-order.txt	killed 8 of 8
+2026-12-29T09:10:43Z	project-media	mutate	6676520	3d84bb67a5735e22	killed 19, survived 3, invalid 0. 22 planted. Report in verify/mutation/project-media.txt	killed 19 of 22
+2026-12-29T09:10:57Z	system-parts	mutate	6676520	3d84bb67a5735e22	killed 13, survived 57, invalid 0. 70 planted of 128 possible, seed 1. Report in verify/mutation/system-parts.txt	killed 13 of 70
+2026-12-29T09:11:05Z	timeline-order	mutate	6676520	3d84bb67a5735e22	killed 21, survived 4, invalid 0. 25 planted. Report in verify/mutation/timeline-order.txt	killed 21 of 25
+2026-12-29T09:11:16Z	jump-console	mutate	6676520	3d84bb67a5735e22	killed 63, survived 7, invalid 0. 70 planted of 154 possible, seed 1. Report in verify/mutation/jump-console.txt	killed 63 of 70
+2026-12-29T09:11:22Z	callouts	mutate	6676520	3d84bb67a5735e22	killed 12, survived 2, invalid 0. 14 planted. Report in verify/mutation/callouts.txt	killed 12 of 14
+2026-12-29T09:11:36Z	camera-free-area	mutate	6676520	e3c7652a3ad36bb1	killed 48, survived 22, invalid 0. 70 planted of 181 possible, seed 1. Report in verify/mutation/camera-free-area.txt	killed 48 of 70
+2026-12-29T09:21:42Z	scroll	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:21:43Z	project-order	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:21:43Z	project-media	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:21:43Z	system-parts	run	6676520	49b5f1aa427ce0ec	exit 0, 0.4 s	holds
+2026-12-29T09:21:44Z	timeline-order	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:21:44Z	jump-console	run	6676520	49b5f1aa427ce0ec	exit 0, 0.2 s	holds
+2026-12-29T09:21:44Z	callouts	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:21:45Z	camera-free-area	run	6676520	e3c7652a3ad36bb1	exit 0, 0.3 s	holds
+2026-12-29T09:21:55Z	scroll	mutate	6676520	49b5f1aa427ce0ec	killed 59, survived 0, invalid 0. 59 planted. Report in verify/mutation/scroll.txt	killed 59 of 59
+2026-12-29T09:22:00Z	project-order	mutate	6676520	49b5f1aa427ce0ec	killed 8, survived 0, invalid 0. 8 planted. Report in verify/mutation/project-order.txt	killed 8 of 8
+2026-12-29T09:22:06Z	project-media	mutate	6676520	49b5f1aa427ce0ec	killed 15, survived 0, invalid 0. 15 planted. Report in verify/mutation/project-media.txt	killed 15 of 15
+2026-12-29T09:22:22Z	system-parts	mutate	6676520	49b5f1aa427ce0ec	killed 65, survived 5, invalid 0. 70 planted of 128 possible, seed 1. Report in verify/mutation/system-parts.txt	killed 65 of 70
+2026-12-29T09:22:30Z	timeline-order	mutate	6676520	49b5f1aa427ce0ec	killed 23, survived 2, invalid 0. 25 planted. Report in verify/mutation/timeline-order.txt	killed 23 of 25
+2026-12-29T09:22:41Z	jump-console	mutate	6676520	49b5f1aa427ce0ec	killed 66, survived 4, invalid 0. 70 planted of 152 possible, seed 1. Report in verify/mutation/jump-console.txt	killed 66 of 70
+2026-12-29T09:22:47Z	callouts	mutate	6676520	49b5f1aa427ce0ec	killed 11, survived 1, invalid 0. 12 planted. Report in verify/mutation/callouts.txt	killed 11 of 12
+2026-12-29T09:22:59Z	camera-free-area	mutate	6676520	e3c7652a3ad36bb1	killed 58, survived 12, invalid 0. 70 planted of 138 possible, seed 1. Report in verify/mutation/camera-free-area.txt	killed 58 of 70
+2026-12-29T09:24:31Z	scroll	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:24:32Z	scroll	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:33Z	project-order	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:24:33Z	project-order	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:34Z	project-media	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:24:35Z	project-media	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:35Z	system-parts	run	6676520	49b5f1aa427ce0ec	exit 0, 0.4 s	holds
+2026-12-29T09:24:36Z	system-parts	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:37Z	timeline-order	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:24:37Z	timeline-order	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:38Z	jump-console	run	6676520	49b5f1aa427ce0ec	exit 0, 0.2 s	holds
+2026-12-29T09:24:39Z	jump-console	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:39Z	callouts	run	6676520	49b5f1aa427ce0ec	exit 0, 0.3 s	holds
+2026-12-29T09:24:40Z	callouts	sync	6676520	49b5f1aa427ce0ec	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:24:40Z	camera-free-area	run	6676520	e3c7652a3ad36bb1	exit 0, 0.3 s	holds
+2026-12-29T09:24:41Z	camera-free-area	sync	6676520	e3c7652a3ad36bb1	Read the change: two redundant comparisons removed from the console and the label sort, timeline merged into one order; the check covers all of it	holds
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-gl-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-math-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-renderer-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-shaders-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-shapes-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-engine-surfaces-glsl-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-hall-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-archive-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-console-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-shaft-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-sector-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-relay-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:50Z	waived-src-components-cyber-places-schematic-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T09:31:54Z	waived-src-components-cyber-engine-director-ts	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-cyber-cyber-portfolio-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-cyber-rail-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-cyber-inspector-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-cyber-jump-console-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-public-contact-form-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-public-command-dialog-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-components-public-public-portfolio-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:54Z	waived-src-app-opengraph-image-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser walk of every section (photos, keys, admin, contact, desktop, phone, still, no 3D)	waived
+2026-12-29T09:31:57Z	scroll	run	6676520	7d3649d764642d2c	exit 0, 0.7 s	holds
+2026-12-29T09:31:58Z	project-order	run	6676520	7d3649d764642d2c	exit 0, 0.7 s	holds
+2026-12-29T09:31:59Z	project-media	run	6676520	7d3649d764642d2c	exit 0, 0.5 s	holds
+2026-12-29T09:31:59Z	system-parts	run	6676520	7d3649d764642d2c	exit 0, 0.8 s	holds
+2026-12-29T09:32:00Z	timeline-order	run	6676520	7d3649d764642d2c	exit 0, 0.6 s	holds
+2026-12-29T09:32:01Z	jump-console	run	6676520	7d3649d764642d2c	exit 0, 0.5 s	holds
+2026-12-29T09:32:01Z	callouts	run	6676520	7d3649d764642d2c	exit 0, 0.5 s	holds
+2026-12-29T09:32:02Z	camera-free-area	run	6676520	e3c7652a3ad36bb1	exit 0, 0.6 s	holds
+2026-12-29T09:32:03Z	scroll	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:04Z	project-order	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:05Z	project-media	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:06Z	system-parts	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:06Z	timeline-order	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:07Z	jump-console	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:08Z	callouts	sync	6676520	7d3649d764642d2c	Read the change: records carry whether they are still going on, taken from the CMS switch or the words in the date; the timeline check now tries both	holds
+2026-12-29T09:32:32Z	timeline-order	mutate	6676520	7d3649d764642d2c	killed 38, survived 32, invalid 0. 70 planted of 108 possible, seed 1. Report in verify/mutation/timeline-order.txt	killed 38 of 70
+2026-12-29T09:32:42Z	timeline-order	run	6676520	7d3649d764642d2c	exit 0, 0.7 s	holds
+2026-12-29T09:33:08Z	timeline-order	mutate	6676520	7d3649d764642d2c	killed 88, survived 2, invalid 0. 90 planted of 108 possible, seed 1. Report in verify/mutation/timeline-order.txt	killed 88 of 90
+2026-12-29T10:07:10Z	waived-src-components-cyber-places-shaft-ts	retire	6676520		File replaced by places/line.ts	retired
+2026-12-29T10:07:11Z	rest	add	6676520	a67462c9b2fe1b04	Wherever scrolling stops, the page has a lit stop to settle on, in the direction it was going, and never a place between two sections	unchecked
+2026-12-29T10:07:11Z	waived-src-components-cyber-places-console-ts	retire	6676520		Its layout rule is now checked by keys-room	retired
+2026-12-29T10:07:12Z	keys-room	add	6676520	e49057c16dc2c52c	Every technology gets one key on the plate, and up to 24 of them keep room for the longest name and a finger on every screen size	unchecked
+2026-12-29T10:07:13Z	waived-src-components-cyber-places-line-ts	waive	6676520		Drawing code and set dressing: what it promises is a look, judged from screenshots at both sizes	waived
+2026-12-29T10:07:13Z	waived-src-components-cyber-story-tsx	waive	6676520		Glue between tested rules and the screen; covered by the browser tests of every section (photos, keys, admin, contact, desktop, phone, still, rest, hands, small, no 3D, no scripts)	waived
+2026-12-29T10:17:24Z	rest	run	6676520	a67462c9b2fe1b04	exit 0, 0.6 s	holds
+2026-12-29T10:17:29Z	keys-room	run	6676520	e49057c16dc2c52c	exit 0, 5.1 s	holds
+2026-12-29T10:17:37Z	scroll	run	6676520	a67462c9b2fe1b04	exit 0, 1 s	holds
+2026-12-29T10:17:39Z	project-order	run	6676520	a67462c9b2fe1b04	exit 0, 1.1 s	holds
+2026-12-29T10:17:42Z	project-media	run	6676520	a67462c9b2fe1b04	exit 0, 0.8 s	holds
+2026-12-29T10:17:44Z	system-parts	run	6676520	a67462c9b2fe1b04	exit 0, 1.2 s	holds
+2026-12-29T10:17:46Z	timeline-order	run	6676520	a67462c9b2fe1b04	exit 0, 0.7 s	holds
+2026-12-29T10:17:48Z	jump-console	run	6676520	a67462c9b2fe1b04	exit 0, 0.9 s	holds
+2026-12-29T10:17:50Z	callouts	run	6676520	a67462c9b2fe1b04	exit 0, 1 s	holds
+2026-12-29T10:17:52Z	camera-free-area	run	6676520	cec9a015d1d5cb56	exit 0, 0.7 s	holds
+2026-12-29T10:19:05Z	rest	mutate	6676520	a67462c9b2fe1b04	killed 11, survived 2, invalid 0. 13 planted. Report in verify/mutation/rest.txt	killed 11 of 13
+2026-12-29T10:19:09Z	keys-room	mutate	6676520	e49057c16dc2c52c	killed 25, survived 15, invalid 0. 40 planted of 83 possible, seed 1. Report in verify/mutation/keys-room.txt	killed 25 of 40
+2026-12-29T10:19:09Z	scroll	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of scroll is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:10Z	project-order	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of project-order is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:10Z	project-media	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of project-media is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:11Z	system-parts	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of system-parts is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:11Z	timeline-order	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of timeline-order is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:12Z	jump-console	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of jump-console is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:13Z	callouts	sync	6676520	a67462c9b2fe1b04	model.ts gained restOf (where the page settles), yearsOf (figures on a plate without a photo) and a current flag on timeline records; the promise of callouts is unchanged and its check passes, with month names and current roles added to the timeline cases	holds
+2026-12-29T10:19:13Z	camera-free-area	sync	6676520	cec9a015d1d5cb56	aim() gained a pull factor for the push through the haze; at rest it is 1, and the check still passes at every size	holds
+2026-12-29T11:14:59Z	keys-room	mutate	6676520	982c0566e96e2f9b	killed 2, survived 38, invalid 0. 40 planted of 855 possible, seed 1. Report in verify/mutation/keys-room.txt	killed 2 of 40
+2026-12-29T11:15:19Z	keys-room	mutate	6676520	982c0566e96e2f9b	killed 40, survived 20, invalid 0. 60 planted of 95 possible, seed 1. Report in verify/mutation/keys-room.txt	killed 40 of 60
+2026-12-29T11:15:31Z	keys-room	run	6676520	982c0566e96e2f9b	exit 0, 0.3 s	holds
+2026-12-29T11:15:32Z	keys-room	sync	6676520	982c0566e96e2f9b	Added sameDeck (one comparison for the page and the 3D view, after a bug where a change of row height alone moved the names but not the keys) and a finger-height term in the score; the check now compares sameDeck with the drawn geometry; 40 of 60 planted defects caught, the survivors only choose between acceptable layouts	holds
+2026-12-29T19:25:11Z	scroll	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:12Z	project-order	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:12Z	project-media	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:13Z	system-parts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:14Z	timeline-order	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:14Z	jump-console	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:15Z	callouts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:15Z	camera-free-area	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:16Z	waived-src-components-cyber-engine-gl-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:16Z	waived-src-components-cyber-engine-math-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:17Z	waived-src-components-cyber-engine-renderer-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:17Z	waived-src-components-cyber-engine-shaders-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:18Z	waived-src-components-cyber-engine-shapes-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:19Z	waived-src-components-cyber-engine-surfaces-glsl-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:20Z	waived-src-components-cyber-places-hall-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:20Z	waived-src-components-cyber-places-archive-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:21Z	waived-src-components-cyber-places-sector-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:21Z	waived-src-components-cyber-places-relay-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:22Z	waived-src-components-cyber-places-schematic-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:22Z	waived-src-components-cyber-engine-director-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:23Z	waived-src-components-cyber-cyber-portfolio-tsx	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:23Z	waived-src-components-cyber-rail-tsx	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:24Z	waived-src-components-cyber-inspector-tsx	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:25Z	waived-src-components-cyber-jump-console-tsx	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:25Z	rest	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:26Z	keys-room	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:26Z	waived-src-components-cyber-places-line-ts	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:27Z	waived-src-components-cyber-story-tsx	retire	6676520		The industrial home page was replaced by the Signal page on 2026-12-29; its code is gone from src	retired
+2026-12-29T19:25:42Z	cms-order	add	6676520	ac90e47318a18fdf	Every project, photo, repository and record the CMS or GitHub gives is on the page once, projects from first to fourth year, records newest first, and every place has an address that leads back to it	unchecked
+2026-12-29T19:25:43Z	evidence	add	6676520	a7003357d21a1f7a	A commit counts as mine only when GitHub ties it to my account, a share is stated only when every commit was read, every source file is in exactly one layer, and the saved copy can stand in for GitHub	unchecked
+2026-12-29T19:25:43Z	bench-same	add	6676520	9b0c61450ae9cd91	The checks on the page give the findings, score, grade and token count of the published mcp-bench for the same tool	unchecked
+2026-12-29T19:25:44Z	pace	add	6676520	89fec02c28091ac6	Detail steps down when frames are slow and never flips back and forth	unchecked
+2026-12-29T19:25:45Z	vault	add	6676520	adc573ab91da0a12	Every project has its own unit in the vault, a ring always comes to rest facing the visitor, and a chosen unit slides out	unchecked
+2026-12-29T19:25:45Z	street-lockers	add	6676520	ccd1981b0d8e01d9	The walk down the street stops at every screen and always comes to rest, and every point of the experience has one door that opens	unchecked
+2026-12-29T19:26:52Z	evidence	run	6676520	a7003357d21a1f7a	exit 0, 0.6 s	holds
+2026-12-29T19:26:52Z	pace	run	6676520	89fec02c28091ac6	exit 0, 0.6 s	holds
+2026-12-29T19:26:52Z	vault	run	6676520	adc573ab91da0a12	exit 0, 0.6 s	holds
+2026-12-29T19:26:52Z	cms-order	run	6676520	ac90e47318a18fdf	exit 0, 0.7 s	holds
+2026-12-29T19:26:52Z	street-lockers	run	6676520	ccd1981b0d8e01d9	exit 0, 0.9 s	holds
+2026-12-29T19:26:52Z	bench-same	run	6676520	9b0c61450ae9cd91	exit 0, 1.2 s	holds
+2026-12-29T19:27:07Z	evidence	mutate	6676520	a7003357d21a1f7a	killed 10, survived 35, invalid 0. 45 planted of 466 possible, seed 1. Report in verify/mutation/evidence.txt	killed 10 of 45
+2026-12-29T19:27:10Z	cms-order	mutate	6676520	ac90e47318a18fdf	killed 22, survived 23, invalid 0. 45 planted of 948 possible, seed 1. Report in verify/mutation/cms-order.txt	killed 22 of 45
+2026-12-29T19:27:44Z	bench-same	mutate	6676520	9b0c61450ae9cd91	killed 23, survived 7, invalid 0. 30 planted of 838 possible, seed 1. Report in verify/mutation/bench-same.txt	killed 23 of 30
+2026-12-29T19:27:48Z	vault	mutate	6676520	adc573ab91da0a12	killed 25, survived 15, invalid 0. 40 planted of 139 possible, seed 1. Report in verify/mutation/vault.txt	killed 25 of 40
+2026-12-29T19:28:00Z	street-lockers	mutate	6676520	ccd1981b0d8e01d9	killed 21, survived 19, invalid 0. 40 planted of 436 possible, seed 1. Report in verify/mutation/street-lockers.txt	killed 21 of 40
+2026-12-29T19:28:01Z	pace	mutate	6676520	89fec02c28091ac6	killed 16, survived 14, invalid 0. 30 planted of 50 possible, seed 1. Report in verify/mutation/pace.txt	killed 16 of 30
+2026-12-29T19:29:22Z	evidence	mutate	6676520	a7003357d21a1f7a	killed 41, survived 19, invalid 0. 60 planted of 466 possible, seed 1. Report in verify/mutation/evidence.txt	killed 41 of 60
+2026-12-29T19:30:52Z	cms-order	mutate	6676520	ac90e47318a18fdf	killed 46, survived 14, invalid 0. 60 planted of 948 possible, seed 1. Report in verify/mutation/cms-order.txt	killed 46 of 60
+2026-12-29T20:13:38Z	vault	mutate	6676520	11b3ac0a526fe660	killed 27, survived 13, invalid 0. 40 planted of 146 possible, seed 1. Report in verify/mutation/vault.txt	killed 27 of 40
+2026-12-29T20:13:39Z	cms-order	run	6676520	66db3ab2cec0366f	exit 0, 0.5 s	holds
+2026-12-29T20:13:40Z	evidence	run	6676520	a7003357d21a1f7a	exit 0, 0.4 s	holds
+2026-12-29T20:13:41Z	bench-same	run	6676520	9b0c61450ae9cd91	exit 0, 1.2 s	holds
+2026-12-29T20:13:42Z	pace	run	6676520	89fec02c28091ac6	exit 0, 0.4 s	holds
+2026-12-29T20:13:43Z	vault	run	6676520	11b3ac0a526fe660	exit 0, 0.5 s	holds
+2026-12-29T20:13:44Z	street-lockers	run	6676520	ccd1981b0d8e01d9	exit 0, 0.7 s	holds
+2026-12-29T20:13:56Z	cms-order	sync	6676520	66db3ab2cec0366f	read: two new rules, ownPhoto and placesOf, each with its own test	holds
+2026-12-29T20:13:56Z	vault	sync	6676520	11b3ac0a526fe660	read: a released ring now rests with one of its projects in front; new test fails on the old rule	holds
+2026-12-29T20:13:57Z	cms-order	run	6676520	66db3ab2cec0366f	exit 0, 0.6 s	holds
+2026-12-29T20:13:58Z	vault	run	6676520	11b3ac0a526fe660	exit 0, 0.5 s	holds
+2026-12-29T20:14:22Z	waived-src-app-api-evidence-owner-name-route-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-app-not-found-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-app-page-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-app-project-id-page-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-app-project-template-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-bar-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-bench-panel-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-bench-types-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-engine-cloud-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-engine-photo-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-engine-renderer-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-engine-shaders-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-engine-stage-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-inspector-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-overlay-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-panels-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-bench-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-core-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-hand-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-history-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-lockers-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-parts-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-picture-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-portrait-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-street-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-scenes-vault-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-shots-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-components-signal-signal-portfolio-tsx	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-lib-evidence-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-29T20:14:22Z	waived-src-lib-github-ts	waive	6676520		Drawing and glue between tested rules and the screen; covered by the browser checks of step 6 (every place at eight sizes, mouse, touch, keyboard, no 3D, no scripts, reduced motion, GitHub silent, empty CMS, new projects)	waived
+2026-12-30T03:08:24Z	portrait	add	663d59f	ea1805b2805ca0f1	Seen from the front every dot of the traced portrait lands within half a dot of its place in the photo, the whole head is covered, the drawing stays under the light limit, and another photo still gets a portrait	unchecked
+2026-12-30T03:08:56Z	portrait	mutate	663d59f	ea1805b2805ca0f1	killed 2, survived 14, invalid 0. 16 planted of 1102 possible, seed 1. Report in verify/mutation/portrait.txt	killed 2 of 16
+2026-12-30T03:10:56Z	portrait	run	663d59f	ea1805b2805ca0f1	exit 0, 3.5 s	holds
+2026-12-30T03:11:08Z	waived-src-components-signal-scenes-portrait-ts	retire	663d59f		Has a property of its own now: portrait	retired
+2026-12-30T04:05:11Z	lifts	add	663d59f	a1ee5d6d777e607a	Every folder of every real project stands whole and in reading order in front of the visitor when it is lifted out, and goes back exactly to its place; the lit commits are as many as the date says	unchecked
+2026-12-30T04:05:11Z	dates	add	663d59f	4c72d04edaf01a5f	The commits by a date, and mine among them, are counted from the real list, never go down with time and end at the whole	unchecked
+2026-12-30T04:05:21Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 2, survived 14, invalid 0. 16 planted of 1194 possible, seed 1. Report in verify/mutation/lifts.txt	killed 2 of 16
+2026-12-30T04:05:27Z	vault	amend	663d59f	c56074449041f3ec	was {"property":"Every project has its own unit in the vault, a ring always comes to rest facing the visitor, and a chosen unit slides out","covers":"src/components/signal/engine/rack.ts","command":"node --test verify/rack.test.mjs","level":"bounded"} evidence: Step 2 of the plan of 2026-12-30: a unit is now also drawn out by hand	unchecked
+2026-12-30T04:05:39Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 16, survived 8, invalid 0. 24 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 16 of 24
+2026-12-30T04:05:50Z	dates	mutate	663d59f	4c72d04edaf01a5f	killed 16, survived 0, invalid 0. 16 planted of 57 possible, seed 1. Report in verify/mutation/dates.txt	killed 16 of 16
+2026-12-30T04:05:59Z	vault	mutate	663d59f	c56074449041f3ec	killed 18, survived 6, invalid 0. 24 planted of 200 possible, seed 1. Report in verify/mutation/vault.txt	killed 18 of 24
+2026-12-30T04:06:44Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 30, survived 10, invalid 0. 40 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 30 of 40
+2026-12-30T04:07:29Z	lifts	mutate	663d59f	a1ee5d6d777e607a	killed 33, survived 7, invalid 0. 40 planted of 236 possible, seed 1. Report in verify/mutation/lifts.txt	killed 33 of 40
+2026-12-30T04:07:29Z	cms-order	run	663d59f	0575a3a8184d5dae	exit 0, 0.5 s	holds
+2026-12-30T04:07:30Z	evidence	run	663d59f	4c72d04edaf01a5f	exit 0, 0.4 s	holds
+2026-12-30T04:07:30Z	bench-same	run	663d59f	9b0c61450ae9cd91	exit 0, 0.9 s	holds
+2026-12-30T04:07:31Z	pace	run	663d59f	89fec02c28091ac6	exit 0, 0.3 s	holds
+2026-12-30T04:07:31Z	vault	run	663d59f	c56074449041f3ec	exit 0, 0.6 s	holds
+2026-12-30T04:07:32Z	street-lockers	run	663d59f	ccd1981b0d8e01d9	exit 0, 0.8 s	holds
+2026-12-30T04:07:33Z	portrait	run	663d59f	ea1805b2805ca0f1	exit 0, 2.2 s	holds
+2026-12-30T04:07:35Z	lifts	run	663d59f	a1ee5d6d777e607a	exit 0, 1 s	holds
+2026-12-30T04:07:36Z	dates	run	663d59f	4c72d04edaf01a5f	exit 0, 0.9 s	holds
+2026-12-30T04:09:54Z	cms-order	sync	663d59f	0575a3a8184d5dae	Only functions were added (talliesOf, tallyLine; small, sourceOf); nothing that this property covers was changed. Tests pass.	holds
+2026-12-30T04:09:55Z	evidence	sync	663d59f	4c72d04edaf01a5f	Only functions were added (talliesOf, tallyLine; small, sourceOf); nothing that this property covers was changed. Tests pass.	holds
+2026-12-30T05:13:41Z	portrait	retire	663d59f		The dot portrait left the site: the owner found it uncanny. A small normal photo on a card replaces it; the files are kept in .100x/backup-face	retired
+2026-12-30T05:13:42Z	pass	add	663d59f	5aaad7bf1131e608	The card always comes to rest straight under its strap, the strap never tears however it is pulled or however slow the frames are, only a long pull counts, and every logo ends in a place of its own beside the card and inside the picture	unchecked
+2026-12-30T05:13:42Z	stack	add	663d59f	03971aabea25932b	Every technology shown belongs to a project that uses it or to this site, stands there once whatever its spelling, most used first, and none that the CMS names is lost	unchecked
+2026-12-30T05:13:43Z	waived-src-components-signal-scenes-pass-ts	waive	663d59f		Drawing and picture data; seen in the browser checks of the card (desktop, phone, five more sizes, reduced motion, keyboard, new CMS data)	waived
+2026-12-30T05:13:43Z	waived-src-components-signal-logos-ts	waive	663d59f		Drawing and picture data; seen in the browser checks of the card (desktop, phone, five more sizes, reduced motion, keyboard, new CMS data)	waived
+2026-12-30T05:14:53Z	pass	mutate	663d59f	5aaad7bf1131e608	killed 18, survived 12, invalid 0. 30 planted of 918 possible, seed 1. Report in verify/mutation/pass.txt	killed 18 of 30
+2026-12-30T05:16:40Z	pass	mutate	663d59f	5aaad7bf1131e608	killed 20, survived 10, invalid 0. 30 planted of 918 possible, seed 1. Report in verify/mutation/pass.txt	killed 20 of 30
+2026-12-30T05:16:49Z	stack	mutate	663d59f	03971aabea25932b	killed 17, survived 1, invalid 0. 18 planted. Report in verify/mutation/stack.txt	killed 17 of 18
+2026-12-30T05:17:28Z	pass	run	663d59f	5aaad7bf1131e608	exit 0, 5.4 s	holds
+2026-12-30T05:17:34Z	stack	run	663d59f	03971aabea25932b	exit 0, 0.8 s	holds
+2026-12-30T05:17:36Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:17:38Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.5 s	holds
+2026-12-30T05:17:39Z	dates	run	663d59f	4488664eae7532cd	exit 0, 0.9 s	holds
+2026-12-30T05:25:50Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:25:51Z	cms-order	sync	663d59f	03971aabea25932b	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:52Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.5 s	holds
+2026-12-30T05:25:53Z	evidence	sync	663d59f	4488664eae7532cd	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:53Z	dates	run	663d59f	4488664eae7532cd	exit 0, 0.9 s	holds
+2026-12-30T05:25:55Z	dates	sync	663d59f	4488664eae7532cd	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:25:55Z	pass	run	663d59f	83327968aac9203f	exit 0, 5.4 s	holds
+2026-12-30T05:26:01Z	pass	sync	663d59f	83327968aac9203f	Read the change: only additions beside it (stackOf, mainLanguages; for pass the card is not pushed while logos are out); the promise of this row still stands and its check passes	holds
+2026-12-30T05:44:16Z	street-lockers	retire	663d59f		Split in two on 2026-12-30: the lockers got their own rules and test file when doors and card became movable by hand, the walk down the street keeps its tests	retired
+2026-12-30T05:44:17Z	street	add	663d59f	85c3630c8ac05782	The walk down the street stops at every screen, goes through nothing on its way and always comes to rest	unchecked
+2026-12-30T05:44:17Z	lockers	add	663d59f	7a6b4128783a9351	One pull of the card reads it once and opens the door that was asked for, a door follows the hand and stays open only past half way, at most one door is left open, and doors, card and plates never leave their place and always come to rest	unchecked
+2026-12-30T05:44:38Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 23, survived 17, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 23 of 40
+2026-12-30T05:45:52Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 26, survived 14, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 26 of 40
+2026-12-30T05:46:06Z	street	mutate	663d59f	85c3630c8ac05782	killed 17, survived 7, invalid 0. 24 planted of 342 possible, seed 1. Report in verify/mutation/street.txt	killed 17 of 24
+2026-12-30T05:59:04Z	cms-order	run	663d59f	03971aabea25932b	exit 0, 0.6 s	holds
+2026-12-30T05:59:04Z	evidence	run	663d59f	4488664eae7532cd	exit 0, 0.6 s	holds
+2026-12-30T05:59:05Z	bench-same	run	663d59f	9b0c61450ae9cd91	exit 0, 1.8 s	holds
+2026-12-30T05:59:07Z	pace	run	663d59f	89fec02c28091ac6	exit 0, 0.4 s	holds
+2026-12-30T05:59:07Z	vault	run	663d59f	c56074449041f3ec	exit 0, 0.6 s	holds
+2026-12-30T05:59:08Z	lifts	run	663d59f	a1ee5d6d777e607a	exit 0, 0.9 s	holds
+2026-12-30T05:59:09Z	dates	run	663d59f	4488664eae7532cd	exit 0, 1.1 s	holds
+2026-12-30T05:59:10Z	pass	run	663d59f	83327968aac9203f	exit 0, 5.8 s	holds
+2026-12-30T05:59:15Z	stack	run	663d59f	03971aabea25932b	exit 0, 0.7 s	holds
+2026-12-30T05:59:16Z	street	run	663d59f	85c3630c8ac05782	exit 0, 0.7 s	holds
+2026-12-30T05:59:17Z	lockers	run	663d59f	7a6b4128783a9351	exit 0, 0.7 s	holds
+2026-12-30T05:59:38Z	lockers	mutate	663d59f	7a6b4128783a9351	killed 27, survived 13, invalid 0. 40 planted of 442 possible, seed 1. Report in verify/mutation/lockers.txt	killed 27 of 40
+2026-12-30T06:29:19Z	street	mutate	663d59f	6c0b1face8c5042e	killed 23 (1 by a timeout), survived 17, invalid 0. 40 planted of 456 possible, seed 1. Report in verify/mutation/street.txt	killed 23 of 40
+2026-12-30T07:00:40Z	street	mutate	663d59f	6c0b1face8c5042e	killed 26 (2 by a timeout), survived 14, invalid 0. 40 planted of 456 possible, seed 1. Report in verify/mutation/street.txt	killed 26 of 40
+2026-12-30T07:01:00Z	street	run	663d59f	6c0b1face8c5042e	exit 0, 1.6 s	holds
+2026-12-30T07:01:02Z	street	sync	663d59f	6c0b1face8c5042e	Step 3 of the plan: head, screens and their mirror; 25 tests, 26 of 40 planted defects caught, the rest are positions and feel	holds
+2026-12-30T07:01:03Z	waived-src-components-signal-scenes-houses-ts	waive	663d59f		Drawing: houses, doors, shops and pavement as points; its budget, words and numbers are tested in verify/street.test.mjs, its look in the browser checks of the street (nine sizes, mouse, touch, keyboard, reduced motion, no 3D, no scripts, other CMS data)	waived
+2026-12-30T07:02:35Z	street	amend	663d59f	6c0b1face8c5042e	was {"property":"The walk down the street stops at every screen, goes through nothing on its way and always comes to rest","covers":"src/components/signal/engine/walk.ts","command":"node --test verify/street.test.mjs","level":"sampled"} evidence: The user asked to look around while walking and to have screens switch on, so the promise covers the head and the screens too; all of it is tested in verify/street.test.mjs	unchecked
+2026-12-30T07:02:35Z	street	run	663d59f	6c0b1face8c5042e	exit 0, 1.8 s	holds
+2026-12-30T07:45:40Z	letters	add	663d59f	bf2c912694ff6077	There is one light in the hand for each letter in the form, and no light flies off before the server has said yes; then every one of them leaves once, in the order it was written.	unchecked
+2026-12-30T07:45:41Z	letters	run	663d59f	bf2c912694ff6077	exit 0, 1.6 s	holds
+2026-12-30T07:46:49Z	letters	mutate	663d59f	bf2c912694ff6077	killed 27 (1 by a timeout), survived 13, invalid 0. 40 planted of 199 possible, seed 1. Report in verify/mutation/letters.txt	killed 27 of 40
+2026-12-30T07:49:12Z	letters	run	663d59f	a416b023405f824f	exit 0, 2.2 s	holds
+2026-12-30T07:51:12Z	letters	mutate	663d59f	a416b023405f824f	killed 31 (3 by a timeout), survived 9, invalid 0. 40 planted of 185 possible, seed 1. Report in verify/mutation/letters.txt	killed 31 of 40
+2026-12-30T07:51:27Z	letters	sync	663d59f	a416b023405f824f	send() only takes letters that stand in the form; the 9 defects that were not noticed are a pace, a private start value or a border where both sides give the same	holds
+2026-12-30T07:51:28Z	letters	run	663d59f	a416b023405f824f	exit 0, 2.4 s	holds

@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: node --test verify/lifts.test.mjs
+# defect: src/components/signal/engine/lifts.ts:9 number: 1.13 becomes 2.13
+# exit: 1
+# digest: 07cc0f3a38018b5e
+FAIL  lifts. a planted defect made the check fail at src/components/signal/engine/lifts.ts:9: number: 1.13 becomes 2.13 (exit 1)
+✖ every folder of adjureee/mcp-bench can be lifted out, stands in full view, and is straight and in order (6.325ms)
+✖ every folder of adjureee/jurisguard can be lifted out, stands in full view, and is straight and in order (60.3526ms)
+✖ every folder of adjureee/agent-egress-guard can be lifted out, stands in full view, and is straight and in order (25.2995ms)
+✖ every folder of adjureee/firestore-guard-mcp can be lifted out, stands in full view, and is straight and in order (7.5703ms)
+✔ a board that hangs in its place is exactly where it was drawn, also when the project is pulled apart (33.6544ms)
+✔ on its way a board never jumps, turns inside out or changes its size (15.8462ms)
+✔ only one folder is out, everything else is dim meanwhile, and with reduced motion it is there at once (10.7081ms)
+✔ a board only ever comes closer on its way out, so it never sinks into the ones behind it (16.674ms)
+✖ the board in front leans to the pointer a little, the same to both sides, and stays in full view (14.8922ms)
+✔ a board comes out the short way, however often the project was turned round (19.7884ms)
+✔ before anything was lifted every board is where it was drawn (2.6507ms)
+✔ what is pointed at is what is seen: a line of sight finds the same place on a board, wherever it is (4.0471ms)
+✔ by each date as many commits are counted as the list holds up to that day, and mine among them (9.933ms)
+✔ and just those are lit on the ring (51.3177ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 9
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 798.4427
+
+✖ failing tests:
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/smartstock can be lifted out, stands in full view, and is straight and in order (27.5259ms)
+  AssertionError [ERR_ASSERTION]: src/smartstock: a corner lies at -1.10, 0.73
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/smartstore-website-design can be lifted out, stands in full view, and is straight and in order (4.1102ms)
+  AssertionError [ERR_ASSERTION]: root: a corner lies at -1.18, 1.04
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/supplybridge can be lifted out, stands in full view, and is straight and in order (23.7361ms)
+  AssertionError [ERR_ASSERTION]: resources: a corner lies at -1.12, 0.78
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/dnsc-e-request-management-system can be lifted out, stands in full view, and is straight and in order (14.28ms)
+  AssertionError [ERR_ASSERTION]: admin: a corner lies at -1.08, 0.66
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/mcp-bench can be lifted out, stands in full view, and is straight and in order (6.325ms)
+  AssertionError [ERR_ASSERTION]: src: a corner lies at -1.14, 1.01
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/jurisguard can be lifted out, stands in full view, and is straight and in order (60.3526ms)
+  AssertionError [ERR_ASSERTION]: frontend: a corner lies at -1.13, 0.83
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/agent-egress-guard can be lifted out, stands in full view, and is straight and in order (25.2995ms)
+  AssertionError [ERR_ASSERTION]: src: a corner lies at -1.14, 1.01
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:33:58
+✖ every folder of adjureee/firestore-guard-mcp can be lifted out, stands in full view, and is straight and in order (7.5703ms)
+  AssertionError [ERR_ASSERTION]: src: a corner lies at -1.00, 0.89
+      at file://<project>/verify/lifts.test.mjs:42:46
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at verify\lifts.test.mjs:130:1
+✖ the board in front leans to the pointer a little, the same to both sides, and stays in full view (14.8922ms)
+  AssertionError [ERR_ASSERTION]: it stays in view
+      at TestContext.<anonymous> (file://<project>/verify/lifts.test.mjs:144:60)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

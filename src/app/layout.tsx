@@ -5,9 +5,6 @@ import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SoundProvider } from "@/components/providers/sound-provider";
 import { Providers } from "@/components/providers";
-import { ConsoleEasterEgg } from "@/components/public/console-easter-egg";
-import { EasterEggHost } from "@/components/public/easter-egg-host";
-import { TerminalProvider } from "@/components/providers/terminal-provider";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
 
@@ -62,17 +59,13 @@ export default function RootLayout({
         className={`${geist.variable} ${bricolageGrotesque.variable} ${geistMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
-        <ConsoleEasterEgg />
-        <EasterEggHost />
         <Providers>
-          <TerminalProvider>
-            <SoundProvider>
-              <ThemeProvider>
-                {children}
-                <Toaster position="bottom-right" theme="dark" />
-              </ThemeProvider>
-            </SoundProvider>
-          </TerminalProvider>
+          <SoundProvider>
+            <ThemeProvider>
+              {children}
+              <Toaster position="bottom-right" theme="dark" />
+            </ThemeProvider>
+          </SoundProvider>
         </Providers>
       </body>
     </html>
